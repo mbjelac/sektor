@@ -1,12 +1,12 @@
 import buildingsMd from "../../assets/buildings.md?raw";
 import testBuildingsMd from "../../assets/buildings.test.md?raw";
 import { BuildingDefinition, BuildingRenderingFiles, parseBuildingDefinitions } from "./parseBuildingDefinitions";
-import { isTestMode } from "../../testMode";
+import { usesTestBuildings } from "../../testMode";
 import { FOREST_DEFINITION } from "../forest";
 
-const source = isTestMode ? testBuildingsMd : buildingsMd;
+const source = usesTestBuildings ? testBuildingsMd : buildingsMd;
 
-const BUILDINGS_FOLDER = isTestMode ? "../../assets/buildings.test" : "../../assets/buildings";
+const BUILDINGS_FOLDER = usesTestBuildings ? "../../assets/buildings.test" : "../../assets/buildings";
 
 // The SGL files of every building, and of every building the tests put up, by the path they were read from.
 const renderingFilesByImportPath = import.meta.glob<string>(

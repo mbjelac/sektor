@@ -423,8 +423,8 @@ async function claimFromMap(page: import("@playwright/test").Page, sektorId: str
 
 test("draws the buildings of a sektor shown in view mode", async ({ page }) => {
   await storeSektor(page, "Beta", OTHER_PLAYER, [
-    { type: "Habitats", location: { x: 4, y: 4 } },
-    { type: "Agriplot", location: { x: 5, y: 5 } },
+    { type: "TestHabitat", location: { x: 4, y: 4 } },
+    { type: "TestOrchard", location: { x: 5, y: 5 } },
   ]);
 
   await page.goto("/sektor.html?id=Beta");
@@ -433,9 +433,9 @@ test("draws the buildings of a sektor shown in view mode", async ({ page }) => {
 });
 
 test("shows a building of a sektor in view mode without the controls which would change it", async ({ page }) => {
-  // Extractor's functions draw on its pool, so its panel is the one which would carry the controls
+  // TestKiln's functions draw on its pool, so its panel is the one which would carry the controls
   // setting how many times over each is done.
-  await storeSektor(page, "Beta", OTHER_PLAYER, [{ type: "Extractor", location: { x: 5, y: 5 } }]);
+  await storeSektor(page, "Beta", OTHER_PLAYER, [{ type: "TestKiln", location: { x: 5, y: 5 } }]);
   await page.goto("/sektor.html?id=Beta");
   await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
 
@@ -472,7 +472,7 @@ async function nameStoredSektor(page: import("@playwright/test").Page, sektorId:
 async function storeMandatesForMap(page: import("@playwright/test").Page) {
   await page.evaluate(currentPlayer => localStorage.setItem("mandates", JSON.stringify([
     { number: 1, owner: currentPlayer, completed: false, criteria: [{ type: "minimumExport", resourceName: "Water", amount: 50 }] },
-    { number: 2, owner: null, completed: false, criteria: [{ type: "minimumExport", resourceName: "EnergyElectric", amount: 12 }] },
+    { number: 2, owner: null, completed: false, criteria: [{ type: "minimumExport", resourceName: "Energy", amount: 12 }] },
   ])), CURRENT_PLAYER);
 }
 
@@ -638,7 +638,7 @@ test("opens the list of mandates over the map on the player's own mandates", asy
 // A player with no mandates of their own has only those free to claim to look at.
 test("opens the list of mandates over the map on those free to claim while the player has none", async ({ page }) => {
   await page.evaluate(() => localStorage.setItem("mandates", JSON.stringify([
-    { number: 2, owner: null, completed: false, criteria: [{ type: "minimumExport", resourceName: "EnergyElectric", amount: 12 }] },
+    { number: 2, owner: null, completed: false, criteria: [{ type: "minimumExport", resourceName: "Energy", amount: 12 }] },
   ])));
   await storeSektor(page, "Alpha", CURRENT_PLAYER);
   await page.goto("/sektor.html?id=Alpha");
