@@ -14,6 +14,7 @@ Some features would be useful like ability to block closing, and also some notif
     - if player clicks X icon, notification closes
 - [done] another notification is displayed below the last one
 - when a notification closes, any notifications visible beneath it go up
+- notifications float above everything else on the page except opened modals and their dark backgrounds
 
 #3 Unlocking buildings is a notification
 - when buildings unlocked (see plan 71) no panel is shown
