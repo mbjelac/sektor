@@ -9,10 +9,22 @@ Some features would be useful like ability to block closing, and also some notif
     - arc is right-aligned, notification text is left-aligned, notification panel has width 400px
 
 #2 Player can stop automatic closing
-- when player clicks on the animated arc, it turns into an "X" icon
+- [done] when player clicks on the animated arc, it turns into an "X" icon
     - automatic closing is disabled, notification stays on screen forever
     - if player clicks X icon, notification closes
-- another notification is displayed below the last one
+- [done] another notification is displayed below the last one
 - when a notification closes, any notifications visible beneath it go up
 
-#3 Player can manually close notification which automatic clsing has been stopped
+#3 Unlocking buildings is a notification
+- when buildings unlocked (see plan 71) no panel is shown
+    - show green (lime) notification "buildingsUnlocked"
+    - show eye icon in front of close arc (or X if player stops closing)
+        - same color as text
+    - if eye clicked, display unlocked buildings panel
+    - panel has Close button
+        - bottom right
+        - hides panel
+    - panel has Dismiss button
+        - bottom left
+        - hides panel
+        - closes notification
