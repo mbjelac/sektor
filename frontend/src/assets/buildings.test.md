@@ -191,6 +191,7 @@ mandatesNeeded=6
 ## Tags
 
 mining
+energy
 
 # TestHabitat
 

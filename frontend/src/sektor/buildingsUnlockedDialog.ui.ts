@@ -1,5 +1,5 @@
 import { BuildingDefinition } from "./buildings/parseBuildingDefinitions";
-import { capitalized, getBuildingThumbnailSource } from "./buildingToolbar.ui";
+import { buildingTagIcon, capitalized, getBuildingThumbnailSource } from "./buildingToolbar.ui";
 import { getResourceIcon } from "../resources";
 
 // A player told that completing mandates on the map unlocked buildings may ask to see them: every
@@ -51,10 +51,7 @@ function createUnlockedBuildingItem(building: BuildingDefinition): HTMLElement {
   name.textContent = building.name;
   heading.appendChild(name);
 
-  const tags = document.createElement("span");
-  tags.className = "buildings-unlocked-tags";
-  tags.textContent = (building.properties.tags ?? []).map(capitalized).join(", ");
-  heading.appendChild(tags);
+  heading.appendChild(createTagList(building));
 
   text.appendChild(heading);
 
@@ -67,6 +64,23 @@ function createUnlockedBuildingItem(building: BuildingDefinition): HTMLElement {
 
   item.appendChild(text);
   return item;
+}
+
+// Every tag of the building, by its icon, as in the toolbar, and its name, set apart from the next.
+function createTagList(building: BuildingDefinition): HTMLElement {
+  const tagList = document.createElement("span");
+  tagList.className = "buildings-unlocked-tags";
+  for (const buildingTag of building.properties.tags ?? []) {
+    const tag = document.createElement("span");
+    tag.className = "buildings-unlocked-tag";
+    tag.innerHTML = buildingTagIcon(buildingTag);
+    const tagName = document.createElement("span");
+    tagName.className = "buildings-unlocked-tag-name";
+    tagName.textContent = capitalized(buildingTag);
+    tag.appendChild(tagName);
+    tagList.appendChild(tag);
+  }
+  return tagList;
 }
 
 // Every resource the building makes, whichever of its functions makes it, told once each by its

@@ -322,7 +322,7 @@ function showBuildingsHavingSelectedTag() {
 // The icon of a tag is named after the tag, so that a tag written into building-tags.md needs
 // nothing more than an icon of the same name. The icons are drawn in black, which is replaced by
 // the color of the button they sit in, so they can be colored like the rest of the toolbar.
-function buildingTagIcon(buildingTag: string): string {
+export function buildingTagIcon(buildingTag: string): string {
   const iconName = `buildingTag${capitalized(buildingTag)}`;
   const iconMarkup = (icons as Record<string, string>)[iconName];
   return iconMarkup.replaceAll("#000000", "currentColor");

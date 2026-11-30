@@ -168,14 +168,14 @@ test("shows the buildings unlocked when the eye of their notification is clicked
     title: await page.locator("#buildings-unlocked-dialog .dialog-title").textContent(),
     buildings: await page.locator("#buildings-unlocked-dialog .buildings-unlocked-item").evaluateAll(items => items.map(item => ({
       name: item.querySelector(".buildings-unlocked-name")!.textContent,
-      tags: item.querySelector(".buildings-unlocked-tags")!.textContent,
+      tags: [...item.querySelectorAll(".buildings-unlocked-tag-name")].map(tagName => tagName.textContent),
       outputLabel: item.querySelector(".buildings-unlocked-outputs-label")!.textContent,
       outputs: [...item.querySelectorAll(".buildings-unlocked-output")].map(output => output.textContent),
     }))),
     notificationKept: await page.locator(".notification-close-button").isVisible(),
   }).toEqual({
     title: "Buildings unlocked!",
-    buildings: [{ name: "TestTower", tags: "Food", outputLabel: "Produces:", outputs: ["🛠️ Work"] }],
+    buildings: [{ name: "TestTower", tags: ["Food"], outputLabel: "Produces:", outputs: ["🛠️ Work"] }],
     notificationKept: true,
   });
 });
@@ -207,7 +207,8 @@ test("spaces the resources a building unlocked makes apart, wrapping each whole"
 });
 
 // Two mandates completed at once take the player from 4 to 6, unlocking TestTower, which needs 5 and
-// makes 1 resource, and TestPress and TestFoundry, which need 6 and make 3 and 5.
+// makes 1 resource, and TestPress and TestFoundry, which need 6 and make 3 and 5. TestFoundry has two
+// tags, each with its icon, set apart.
 test("shows several buildings unlocked at once, each with all the resources it makes", async ({ page }) => {
   await storeMandatesCompletedByProcessor(page, 4, 2);
   await placeHub(page);

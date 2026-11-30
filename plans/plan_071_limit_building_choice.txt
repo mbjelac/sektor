@@ -92,9 +92,11 @@ Leaderboard:
                     - building image, same as used in toolbar
                     - building name next (to the right) of building image
                         - large, bold, white
-                    - building tags, capitalised, comma-separated
+                    - building tags, capitalised
                         - next to building name
                         - small, white
+                        - tag icon in front of each tag
+                        - tags separated by spacing
                     - list of building output resources
                         - beneath building name as left-to-right list
                         - display both icon & name

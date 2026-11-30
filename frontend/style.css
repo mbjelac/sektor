@@ -2445,7 +2445,21 @@ body > main {
 }
 
 .buildings-unlocked-tags {
+    display: flex;
+    gap: 12px;
     font-size: 11px;
+}
+
+.buildings-unlocked-tag {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.buildings-unlocked-tag svg {
+    width: 12px;
+    height: 12px;
 }
 
 .buildings-unlocked-outputs-label {
