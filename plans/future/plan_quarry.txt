@@ -1,0 +1,7 @@
+A building built only on elevation.
+Produces OreMineral.
+Consumes EcosystemSupport.
+Good for sektors where minerals are needed but lacking in location properties.
+
+Cannot be built anywhere except elevations.
+Needs multiple variants to adapt to neighboring elevation.
