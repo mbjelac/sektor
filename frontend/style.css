@@ -816,16 +816,20 @@ body > main {
    right, as an arc going round from the top, in the colour of the words. */
 .notification {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    gap: 8px;
     width: 400px;
     font-family: "Roboto Thin", Courier, monospace;
     font-size: 20px;
     font-weight: lighter;
 }
 
-/* The arc and the X are all of the notification the player can click; the rest of it lets clicks
-   through to the map under it. */
+.notification-text {
+    flex: 1;
+}
+
+/* The eye, the arc and the X are all of the notification the player can click; the rest of it lets
+   clicks through to the map under it. */
 .notification-countdown {
     flex: none;
     width: 24px;
@@ -835,7 +839,8 @@ body > main {
     cursor: pointer;
 }
 
-.notification-close-button {
+.notification-close-button,
+.notification-details-button {
     flex: none;
     display: flex;
     align-items: center;
@@ -854,7 +859,8 @@ body > main {
     display: none;
 }
 
-.notification-close-button .icon {
+.notification-close-button .icon,
+.notification-details-button .icon {
     width: 24px;
     height: 24px;
 }
@@ -2392,6 +2398,11 @@ body > main {
 
 #buildings-unlocked-dialog .dialog-title {
     text-align: center;
+}
+
+/* Dismiss stands at the bottom left, Close at the bottom right. */
+#buildings-unlocked-dialog .dialog-buttons {
+    justify-content: space-between;
 }
 
 .buildings-unlocked-list {

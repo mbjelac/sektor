@@ -127,12 +127,42 @@ async function storeMandatesCompletedByProcessor(page: Page, alreadyCompletedCou
 }
 
 // With 4 mandates completed, the processor completes the 5th, which TestTower needs: the toolbar shows
-// it as available at once, and the player is told of it.
-test("tells of a building unlocked by a mandate completed on the map", async ({ page }) => {
+// it as available at once, and the player is told of it in a notification rather than stopped by a
+// panel.
+test("tells of a building unlocked by a mandate completed on the map in a notification", async ({ page }) => {
   await storeMandatesCompletedByProcessor(page, 4);
   await placeHub(page);
 
   await placeBuilding(page, "TestProcessor");
+
+  expect({
+    notifications: await page.locator(".notification-text").allTextContents(),
+    dialogCount: await page.locator("#buildings-unlocked-dialog").count(),
+    towerUnavailable: await page.locator('.building-item[data-building-name="TestTower"]').evaluate(item => item.classList.contains("building-unavailable")),
+  }).toEqual({
+    notifications: ["buildingsUnlocked"],
+    dialogCount: 0,
+    towerUnavailable: false,
+  });
+});
+
+test("tells of buildings unlocked in lime, with an eye in front of the arc", async ({ page }) => {
+  await storeMandatesCompletedByProcessor(page, 4);
+  await placeHub(page);
+
+  await placeBuilding(page, "TestProcessor");
+
+  await expectScreenshot(page, "buildings-unlocked-notification", ".notification");
+});
+
+// The eye shows the buildings unlocked, and a player looking at them is reading at leisure, so the
+// notification stops going away on its own.
+test("shows the buildings unlocked when the eye of their notification is clicked", async ({ page }) => {
+  await storeMandatesCompletedByProcessor(page, 4);
+  await placeHub(page);
+  await placeBuilding(page, "TestProcessor");
+
+  await showUnlockedBuildings(page);
 
   expect({
     title: await page.locator("#buildings-unlocked-dialog .dialog-title").textContent(),
@@ -142,19 +172,20 @@ test("tells of a building unlocked by a mandate completed on the map", async ({ 
       outputLabel: item.querySelector(".buildings-unlocked-outputs-label")!.textContent,
       outputs: [...item.querySelectorAll(".buildings-unlocked-output")].map(output => output.textContent),
     }))),
-    towerUnavailable: await page.locator('.building-item[data-building-name="TestTower"]').evaluate(item => item.classList.contains("building-unavailable")),
+    notificationKept: await page.locator(".notification-close-button").isVisible(),
   }).toEqual({
     title: "Buildings unlocked!",
     buildings: [{ name: "TestTower", tags: "Food", outputLabel: "Produces:", outputs: ["🛠️ Work"] }],
-    towerUnavailable: false,
+    notificationKept: true,
   });
 });
 
 test("shows the buildings unlocked by a mandate completed on the map", async ({ page }) => {
   await storeMandatesCompletedByProcessor(page, 4);
   await placeHub(page);
-
   await placeBuilding(page, "TestProcessor");
+
+  await showUnlockedBuildings(page);
 
   await expectScreenshot(page, "buildings-unlocked-dialog", "#buildings-unlocked-dialog");
 });
@@ -164,8 +195,9 @@ test("shows the buildings unlocked by a mandate completed on the map", async ({ 
 test("spaces the resources a building unlocked makes apart, wrapping each whole", async ({ page }) => {
   await storeMandatesCompletedByProcessor(page, 4);
   await placeHub(page);
-
   await placeBuilding(page, "TestProcessor");
+
+  await showUnlockedBuildings(page);
 
   expect(await page.locator("#buildings-unlocked-dialog .buildings-unlocked-outputs").evaluate(outputs => ({
     gap: getComputedStyle(outputs).columnGap,
@@ -179,20 +211,42 @@ test("spaces the resources a building unlocked makes apart, wrapping each whole"
 test("shows several buildings unlocked at once, each with all the resources it makes", async ({ page }) => {
   await storeMandatesCompletedByProcessor(page, 4, 2);
   await placeHub(page);
-
   await placeBuilding(page, "TestProcessor");
+
+  await showUnlockedBuildings(page);
 
   await expectScreenshot(page, "buildings-unlocked-dialog-several", "#buildings-unlocked-dialog");
 });
 
-test("hides the buildings unlocked when Close is clicked", async ({ page }) => {
+// Close puts the buildings away, and the notification stays to show them again.
+test("hides the buildings unlocked and keeps their notification when Close is clicked", async ({ page }) => {
   await storeMandatesCompletedByProcessor(page, 4);
   await placeHub(page);
   await placeBuilding(page, "TestProcessor");
+  await showUnlockedBuildings(page);
 
   await page.locator("#buildings-unlocked-close-button").click();
 
-  expect(await page.locator("#buildings-unlocked-dialog").count()).toEqual(0);
+  expect({
+    dialogCount: await page.locator("#buildings-unlocked-dialog").count(),
+    notifications: await page.locator(".notification-text").allTextContents(),
+  }).toEqual({ dialogCount: 0, notifications: ["buildingsUnlocked"] });
+});
+
+// Dismiss is for a player done with the buildings unlocked: it puts them away and closes the
+// notification too.
+test("hides the buildings unlocked and closes their notification when Dismiss is clicked", async ({ page }) => {
+  await storeMandatesCompletedByProcessor(page, 4);
+  await placeHub(page);
+  await placeBuilding(page, "TestProcessor");
+  await showUnlockedBuildings(page);
+
+  await page.locator("#buildings-unlocked-dismiss-button").click();
+
+  expect({
+    dialogCount: await page.locator("#buildings-unlocked-dialog").count(),
+    notificationCount: await page.locator(".notification").count(),
+  }).toEqual({ dialogCount: 0, notificationCount: 0 });
 });
 
 // With only 3 mandates completed, the 4th completed on the map unlocks nothing, so nothing is told.
@@ -202,8 +256,12 @@ test("tells of nothing unlocked when a mandate completed on the map unlocks no b
 
   await placeBuilding(page, "TestProcessor");
 
-  expect(await page.locator("#buildings-unlocked-dialog").count()).toEqual(0);
+  expect(await page.locator(".notification").count()).toEqual(0);
 });
+
+async function showUnlockedBuildings(page: Page) {
+  await page.locator(".notification-details-button").click();
+}
 
 // Whether each building named stands in the toolbar as unavailable.
 function getBuildingAvailability(page: Page, buildingNames: string[]) {

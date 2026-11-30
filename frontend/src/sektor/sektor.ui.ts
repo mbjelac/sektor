@@ -25,7 +25,7 @@ import { initPropertyToggler, getSelectedProperty, selectProperty } from "./prop
 import { floorColor, floorColorAlongRange, propertyValueColor } from "../properties";
 import { desertFloorFraction } from "./desertFloor";
 import { getLocalResources, getResourceIcon } from "../resources";
-import { arrowLeftIcon, buildingOfficeIcon, ecosystemDamage as deforestationIcon, faceSmileIcon, pencilSquareIcon, xMarkIcon } from "../icons";
+import { arrowLeftIcon, buildingOfficeIcon, ecosystemDamage as deforestationIcon, eyeIcon, faceSmileIcon, pencilSquareIcon, xMarkIcon } from "../icons";
 import { sektorDeforestation } from "./deforestation";
 import { createClaimButton } from "../claimButton.ui";
 import { sektorAllowance } from "../sektorAllowance";
@@ -392,7 +392,9 @@ function saveState() {
 function showBuildingsUnlocked() {
   if (document.getElementById("construction-panel")!.hidden) return;
   const unlockedBuildings = updateToolbarAvailability(getBuilderCompletedMandateCount());
-  if (unlockedBuildings.length > 0) showBuildingsUnlockedDialog(unlockedBuildings);
+  if (unlockedBuildings.length > 0) {
+    showNotification("buildingsUnlocked", "lime", dismissNotification => showBuildingsUnlockedDialog(unlockedBuildings, dismissNotification));
+  }
 }
 
 // The mandates the player looking at the map still has to complete, whoever's sektor it is, how many
@@ -965,15 +967,23 @@ const notificationCountdownFrames = new Map<HTMLElement, number>();
 // the player is told what happened without being stopped from building. How long it has left is
 // shown beside it, as an arc which gets shorter until there is none of it left, when the
 // notification goes away. A notification told while others still stand comes below them.
-function showNotification(message: string, textColor: string) {
-  const notification = createNotification(message, textColor);
+// A notification with more to it than its words is told with a way to show the rest, which is given
+// the way to close the notification, for when the player is done with what it told them.
+function showNotification(message: string, textColor: string, showDetails?: (dismissNotification: () => void) => void) {
+  const notification = createNotification(message, textColor, showDetails);
   document.getElementById("notifications")!.append(notification);
   countDownNotification(notification, performance.now());
 }
 
 // A player who wants to read a notification at leisure clicks its arc, which stops it going away on
-// its own: the arc turns into an X, and the notification stays until the player clicks that.
-function createNotification(message: string, textColor: string): HTMLElement {
+// its own: the arc turns into an X, and the notification stays until the player clicks that. The rest
+// of a notification is shown by the eye in front of the arc, and a player looking at it is reading at
+// leisure as well.
+function createNotification(
+  message: string,
+  textColor: string,
+  showDetails: ((dismissNotification: () => void) => void) | undefined,
+): HTMLElement {
   const notification = document.createElement("div");
   notification.className = "notification";
   notification.style.color = textColor;
@@ -994,7 +1004,18 @@ function createNotification(message: string, textColor: string): HTMLElement {
   closeButton.innerHTML = xMarkIcon;
   closeButton.addEventListener("click", () => closeNotification(notification));
 
-  notification.append(notificationText, countdown, closeButton);
+  notification.append(notificationText);
+  if (showDetails) {
+    const detailsButton = document.createElement("button");
+    detailsButton.className = "notification-details-button";
+    detailsButton.innerHTML = eyeIcon;
+    detailsButton.addEventListener("click", () => {
+      keepNotification(notification);
+      showDetails(() => closeNotification(notification));
+    });
+    notification.append(detailsButton);
+  }
+  notification.append(countdown, closeButton);
   return notification;
 }
 

@@ -2,10 +2,10 @@ import { BuildingDefinition } from "./buildings/parseBuildingDefinitions";
 import { capitalized, getBuildingThumbnailSource } from "./buildingToolbar.ui";
 import { getResourceIcon } from "../resources";
 
-// Completing mandates on the map which unlocks buildings is worth stopping for: the player is shown
-// every building just unlocked, as it stands in the toolbar, by name, by what it is about and by what
-// it makes. The list scrolls between the title and the button, which stay where they are.
-export function showBuildingsUnlockedDialog(unlockedBuildings: BuildingDefinition[]) {
+// A player told that completing mandates on the map unlocked buildings may ask to see them: every
+// building just unlocked, as it stands in the toolbar, by name, by what it is about and by what it
+// makes. The list scrolls between the title and the buttons, which stay where they are.
+export function showBuildingsUnlockedDialog(unlockedBuildings: BuildingDefinition[], dismissNotification: () => void) {
   const overlay = document.createElement("div");
   overlay.id = "buildings-unlocked-dialog-overlay";
   overlay.className = "dialog-overlay";
@@ -25,7 +25,7 @@ export function showBuildingsUnlockedDialog(unlockedBuildings: BuildingDefinitio
   for (const building of unlockedBuildings) list.appendChild(createUnlockedBuildingItem(building));
   dialog.appendChild(list);
 
-  dialog.appendChild(createCloseButtons(overlay));
+  dialog.appendChild(createCloseButtons(overlay, dismissNotification));
 
   document.body.appendChild(overlay);
 }
@@ -85,9 +85,21 @@ function createOutputList(building: BuildingDefinition): HTMLElement {
   return outputList;
 }
 
-function createCloseButtons(overlay: HTMLElement): HTMLElement {
+// Close puts the buildings away and leaves the notification telling of them, to be looked at again;
+// Dismiss is for a player done with them, and closes the notification as well.
+function createCloseButtons(overlay: HTMLElement, dismissNotification: () => void): HTMLElement {
   const buttons = document.createElement("div");
   buttons.className = "dialog-buttons";
+
+  const dismissButton = document.createElement("button");
+  dismissButton.id = "buildings-unlocked-dismiss-button";
+  dismissButton.className = "dialog-button dialog-button-plain";
+  dismissButton.textContent = "Dismiss";
+  dismissButton.addEventListener("click", () => {
+    overlay.remove();
+    dismissNotification();
+  });
+  buttons.appendChild(dismissButton);
 
   const closeButton = document.createElement("button");
   closeButton.id = "buildings-unlocked-close-button";
