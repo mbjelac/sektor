@@ -1,0 +1,7 @@
+A player's progress from novice to expert would enable a player to "finish" the game (although they could continue playing).
+Currently the game lacks a wider sense of progress. Players can collect mandates, unlocking game features, however when all are unlocked, a player cannot progress anymore.
+
+Things increasing player level:
+- completed mandates
+- research points: at the time of reaching a global discovery level (see plan "research"), players are rewarded according to their ScientificDiscovery export
+- exploration points: every sucessfully explored sektor increases this, see plan "region exploration"

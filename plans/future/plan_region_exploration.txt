@@ -1,0 +1,1 @@
+region exploration: send expeditions to explore surrounding areas of a sektor for suitable new sektors.

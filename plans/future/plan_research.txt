@@ -14,3 +14,5 @@ These new buildings may:
     - on already occupied spaces (e.g. above existing buildings, forests or elevations)
 - modifies location properties of surrounding area (like pollution but nice)
     - e.g. improving soil around it
+
+Another possibility of a discovery level: new location properties (e.g. new types of ore - coming with new processing buildings for it)
