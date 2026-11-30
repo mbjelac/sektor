@@ -207,6 +207,23 @@ randomizedDelayAnimationStart=20
 
 transport
 
+# Resonator
+
+## Construction
+
+size=1
+
+## Function
+
+WorkAdministrative 1
+WorkMaintenance 3
+->
+ElectricResonance 20
+
+## Tags
+
+transport
+
 
 # Composter
 

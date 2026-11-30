@@ -25,6 +25,7 @@ WasteNuclear 🛢 #96230c negative
 Hapiness ☺️ #ffd1f4 local
 EcosystemSupport 🌳 #2e8b3a local
 ImportExport 📦 #ffedc2 local
+ElectricResonance 🌩 #d9f1ff local
 EducationGeneral 🍎 #e63535
 EducationSocial 👥 #6363eb
 EducationMathematical 📈 #f5f5f5
