@@ -128,6 +128,106 @@ people
 
 poolSize=6
 
+# Agriplot
+
+## Construction
+
+duration=2200
+size=1
+
+## Function
+
+Water 4
+Fertilizer 2
+EnergyElectric 1
+WorkTechnical 2
+->
+FoodRaw soil
+WasteBio soil/3
+
+## Tags
+
+food
+
+# WindLoop
+
+## Construction
+
+size=2
+
+## Function
+
+WorkTechnical 1
+->
+EnergyElectric wind
+
+## Tags
+
+energy
+
+# Park
+
+## Function
+
+Water 3
+WorkMaintenance 2
+->
+HealthPhysical 1 pollution
+HealthMental 1 pollution
+HealthSocial 3 pollution
+
+## Tags
+
+people
+
+## Construction
+
+duration=2000
+size=0
+
+# SkyTower
+
+## Construction
+
+size=2
+
+## Function
+
+EnergyElectric 4
+WorkAdministrative 2
+WorkMaintenance 2
+->
+ImportExport 50
+
+## Properties
+
+randomizedDelayAnimationStart=20
+
+## Tags
+
+transport
+
+
+# Composter
+
+## Construction
+
+duration=2200
+size=1
+
+## Function
+
+WasteBio 5
+EnergyElectric 1
+WorkTechnical 1
+->
+Fertilizer 5
+
+## Tags
+
+food
+industry
+
 # Library
 
 ## Construction
@@ -150,26 +250,168 @@ mandatesNeeded=2
 
 people
 
-# Agriplot
+# SunCatcher
 
 ## Construction
 
-duration=2200
+size=2
+
+## Function
+
+WorkTechnical 1
+->
+EnergyElectric insolation
+
+## Properties
+
+mandatesNeeded=2
+
+## Tags
+
+energy
+
+# TownSquare
+
+## Construction
+
 size=1
 
 ## Function
 
-Water 4
-Fertilizer 2
+WorkMaintenance 2
 EnergyElectric 1
+Water 2
+->
+HealthSocial 8 pollution
+
+## Properties
+
+mandatesNeeded=2
+
+## Tags
+
+people
+
+# WaterTreatment
+
+## Construction
+
+size=2
+
+## Function
+
+Sewage 20
+EnergyElectric 8
 WorkTechnical 2
 ->
-FoodRaw soil
-WasteBio soil/3
+Water 10
+
+## Properties
+
+mandatesNeeded=2
+
+## Tags
+
+water
+industry
+
+# FoodProcessor
+
+## Construction
+
+duration=3300
+size=2
+
+## Function
+
+EnergyElectric 10
+WorkTechnical 1
+Water 8
+FoodRaw 18
+->
+FoodProcessed 12
+WasteBio 8
 
 ## Tags
 
 food
+
+## Properties
+
+mandatesNeeded=2
+pollutionArea=1
+
+# Arena
+
+## Construction
+
+size=2
+
+## Function
+
+EnergyElectric 10
+WorkAdministrative 2
+->
+HealthSocial 20
+
+## Properties
+
+mandatesNeeded=4
+
+## Tags
+
+people
+
+# ChildKeep
+
+## Construction
+
+duration=1800
+size=1
+
+## Function
+
+Water 5
+FoodRaw 3
+FoodProcessed 2
+EnergyElectric 4
+WorkEducational 4
+WorkMaintenance 1
+->
+Childcare 10 pollution
+Sewage 6
+
+## Properties
+
+mandatesNeeded=4
+
+## Tags
+
+education
+
+# School
+
+## Construction
+
+size=2
+
+## Function
+
+WorkEducational 3
+EnergyElectric 4
+Water 4
+WorkMaintenance 1
+->
+EducationGeneral 12
+Sewage 2
+
+## Properties
+
+mandatesNeeded=4
+
+## Tags
+
+education
 
 # Extractor
 
@@ -222,63 +464,6 @@ poolSize=4
 ## Tags
 
 mining
-
-# WindLoop
-
-## Construction
-
-size=2
-
-## Function
-
-WorkTechnical 1
-->
-EnergyElectric wind
-
-## Tags
-
-energy
-
-# SunCatcher
-
-## Construction
-
-size=2
-
-## Function
-
-WorkTechnical 1
-->
-EnergyElectric insolation
-
-## Properties
-
-mandatesNeeded=2
-
-## Tags
-
-energy
-
-# Arena
-
-## Construction
-
-size=2
-
-## Function
-
-EnergyElectric 10
-WorkAdministrative 2
-->
-HealthSocial 20
-
-## Properties
-
-mandatesNeeded=4
-
-## Tags
-
-people
 
 # Metal Smelter
 
@@ -387,47 +572,30 @@ mandatesNeeded=7
 
 mining
 
-# TownSquare
+# Gymnasium
 
 ## Construction
 
+duration=3100
 size=1
 
 ## Function
 
-WorkMaintenance 2
-EnergyElectric 1
-Water 2
+EnergyElectric 3
+Water 6
+WorkMaintenance 4
+WorkAdministrative 1
 ->
-HealthSocial 8 pollution
+HealthSocial 4
+HealthPhysical 8
 
 ## Properties
 
-mandatesNeeded=2
+mandatesNeeded=7
 
 ## Tags
 
 people
-
-# Park
-
-## Function
-
-Water 3
-WorkMaintenance 2
-->
-HealthPhysical 1 pollution
-HealthMental 1 pollution
-HealthSocial 3 pollution
-
-## Tags
-
-people
-
-## Construction
-
-duration=2000
-size=0
 
 # Fertilizatron
 
@@ -454,201 +622,6 @@ pollutionArea=1
 
 food
 industry
-
-# ChildKeep
-
-## Construction
-
-duration=1800
-size=1
-
-## Function
-
-Water 5
-FoodRaw 3
-FoodProcessed 2
-EnergyElectric 4
-WorkEducational 4
-WorkMaintenance 1
-->
-Childcare 10 pollution
-Sewage 6
-
-## Properties
-
-mandatesNeeded=4
-
-## Tags
-
-education
-
-# WaterTreatment
-
-## Construction
-
-size=2
-
-## Function
-
-Sewage 20
-EnergyElectric 8
-WorkTechnical 2
-->
-Water 10
-
-## Properties
-
-mandatesNeeded=2
-
-## Tags
-
-water
-industry
-
-# CoreSplitter
-
-## Construction
-
-duration=3200
-size=3
-
-## Function
-
-Uranium 5
-WorkTechnical 4
-WorkEngineering 2
-Water 2
-->
-EnergyElectric 20
-WasteNuclear 2
-
-## Properties
-
-mandatesNeeded=18
-
-## Tags
-
-energy
-
-# Nuclear Waste Depot
-
-## Construction
-
-size=3
-
-## Function
-
-WasteNuclear 6
-WorkMaintenance 5
-WorkTechnical 1
-EnergyElectric 1
-->
-
-## Properties
-
-mandatesNeeded=18
-
-## Tags
-
-energy
-
-# Gymnasium
-
-## Construction
-
-duration=3100
-size=1
-
-## Function
-
-EnergyElectric 3
-Water 6
-WorkMaintenance 4
-WorkAdministrative 1
-->
-HealthSocial 4
-HealthPhysical 8
-
-## Properties
-
-mandatesNeeded=7
-
-## Tags
-
-people
-
-# FoodProcessor
-
-## Construction
-
-duration=3300
-size=2
-
-## Function
-
-EnergyElectric 10
-WorkTechnical 1
-Water 8
-FoodRaw 18
-->
-FoodProcessed 12
-WasteBio 8
-
-## Tags
-
-food
-
-## Properties
-
-mandatesNeeded=2
-pollutionArea=1
-
-# SkyTower
-
-## Construction
-
-size=2
-
-## Function
-
-EnergyElectric 4
-WorkAdministrative 2
-WorkMaintenance 2
-->
-ImportExport 50
-
-## Properties
-
-randomizedDelayAnimationStart=20
-
-## Tags
-
-transport
-
-
-# School
-
-## Construction
-
-size=2
-
-## Function
-
-WorkEducational 3
-EnergyElectric 4
-Water 4
-WorkMaintenance 1
-->
-EducationGeneral 12
-Sewage 2
-
-## Properties
-
-mandatesNeeded=4
-
-## Tags
-
-education
 
 # Academy
 
@@ -704,6 +677,29 @@ education
 
 mandatesNeeded=10
 poolSize=8
+
+# BioReactor
+
+## Construction
+
+size=2
+
+## Function
+
+WasteBio 3
+Water 3
+EnergyElectric 1
+WorkTechnical 1
+->
+Polymers 5
+
+## Properties
+
+mandatesNeeded=10
+
+## Tags
+
+industry
 
 # BioFurnace
 
@@ -777,29 +773,6 @@ poolSize=8
 
 industry
 
-# BioReactor
-
-## Construction
-
-size=2
-
-## Function
-
-WasteBio 3
-Water 3
-EnergyElectric 1
-WorkTechnical 1
-->
-Polymers 5
-
-## Properties
-
-mandatesNeeded=10
-
-## Tags
-
-industry
-
 # Metalurgy
 
 ## Function
@@ -823,22 +796,49 @@ mandatesNeeded=14
 
 industry
 
-# Composter
+# CoreSplitter
 
 ## Construction
 
-duration=2200
-size=1
+duration=3200
+size=3
 
 ## Function
 
-WasteBio 5
-EnergyElectric 1
-WorkTechnical 1
+Uranium 5
+WorkTechnical 4
+WorkEngineering 2
+Water 2
 ->
-Fertilizer 5
+EnergyElectric 20
+WasteNuclear 2
+
+## Properties
+
+mandatesNeeded=18
 
 ## Tags
 
-food
-industry
+energy
+
+# Nuclear Waste Depot
+
+## Construction
+
+size=3
+
+## Function
+
+WasteNuclear 6
+WorkMaintenance 5
+WorkTechnical 1
+EnergyElectric 1
+->
+
+## Properties
+
+mandatesNeeded=18
+
+## Tags
+
+energy
