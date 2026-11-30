@@ -1,0 +1,14 @@
+To be more realistic, EnergyElectric should not use the same transport hub as the rest of resources.
+Electricity cannot be efficiently stored. Only in batteries, for direct current.
+
+Solution: A new transport hub building "Resonator" which is only used for EnergyElectric import/export.
+Has it's own capacity.
+Uses the planet's ionospehre to cunsume and produce electricity, like a global shared pool.
+Looks like a Tesla tower (since this was the original idea).
+
+Technical:
+    Transport hubs need to specify for which resource type are they (or which do they exclude).
+    If they do not include or exclude, default is inclusion of all types.
+    If they exclude, they include all types except listed.
+    If they include, they exclude all types except listed.
+

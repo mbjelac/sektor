@@ -4,4 +4,4 @@ Examples (land variant in brackets):
 - ExtractionRig (Extractor)
 - Aquaplot (Agriplot)
 - WaveStation (N/A, wave power plant)
-- SeaTower (SkyTower)
+- Docks (SkyTower ... also see plan "other transport hubs")
