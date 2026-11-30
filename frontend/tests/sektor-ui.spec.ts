@@ -1173,7 +1173,7 @@ test("shows error when destroying an empty location", async ({ page }) => {
   await canvas.click({ position: { x: box!.width / 2, y: box!.height / 2 } });
   await page.waitForTimeout(200);
 
-  await expect(page.locator("#notification")).toHaveText("locationEmpty");
+  await expect(page.locator(".notification")).toHaveText("locationEmpty");
 });
 
 // What the sektor moves, resource by resource, with what it would move beside what it does where
@@ -1308,7 +1308,7 @@ test("shows error when placing building on occupied location", async ({ page }) 
   // Try to place again on same spot
   await canvas.click({ position: clickPos });
   await page.waitForTimeout(200);
-  await expect(page.locator("#notification")).toHaveText("locationOccupied");
+  await expect(page.locator(".notification")).toHaveText("locationOccupied");
 });
 
 // The sea is not dry land and nothing is put up on it: a click on the water leaves the map as it
@@ -1323,7 +1323,7 @@ test("shows error when placing building on the sea", async ({ page }) => {
   // above the middle the other tests build on.
   await canvas.click({ position: { x: box!.width / 2 - 50, y: box!.height / 2 - 240 } });
   await page.waitForTimeout(200);
-  await expect(page.locator("#notification")).toHaveText("notDryEnough");
+  await expect(page.locator(".notification")).toHaveText("notDryEnough");
 });
 
 // A river is no more dry land than the sea is: a click on it leaves the map as it was and says why.
@@ -1336,7 +1336,7 @@ test("shows error when placing building on a river", async ({ page }) => {
   // The test sektor's river comes in over the rim at the bottom of the screen, left of the middle.
   await canvas.click({ position: { x: box!.width / 2 - 80, y: box!.height / 2 + 190 } });
   await page.waitForTimeout(200);
-  await expect(page.locator("#notification")).toHaveText("notDryEnough");
+  await expect(page.locator(".notification")).toHaveText("notDryEnough");
 });
 
 // Every error is told the same way, so the look of one of them stands for all of them.
@@ -1348,8 +1348,110 @@ test("shows an error in red over the map", async ({ page }) => {
   const box = await canvas.boundingBox();
   await canvas.click({ position: { x: box!.width / 2 - 50, y: box!.height / 2 - 240 } });
   await page.waitForTimeout(200);
-  await expectScreenshot(page, "error-notification", "#notification");
+  await expectScreenshot(page, "error-notification", ".notification");
 });
+
+// A player who clicks the arc of a notification has it stay: the arc turns into an X.
+test("turns the arc of a notification into an X when the player clicks it", async ({ page }) => {
+  await showSeaError(page);
+  await page.locator(".notification-countdown").click();
+
+  await expectScreenshot(page, "kept-notification", ".notification");
+});
+
+test("keeps a notification on the screen after its time is up once the player clicked its arc", async ({ page }) => {
+  await showSeaError(page);
+  await page.locator(".notification-countdown").click();
+  await page.waitForTimeout(5500);
+
+  await expect(page.locator(".notification")).toBeVisible();
+});
+
+test("closes a kept notification when the player clicks its X", async ({ page }) => {
+  await showSeaError(page);
+  await page.locator(".notification-countdown").click();
+  await page.locator(".notification-close-button").click();
+
+  await expect(page.locator(".notification")).toBeHidden();
+});
+
+// A notification told while another still stands comes below it.
+test("shows a notification below the one told before it", async ({ page }) => {
+  await showSeaError(page);
+  await showElevationError(page);
+
+  expect(await page.locator(".notification-text").allTextContents()).toEqual(["notDryEnough", "notFlatEnough"]);
+});
+
+test("stacks notifications one below the other", async ({ page }) => {
+  await showSeaError(page);
+  await showElevationError(page);
+
+  await expectScreenshot(page, "stacked-notifications", "#notifications");
+});
+
+// A notification closed leaves no gap: those below it go up into its place.
+test("moves the notifications below a closed one up", async ({ page }) => {
+  await showSeaError(page);
+  await showElevationError(page);
+  await page.locator(".notification-countdown").first().click();
+  await page.locator(".notification-close-button").first().click();
+
+  expect(await page.locator(".notification").evaluateAll(notifications => notifications.map(notification => ({
+    text: notification.textContent,
+    top: (notification as HTMLElement).offsetTop,
+  })))).toEqual([{ text: "notFlatEnough", top: 0 }]);
+});
+
+// Notifications stand over every panel of the page, the list of mandates opened over the map among
+// them, so that nothing hides what the player is being told. Tooltips are not panels and stand over
+// everything, and an opened dialog is told apart in a test of its own.
+test("shows notifications over every panel of the page", async ({ page }) => {
+  await page.locator("#mandate-button").click();
+  await showSeaError(page);
+
+  expect(await page.evaluate(() => {
+    const notifications = document.getElementById("notifications")!;
+    const otherLayers = [...document.querySelectorAll<HTMLElement>("body *")]
+      .filter(element => !notifications.contains(element) && !element.matches(".tooltip"))
+      .map(element => getComputedStyle(element).zIndex)
+      .filter(zIndex => zIndex !== "auto")
+      .map(Number);
+    return Number(getComputedStyle(notifications).zIndex) > Math.max(...otherLayers);
+  })).toEqual(true);
+});
+
+// An opened dialog darkens everything behind it, notifications as well.
+test("covers notifications with the dark background of an opened dialog", async ({ page }) => {
+  await showSeaError(page);
+  await page.locator("#rename-button").click();
+
+  expect(await page.locator(".notification-countdown").evaluate(countdown => {
+    const countdownBox = countdown.getBoundingClientRect();
+    const elementOnTop = document.elementFromPoint(countdownBox.x + countdownBox.width / 2, countdownBox.y + countdownBox.height / 2);
+    return elementOnTop?.closest(".dialog-overlay")?.id;
+  })).toEqual("rename-dialog-overlay");
+});
+
+// A click on the sea is refused, which tells the player why in a notification.
+async function showSeaError(page: Page) {
+  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
+  await page.locator('.building-item[data-building-name="TestFactory"]').click();
+  await page.waitForTimeout(100);
+  const canvas = page.locator("#canvas-container > canvas");
+  const box = await canvas.boundingBox();
+  await canvas.click({ position: { x: box!.width / 2 - 50, y: box!.height / 2 - 240 } });
+  await page.waitForTimeout(200);
+}
+
+// A click on rock is refused, which tells the player why in a notification. It is made with whatever
+// tool the player has in hand.
+async function showElevationError(page: Page) {
+  const canvas = page.locator("#canvas-container > canvas");
+  const box = await canvas.boundingBox();
+  await canvas.click({ position: { x: box!.width / 2 + 423, y: box!.height / 2 - 30 } });
+  await page.waitForTimeout(200);
+}
 
 // Rock is no ground to build on: a click on an outcrop leaves the map as it was and says why.
 test("shows error when placing building on elevation", async ({ page }) => {
@@ -1362,7 +1464,7 @@ test("shows error when placing building on elevation", async ({ page }) => {
   // middle the other tests build on.
   await canvas.click({ position: { x: box!.width / 2 + 423, y: box!.height / 2 - 30 } });
   await page.waitForTimeout(200);
-  await expect(page.locator("#notification")).toHaveText("notFlatEnough");
+  await expect(page.locator(".notification")).toHaveText("notFlatEnough");
 });
 
 // Water is shown the way a building is, under its own name and with what lies under it, so that a
@@ -1408,7 +1510,7 @@ test("shows error when destroying an elevation", async ({ page }) => {
   const box = await canvas.boundingBox();
   await canvas.click({ position: { x: box!.width / 2 + 423, y: box!.height / 2 - 30 } });
   await page.waitForTimeout(200);
-  await expect(page.locator("#notification")).toHaveText("canNotDestroyElevations");
+  await expect(page.locator(".notification")).toHaveText("canNotDestroyElevations");
 });
 
 // A sektor is no longer scored, so the panel tells only what it brings in and sends out.

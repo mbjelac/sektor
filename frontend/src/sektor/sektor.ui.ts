@@ -25,7 +25,7 @@ import { initPropertyToggler, getSelectedProperty, selectProperty } from "./prop
 import { floorColor, floorColorAlongRange, propertyValueColor } from "../properties";
 import { desertFloorFraction } from "./desertFloor";
 import { getLocalResources, getResourceIcon } from "../resources";
-import { arrowLeftIcon, buildingOfficeIcon, ecosystemDamage as deforestationIcon, faceSmileIcon, pencilSquareIcon } from "../icons";
+import { arrowLeftIcon, buildingOfficeIcon, ecosystemDamage as deforestationIcon, faceSmileIcon, pencilSquareIcon, xMarkIcon } from "../icons";
 import { sektorDeforestation } from "./deforestation";
 import { createClaimButton } from "../claimButton.ui";
 import { sektorAllowance } from "../sektorAllowance";
@@ -348,7 +348,6 @@ interface Construction {
   startMillis: number;
 }
 const placedBuildings: { type: string; location: BuildingLocation; variantIndex?: number; code: string; construction?: Construction; animationStartDelayMillis: number }[] = [];
-let notificationCountdownFrame: number | null = null;
 
 // The region of the planet the sektor lies on, which the look of its ground, rock and forests is
 // taken from. The test sektor lies nowhere on the planet, and neither does a sektor made before
@@ -959,33 +958,78 @@ function showError(message: string) {
 }
 
 const NOTIFICATION_DURATION_MILLIS = 5000;
+// The frame each notification still counting down has asked for next.
+const notificationCountdownFrames = new Map<HTMLElement, number>();
 
 // A notification says its piece over the map for a while and then goes away on its own, so that
 // the player is told what happened without being stopped from building. How long it has left is
 // shown beside it, as an arc which gets shorter until there is none of it left, when the
-// notification goes away.
+// notification goes away. A notification told while others still stand comes below them.
 function showNotification(message: string, textColor: string) {
-  const notificationElement = document.getElementById("notification")!;
-  document.getElementById("notification-text")!.textContent = message;
-  notificationElement.style.color = textColor;
-  notificationElement.style.display = "flex";
-  if (notificationCountdownFrame !== null) cancelAnimationFrame(notificationCountdownFrame);
-  countDownNotification(notificationElement, performance.now());
+  const notification = createNotification(message, textColor);
+  document.getElementById("notifications")!.append(notification);
+  countDownNotification(notification, performance.now());
 }
 
-function countDownNotification(notificationElement: HTMLElement, startMillis: number) {
+// A player who wants to read a notification at leisure clicks its arc, which stops it going away on
+// its own: the arc turns into an X, and the notification stays until the player clicks that.
+function createNotification(message: string, textColor: string): HTMLElement {
+  const notification = document.createElement("div");
+  notification.className = "notification";
+  notification.style.color = textColor;
+
+  const notificationText = document.createElement("span");
+  notificationText.className = "notification-text";
+  notificationText.textContent = message;
+
+  const countdown = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  countdown.classList.add("notification-countdown");
+  countdown.setAttribute("viewBox", "0 0 24 24");
+  countdown.innerHTML = `<circle class="notification-countdown-arc" cx="12" cy="12" r="10" pathLength="1"></circle>`;
+  countdown.addEventListener("click", () => keepNotification(notification));
+
+  const closeButton = document.createElement("button");
+  closeButton.className = "notification-close-button";
+  closeButton.hidden = true;
+  closeButton.innerHTML = xMarkIcon;
+  closeButton.addEventListener("click", () => closeNotification(notification));
+
+  notification.append(notificationText, countdown, closeButton);
+  return notification;
+}
+
+function countDownNotification(notification: HTMLElement, startMillis: number) {
   const remainingFraction = Math.max(0, 1 - (performance.now() - startMillis) / NOTIFICATION_DURATION_MILLIS);
   if (remainingFraction === 0) {
-    notificationElement.style.display = "none";
-    notificationCountdownFrame = null;
+    closeNotification(notification);
     return;
   }
 
   // A test looks at the notification while it is still counting down, so there the arc stands
   // whole for as long as the notification is shown, so that it looks the same whenever it is looked at.
   const shownFraction = isTestMode ? 1 : remainingFraction;
-  document.getElementById("notification-countdown-arc")!.style.strokeDashoffset = String(1 - shownFraction);
-  notificationCountdownFrame = requestAnimationFrame(() => countDownNotification(notificationElement, startMillis));
+  notification.querySelector<SVGElement>(".notification-countdown-arc")!.style.strokeDashoffset = String(1 - shownFraction);
+  notificationCountdownFrames.set(
+    notification,
+    requestAnimationFrame(() => countDownNotification(notification, startMillis)),
+  );
+}
+
+function keepNotification(notification: HTMLElement) {
+  stopNotificationCountdown(notification);
+  notification.querySelector<SVGElement>(".notification-countdown")!.style.display = "none";
+  notification.querySelector<HTMLElement>(".notification-close-button")!.hidden = false;
+}
+
+function closeNotification(notification: HTMLElement) {
+  stopNotificationCountdown(notification);
+  notification.remove();
+}
+
+function stopNotificationCountdown(notification: HTMLElement) {
+  const countdownFrame = notificationCountdownFrames.get(notification);
+  if (countdownFrame !== undefined) cancelAnimationFrame(countdownFrame);
+  notificationCountdownFrames.delete(notification);
 }
 
 // The view is set so that the map fills it.

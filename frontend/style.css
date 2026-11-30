@@ -799,32 +799,67 @@ body > main {
     display: none;
 }
 
-/* The notification's words stand on the left, and the time it has left before it closes on the
-   right, as an arc going round from the top, in the colour of the words. */
-#notification {
-    display: none;
-    justify-content: space-between;
-    align-items: center;
-    width: 400px;
+/* Notifications stand one below the other, the newest at the bottom, over everything else on the
+   page but an opened dialog and the dark background behind it. */
+#notifications {
+    display: flex;
+    flex-direction: column;
     position: absolute;
     top: 20px;
     left: 50%;
     transform: translateX(-50%);
-    font-family: "Roboto Thin", Courier, monospace;
-    font-size: 20px;
-    font-weight: lighter;
-    z-index: 100;
+    z-index: 290;
     pointer-events: none;
 }
 
-#notification-countdown {
+/* A notification's words stand on the left, and the time it has left before it closes on the
+   right, as an arc going round from the top, in the colour of the words. */
+.notification {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 400px;
+    font-family: "Roboto Thin", Courier, monospace;
+    font-size: 20px;
+    font-weight: lighter;
+}
+
+/* The arc and the X are all of the notification the player can click; the rest of it lets clicks
+   through to the map under it. */
+.notification-countdown {
     flex: none;
     width: 24px;
     height: 24px;
     transform: rotate(-90deg);
+    pointer-events: auto;
+    cursor: pointer;
 }
 
-#notification-countdown-arc {
+.notification-close-button {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    background: none;
+    border: none;
+    color: inherit;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.notification-close-button[hidden] {
+    display: none;
+}
+
+.notification-close-button .icon {
+    width: 24px;
+    height: 24px;
+}
+
+.notification-countdown-arc {
     fill: none;
     stroke: currentColor;
     stroke-width: 2;
@@ -2351,7 +2386,7 @@ body > main {
    they are. The bar for doing it is left undrawn. */
 #buildings-unlocked-dialog {
     box-sizing: border-box;
-    width: 400px;
+    width: 600px;
     height: 50vh;
 }
 

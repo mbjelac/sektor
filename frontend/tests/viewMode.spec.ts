@@ -47,7 +47,7 @@ test("tells the player a viewed sektor is not theirs to build on", async ({ page
   const canvasBox = await canvas.boundingBox();
   await canvas.click({ position: { x: canvasBox!.width / 2, y: canvasBox!.height / 2 } });
 
-  await expect(page.locator("#notification")).toHaveText("noOwnership");
+  await expect(page.locator(".notification")).toHaveText("noOwnership");
 });
 
 test("builds nothing when the player clicks the map of a viewed sektor", async ({ page }) => {
