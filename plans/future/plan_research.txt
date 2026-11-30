@@ -1,0 +1,16 @@
+Player can construct research buildings (e.g. Laboratory).
+These export ScientificDiscovery resource (perhaps improve name).
+On certain levels of scientific discovery, a new set of buildings unlocks for all players which can see them (according to number of completed mandates).
+These new buildings may:
+- be equivalents of old buildings but more efficient
+    - consuming less/same & producing same/more
+    - consuming differently & producing same/more
+- producing & consuming entirely new resources
+    - producers & consumers of same new resource unlocked at same time
+- be available in previously unavailable areas
+    - marine (sea)
+        - underwater habitats
+    - river
+    - on already occupied spaces (e.g. above existing buildings, forests or elevations)
+- modifies location properties of surrounding area (like pollution but nice)
+    - e.g. improving soil around it
