@@ -5,6 +5,8 @@ Some features would be useful like ability to block closing, and also some notif
 - when a notification appears it also displays an indicator of time before it closes
     - implement as an animated circle which is turning into an arc with smaller and smaller angle
     - when arc angle gets to 0, notification closes
+    - arc is in same color as notification text
+    - arc is right-aligned, notification text is left-aligned, notification panel has width 600px
 
 #2 Player can stop automatic closing
 
