@@ -14,7 +14,7 @@ Ways to model this (they may or may not be mutually exclusive):
 - problem: not all resources have same mode of transport...
     - more transport building types?
     - same problem exists for 1.
-    - Utopia had a concept like this: if you wanted to build far away from the existing city you first had to build a sort of a "relay pod" or something
+    - Utopia had a similar concept: if you wanted to build far away from the existing city you first had to build a "flux pod" to extend the area on which you can build
 - in any case, this transport building could have an area of effect covering 1/4 of the sektor (5x5 grid meaning cartesian distance of 2 from it)
     - this would require the player build 4 of these so they can cover the whole sektor with efficient transport
 
@@ -28,6 +28,5 @@ It is very important where are they located, and the transport grid rendering ca
 Each resource (or resource group) can be serviced by it's own transport hub type:
 - EnergyElectrical: PowerRelay
 - WorkX, EducationX, HealthX, Childcare, Hapiness: TrainStation
-- WaterX: PumpStation
+- Water, Sewage: PumpStation
 - All others: FreightJunction
-Depending on the amount of resources in one of the above resource groups coming & going around the sektor, there may be need for more transportation hubs for that group type.

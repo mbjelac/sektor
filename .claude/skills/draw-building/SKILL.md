@@ -133,6 +133,15 @@ is there.
   left out); each blue pipe is split into 6 cylinders 5 long, ring centre to ring centre, each
   shown with the ring at its far end, 400 ms apart along the row, all rows together; all done at
   2000, 1 s after the silo. `duration=2200`. Seeded by the variant number; rerun it after `composter.py` or any edit.
+- `tools/sgl/generator/foodprocessor/foodprocessor.py` — writes FoodProcessor variants `1`–`9`
+  (`<n>.sgl` and `<n>.construction.sgl`); `0` is left alone. The 4×4 modules of 0.sgl are dealt
+  to random cells (3 silos, 3 chimney modules, 10 tanks with 0.sgl's greens shuffled); a silo on
+  the edge turns its `pri3` panel outward (`r(a,45,90)`, a = 0 east, 90 south, 180 west, 270
+  north, offset 4.575 that way), elsewhere a random side; chimney heights 20/15/11 go to random
+  slots with their own steam. The thick blue pipes stay where 0.sgl has them. 40–50 sand boxes
+  anywhere off the module bases, not on a pipe footprint or another box (0.3 clearance).
+  Construction as 0's: rises start at 0/300/600/900 (four modules each, random), chimney tubes
+  shown 20–360 ms after their rise; latest 3260 → `duration=3460`. Seeded by the variant number.
 
 ## The working file
 

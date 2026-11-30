@@ -319,7 +319,7 @@ industry
 
 ## Construction
 
-duration=3300
+duration=3460
 size=2
 
 ## Function
