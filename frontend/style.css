@@ -799,8 +799,13 @@ body > main {
     display: none;
 }
 
+/* The notification's words stand on the left, and the time it has left before it closes on the
+   right, as an arc going round from the top, in the colour of the words. */
 #notification {
     display: none;
+    justify-content: space-between;
+    align-items: center;
+    width: 400px;
     position: absolute;
     top: 20px;
     left: 50%;
@@ -810,6 +815,20 @@ body > main {
     font-weight: lighter;
     z-index: 100;
     pointer-events: none;
+}
+
+#notification-countdown {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    transform: rotate(-90deg);
+}
+
+#notification-countdown-arc {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-dasharray: 1 1;
 }
 
 /* The panel grows with the resources the sektor moves only up to half the window, from where on its
@@ -2332,7 +2351,7 @@ body > main {
    they are. The bar for doing it is left undrawn. */
 #buildings-unlocked-dialog {
     box-sizing: border-box;
-    width: 600px;
+    width: 400px;
     height: 50vh;
 }
 

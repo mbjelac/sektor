@@ -1,12 +1,12 @@
 Notifications like "locationOccupied", etc. appear on top of screen without any other feature, then close automatically.
 Some features would be useful like ability to block closing, and also some notifications will require a details panel.
 
-#1 Player can see when notification will close
-- when a notification appears it also displays an indicator of time before it closes
+#1 [done] Player can see when notification will close
+- [done] when a notification appears it also displays an indicator of time before it closes
     - implement as an animated circle which is turning into an arc with smaller and smaller angle
     - when arc angle gets to 0, notification closes
     - arc is in same color as notification text
-    - arc is right-aligned, notification text is left-aligned, notification panel has width 600px
+    - arc is right-aligned, notification text is left-aligned, notification panel has width 400px
 
 #2 Player can stop automatic closing
 - when player clicks on the animated arc, it turns into an "X" icon
