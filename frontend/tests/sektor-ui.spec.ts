@@ -106,6 +106,105 @@ test("tells beside the padlock of an unavailable building how many more mandates
   }))).toEqual({ text: "3", color: "rgb(255, 255, 255)", weight: "700" });
 });
 
+// Alpha is the player's, who has completed some mandates already and holds some asking for Wood sent
+// out, at least 3 by the first and at least 1 by any other, which the processor's 3 Wood complete once
+// it is put up beside a hub.
+async function storeMandatesCompletedByProcessor(page: Page, alreadyCompletedCount: number, woodMandateCount = 1) {
+  await page.evaluate(([alreadyCompleted, woodMandates]) => {
+    localStorage.setItem("sektors", JSON.stringify([{ id: "Alpha", name: "Alpha", owner: "Tester" }]));
+    localStorage.setItem("mandates", JSON.stringify([
+      ...Array.from({ length: alreadyCompleted }, (_, index) => ({ number: index + 1, owner: "Tester", completed: true, criteria: [] })),
+      ...Array.from({ length: woodMandates }, (_, index) => ({
+        number: 90 + index,
+        owner: "Tester",
+        completed: false,
+        criteria: [{ type: "minimumExport", resourceName: "Wood", amount: index === 0 ? 3 : 1, completed: false }],
+      })),
+    ]));
+  }, [alreadyCompletedCount, woodMandateCount]);
+  await page.goto("/sektor.html?id=Alpha&test=true");
+  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
+}
+
+// With 4 mandates completed, the processor completes the 5th, which TestTower needs: the toolbar shows
+// it as available at once, and the player is told of it.
+test("tells of a building unlocked by a mandate completed on the map", async ({ page }) => {
+  await storeMandatesCompletedByProcessor(page, 4);
+  await placeHub(page);
+
+  await placeBuilding(page, "TestProcessor");
+
+  expect({
+    title: await page.locator("#buildings-unlocked-dialog .dialog-title").textContent(),
+    buildings: await page.locator("#buildings-unlocked-dialog .buildings-unlocked-item").evaluateAll(items => items.map(item => ({
+      name: item.querySelector(".buildings-unlocked-name")!.textContent,
+      tags: item.querySelector(".buildings-unlocked-tags")!.textContent,
+      outputLabel: item.querySelector(".buildings-unlocked-outputs-label")!.textContent,
+      outputs: [...item.querySelectorAll(".buildings-unlocked-output")].map(output => output.textContent),
+    }))),
+    towerUnavailable: await page.locator('.building-item[data-building-name="TestTower"]').evaluate(item => item.classList.contains("building-unavailable")),
+  }).toEqual({
+    title: "Buildings unlocked!",
+    buildings: [{ name: "TestTower", tags: "Food", outputLabel: "Produces:", outputs: ["🛠️ Work"] }],
+    towerUnavailable: false,
+  });
+});
+
+test("shows the buildings unlocked by a mandate completed on the map", async ({ page }) => {
+  await storeMandatesCompletedByProcessor(page, 4);
+  await placeHub(page);
+
+  await placeBuilding(page, "TestProcessor");
+
+  await expectScreenshot(page, "buildings-unlocked-dialog", "#buildings-unlocked-dialog");
+});
+
+// The resources a building unlocked makes are set 20 px apart and wrap onto the next line, each picture
+// staying with its name.
+test("spaces the resources a building unlocked makes apart, wrapping each whole", async ({ page }) => {
+  await storeMandatesCompletedByProcessor(page, 4);
+  await placeHub(page);
+
+  await placeBuilding(page, "TestProcessor");
+
+  expect(await page.locator("#buildings-unlocked-dialog .buildings-unlocked-outputs").evaluate(outputs => ({
+    gap: getComputedStyle(outputs).columnGap,
+    wrap: getComputedStyle(outputs).flexWrap,
+    outputWhiteSpace: getComputedStyle(outputs.firstElementChild!).whiteSpace,
+  }))).toEqual({ gap: "20px", wrap: "wrap", outputWhiteSpace: "nowrap" });
+});
+
+// Two mandates completed at once take the player from 4 to 6, unlocking TestTower, which needs 5 and
+// makes 1 resource, and TestPress and TestFoundry, which need 6 and make 3 and 5.
+test("shows several buildings unlocked at once, each with all the resources it makes", async ({ page }) => {
+  await storeMandatesCompletedByProcessor(page, 4, 2);
+  await placeHub(page);
+
+  await placeBuilding(page, "TestProcessor");
+
+  await expectScreenshot(page, "buildings-unlocked-dialog-several", "#buildings-unlocked-dialog");
+});
+
+test("hides the buildings unlocked when Close is clicked", async ({ page }) => {
+  await storeMandatesCompletedByProcessor(page, 4);
+  await placeHub(page);
+  await placeBuilding(page, "TestProcessor");
+
+  await page.locator("#buildings-unlocked-close-button").click();
+
+  expect(await page.locator("#buildings-unlocked-dialog").count()).toEqual(0);
+});
+
+// With only 3 mandates completed, the 4th completed on the map unlocks nothing, so nothing is told.
+test("tells of nothing unlocked when a mandate completed on the map unlocks no building", async ({ page }) => {
+  await storeMandatesCompletedByProcessor(page, 3);
+  await placeHub(page);
+
+  await placeBuilding(page, "TestProcessor");
+
+  expect(await page.locator("#buildings-unlocked-dialog").count()).toEqual(0);
+});
+
 // Whether each building named stands in the toolbar as unavailable.
 function getBuildingAvailability(page: Page, buildingNames: string[]) {
   return page.evaluate(names => names.map(name => ({

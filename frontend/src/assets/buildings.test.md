@@ -154,6 +154,44 @@ mandatesNeeded=5
 
 food
 
+# TestPress
+
+## Function
+
+Energy 1
+->
+Metal 1
+Fuel 1
+Wood 1
+
+## Properties
+
+mandatesNeeded=6
+
+## Tags
+
+mining
+
+# TestFoundry
+
+## Function
+
+Energy 1
+->
+Water 1
+Energy 1
+Food 1
+Ore 1
+Metal 1
+
+## Properties
+
+mandatesNeeded=6
+
+## Tags
+
+mining
+
 # TestHabitat
 
 ## Function

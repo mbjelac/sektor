@@ -155,9 +155,7 @@ export function initToolbar(completedMandateCount: number, isViewMode = false) {
   toolbar.innerHTML = "";
   selectedBuilding = null;
   toolbarCompletedMandateCount = completedMandateCount;
-  unavailableBuildingNames = new Set(buildingDefinitions
-    .filter(building => !isAvailable(building, completedMandateCount))
-    .map(building => building.name));
+  unavailableBuildingNames = findUnavailableBuildingNames(completedMandateCount);
   hideToolbarFunctionPanel();
   showConstructionTitleIcon();
   showBuildingTagFilter();
@@ -176,9 +174,7 @@ export function initToolbar(completedMandateCount: number, isViewMode = false) {
     canvasContainer.className = "building-image";
     canvasContainer.style.height = "70px";
     item.appendChild(canvasContainer);
-    if (unavailableBuildingNames.has(building.name)) {
-      canvasContainer.appendChild(createBuildingLock(mandatesStillNeeded(building, completedMandateCount)));
-    }
+    showBuildingLock(building, canvasContainer);
 
     const label = document.createElement("div");
     label.className = "building-name";
@@ -215,6 +211,47 @@ export function initToolbar(completedMandateCount: number, isViewMode = false) {
 
   showBuildingsHavingSelectedTag();
   showBuildingThumbnails(thumbnails);
+}
+
+// Completing or no longer completing mandates while building on the map makes buildings available or
+// unavailable, which the toolbar shows at once, keeping whatever the player has picked. Returns the
+// buildings which have just become available.
+export function updateToolbarAvailability(completedMandateCount: number): BuildingDefinition[] {
+  const previouslyUnavailableBuildingNames = unavailableBuildingNames;
+  toolbarCompletedMandateCount = completedMandateCount;
+  unavailableBuildingNames = findUnavailableBuildingNames(completedMandateCount);
+
+  for (const building of buildingDefinitions) {
+    const item = document.querySelector<HTMLElement>(`.building-item[data-building-name="${building.name}"]`);
+    if (!item) continue;
+    item.classList.toggle("building-unavailable", unavailableBuildingNames.has(building.name));
+    const canvasContainer = item.querySelector<HTMLElement>(".building-image")!;
+    canvasContainer.querySelector(".building-lock")?.remove();
+    showBuildingLock(building, canvasContainer);
+  }
+
+  // The panel of the building picked tells whether it is unavailable, so it is told anew.
+  const selectedBuildingDefinition = buildingDefinitions.find(building => building.name === selectedBuilding);
+  if (toolbarFunctionPanel && selectedBuildingDefinition) showToolbarFunctionPanel(selectedBuildingDefinition);
+
+  return buildingDefinitions.filter(building =>
+    previouslyUnavailableBuildingNames.has(building.name) && !unavailableBuildingNames.has(building.name));
+}
+
+// The picture a building is shown by in the toolbar, once it has been drawn.
+export function getBuildingThumbnailSource(buildingName: string): string | null {
+  return document.querySelector<HTMLImageElement>(`.building-item[data-building-name="${buildingName}"] img.building-thumbnail`)?.src ?? null;
+}
+
+function findUnavailableBuildingNames(completedMandateCount: number): Set<string> {
+  return new Set(buildingDefinitions
+    .filter(building => !isAvailable(building, completedMandateCount))
+    .map(building => building.name));
+}
+
+function showBuildingLock(building: BuildingDefinition, canvasContainer: HTMLElement) {
+  if (!unavailableBuildingNames.has(building.name)) return;
+  canvasContainer.appendChild(createBuildingLock(mandatesStillNeeded(building, toolbarCompletedMandateCount)));
 }
 
 // A building the player has not completed enough mandates for carries a padlock in the corner of its
@@ -291,7 +328,7 @@ function buildingTagIcon(buildingTag: string): string {
   return iconMarkup.replaceAll("#000000", "currentColor");
 }
 
-function capitalized(text: string): string {
+export function capitalized(text: string): string {
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }
 

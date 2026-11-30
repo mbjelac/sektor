@@ -2328,6 +2328,79 @@ body > main {
     font-size: 12px;
 }
 
+/* The buildings just unlocked are scrolled through between the title and the button, which stay where
+   they are. The bar for doing it is left undrawn. */
+#buildings-unlocked-dialog {
+    box-sizing: border-box;
+    width: 600px;
+    height: 50vh;
+}
+
+#buildings-unlocked-dialog .dialog-title {
+    text-align: center;
+}
+
+.buildings-unlocked-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.buildings-unlocked-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.buildings-unlocked-image {
+    flex-shrink: 0;
+    width: 100px;
+    height: 70px;
+}
+
+.buildings-unlocked-text {
+    font-family: sans-serif;
+    color: #fff;
+}
+
+/* The tags stand beside the name, the resources the building makes beneath both. */
+.buildings-unlocked-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.buildings-unlocked-name {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.buildings-unlocked-tags {
+    font-size: 11px;
+}
+
+.buildings-unlocked-outputs-label {
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.buildings-unlocked-outputs {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 20px;
+    row-gap: 2px;
+    margin-top: 2px;
+    font-size: 12px;
+}
+
+.buildings-unlocked-output {
+    white-space: nowrap;
+}
+
 .dialog-title {
     color: #fff;
     font-family: sans-serif;

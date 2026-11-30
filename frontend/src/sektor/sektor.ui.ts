@@ -1,11 +1,12 @@
 import { installTooltips } from "../tooltip.ui";
+import { showBuildingsUnlockedDialog } from "./buildingsUnlockedDialog.ui";
 import p5 from "p5";
 import {drawFloor, drawFloorWireframe} from "../../../shared/drawFloor";
 import {parseCommands} from "../../../shared/parseCommands";
 import {BakedBodies, bakeCommands, drawBakedBodies} from "../../../shared/bakeCommands";
 import {withoutDepthWrites} from "../../../shared/applyCommands";
 import {BLOCK_SIZE} from "../../../shared/constants";
-import {initToolbar, getSelectedBuilding, isSelectedBuildingUnavailable, onBuildingSelected, deselectBuilding, getBuildingCode, getBuildingVariantNumber, DESTRUCTION_TOOL} from "./buildingToolbar.ui";
+import {initToolbar, updateToolbarAvailability, getSelectedBuilding, isSelectedBuildingUnavailable, onBuildingSelected, deselectBuilding, getBuildingCode, getBuildingVariantNumber, DESTRUCTION_TOOL} from "./buildingToolbar.ui";
 import { BuildingLocation, BuildingResourceAmounts, Location, Sektor, SektorState } from "./Sektor";
 import { buildingDefinitions, everyBuildingDefinition } from "./buildings/buildings";
 import {showBuildingPanel, hideBuildingPanel} from "./buildings/buildingPanel.ui";
@@ -384,6 +385,15 @@ function saveState() {
   // A sektor changed is a change to what its owner's sektors do between them.
   recalculateMandates(getSektorOwnerName());
   showPlayerMandates();
+  showBuildingsUnlocked();
+}
+
+// Mandates completed by the change may unlock buildings, which the toolbar shows at once and the player
+// is told of. Only the player building here has a toolbar to show them in.
+function showBuildingsUnlocked() {
+  if (document.getElementById("construction-panel")!.hidden) return;
+  const unlockedBuildings = updateToolbarAvailability(getBuilderCompletedMandateCount());
+  if (unlockedBuildings.length > 0) showBuildingsUnlockedDialog(unlockedBuildings);
 }
 
 // The mandates the player looking at the map still has to complete, whoever's sektor it is, how many
