@@ -1236,7 +1236,7 @@ test("shows error when destroying an empty location", async ({ page }) => {
 });
 
 // What the sektor moves, resource by resource, with what it would move beside what it does where
-// that was cut short.
+// that was cut short, and the totals against what the hubs and the resonators can carry.
 test("displays what the sektor imports and exports", async ({ page }) => {
   await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
 
@@ -1246,6 +1246,7 @@ test("displays what the sektor imports and exports", async ({ page }) => {
         imports: [
           { name: "Water", value: 4 },
           { name: "Energy", value: 5 },
+          { name: "EnergyElectric", value: 2 },
         ],
         exports: [
           { name: "Food", value: 5 },
@@ -1257,6 +1258,7 @@ test("displays what the sektor imports and exports", async ({ page }) => {
         uncroppedImports: [
           { name: "Water", value: 4 },
           { name: "Energy", value: 9 },
+          { name: "EnergyElectric", value: 2 },
         ],
         uncroppedExports: [
           { name: "Food", value: 6 },
@@ -1264,6 +1266,7 @@ test("displays what the sektor imports and exports", async ({ page }) => {
           { name: "Work", value: 4 },
         ],
         importExportCapacity: 11,
+        electricResonanceCapacity: 5,
       },
       {
         globalImportsAndExports: {
@@ -1280,7 +1283,8 @@ test("displays what the sektor imports and exports", async ({ page }) => {
 
 // An import cut down by disabled buildings, and an export cut short, are told by what is moved and
 // what would have been, as are the totals against what the hubs can carry; whichever of them the
-// hubs fall short of stands out. An import raised by disabling the building which made it is not
+// hubs fall short of stands out, and so do the electricity totals against what the resonators can
+// carry. An import raised by disabling the building which made it is not
 // cut down, and is told like any other.
 test("marks the imports and exports which exceed the capacity of the hubs", async ({ page }) => {
   await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
@@ -1288,13 +1292,14 @@ test("marks the imports and exports which exceed the capacity of the hubs", asyn
   await page.evaluate(() => {
     (window as any).updateSektorStatePanel(
       {
-        imports: [{ name: "Water", value: 4 }, { name: "Energy", value: 2 }],
+        imports: [{ name: "Water", value: 4 }, { name: "Energy", value: 2 }, { name: "EnergyElectric", value: 2 }],
         exports: [{ name: "Food", value: 3 }],
         starvedFunctions: [],
         croppedExports: [],
-        uncroppedImports: [{ name: "Water", value: 6 }, { name: "Energy", value: 0 }],
+        uncroppedImports: [{ name: "Water", value: 6 }, { name: "Energy", value: 0 }, { name: "EnergyElectric", value: 3 }],
         uncroppedExports: [{ name: "Food", value: 3 }],
         importExportCapacity: 4,
+        electricResonanceCapacity: 2,
       },
       { globalImportsAndExports: { imports: [], exports: [] }, playerImportsAndExports: { imports: [], exports: [] } },
     );
@@ -1306,13 +1311,47 @@ test("marks the imports and exports which exceed the capacity of the hubs", asyn
   })))).toEqual([
     { text: "2", exceeded: false },
     { text: "", exceeded: false },
+    { text: "2 (3)", exceeded: true },
+    { text: "", exceeded: false },
     { text: "", exceeded: false },
     { text: "3", exceeded: false },
     { text: "4 (6)", exceeded: true },
     { text: "", exceeded: false },
     { text: "6 / 4", exceeded: true },
     { text: "3 / 4", exceeded: false },
+    { text: "⚡ 3 / 2", exceeded: true },
+    { text: "⚡ 0 / 2", exceeded: false },
   ]);
+});
+
+// The totals of the hubs and of the resonators stand still together beneath the resources, however
+// far the list of them is scrolled.
+test("keeps the totals of the hubs and of the resonators in place while the resources scroll", async ({ page }) => {
+  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
+
+  await page.evaluate(() => {
+    const imports = Array.from({ length: 40 }, (_, resourceIndex) => ({ name: `Resource${resourceIndex}`, value: 1 }));
+    (window as any).updateSektorStatePanel(
+      {
+        imports,
+        exports: [],
+        starvedFunctions: [],
+        croppedExports: [],
+        uncroppedImports: imports,
+        uncroppedExports: [],
+        importExportCapacity: 40,
+        electricResonanceCapacity: 2,
+      },
+      { globalImportsAndExports: { imports: [], exports: [] }, playerImportsAndExports: { imports: [], exports: [] } },
+    );
+  });
+
+  const totalRowTops = () => page.locator("#sektor-state-panel .ss-total").evaluateAll(rows =>
+    rows.map(row => Math.round(row.getBoundingClientRect().top)));
+  const topsBeforeScrolling = await totalRowTops();
+  await page.locator("#sektor-state-panel .ss-list").evaluate(list => { list.scrollTop = list.scrollHeight; });
+
+  expect(await totalRowTops()).toEqual(topsBeforeScrolling);
 });
 
 test("highlights buildings importing hovered resource", async ({ page }) => {

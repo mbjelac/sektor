@@ -109,6 +109,7 @@ describe("destroyBuilding", () => {
         { name: "Wheat", value: 5 },
       ],
       importExportCapacity: 100,
+      electricResonanceCapacity: 0,
     });
   });
 });

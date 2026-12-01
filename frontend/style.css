@@ -872,12 +872,12 @@ body > main {
     stroke-dasharray: 1 1;
 }
 
-/* The panel grows with the resources the sektor moves only up to half the window, from where on its
-   list scrolls, without a scrollbar, under the title, the column headers and the totals. */
+/* The panel always takes half the window, however few resources the sektor moves, and its list
+   scrolls, without a scrollbar, under the title, the column headers and the totals. */
 #sektor-state-panel {
     flex: none;
     margin-top: auto;
-    max-height: 50vh;
+    height: 50vh;
     box-sizing: border-box;
     width: var(--import-export-panel-width);
     background: #2a2a2a;
@@ -982,7 +982,11 @@ body > main {
     color: #fff;
 }
 
-.ss-total {
+.ss-totals {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    row-gap: 2px;
     position: sticky;
     bottom: 0;
     z-index: 1;

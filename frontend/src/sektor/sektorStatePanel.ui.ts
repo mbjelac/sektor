@@ -1,4 +1,4 @@
-import { type SektorState } from "./Sektor";
+import { ELECTRICITY_RESOURCE, type SektorState } from "./Sektor";
 import {
   findThroughputValue,
   listedResourceNames,
@@ -77,7 +77,7 @@ function createResourceList(sektorState: SektorState, onSorted: () => void): HTM
     list.appendChild(createResourceRow(resourceName, sektorState));
   }
 
-  list.appendChild(createTotalRow(sektorState));
+  list.appendChild(createTotals(sektorState));
 
   return list;
 }
@@ -144,23 +144,53 @@ function createResourceRow(resourceName: string, sektorState: SektorState): HTML
   return row;
 }
 
+// The totals of the hubs and of the resonators stay together beneath the resources, however far
+// the list is scrolled.
+function createTotals(sektorState: SektorState): HTMLElement {
+  const totals = document.createElement("div");
+  totals.className = "ss-totals";
+
+  totals.appendChild(createTotalRow(sektorState));
+  totals.appendChild(createElectricityTotalRow(sektorState));
+
+  return totals;
+}
+
+// Everything but electricity goes through the sektor's hubs.
 function createTotalRow(sektorState: SektorState): HTMLElement {
   const row = document.createElement("div");
   row.className = "ss-row ss-total";
 
   row.appendChild(document.createElement("span"));
-  row.appendChild(createAmountCell(sumThroughputValues(sektorState.uncroppedImports), sektorState.importExportCapacity));
-  row.appendChild(createAmountCell(sumThroughputValues(sektorState.uncroppedExports), sektorState.importExportCapacity));
+  row.appendChild(createAmountCell(sumThroughputValues(withoutElectricity(sektorState.uncroppedImports)), sektorState.importExportCapacity, ""));
+  row.appendChild(createAmountCell(sumThroughputValues(withoutElectricity(sektorState.uncroppedExports)), sektorState.importExportCapacity, ""));
 
   return row;
 }
 
-// All the sektor would import or export is told against what its hubs can carry, and stands out
-// when it is more than that, as then buildings are disabled or exports wasted.
-function createAmountCell(amount: number, capacity: number): HTMLElement {
+// Electricity goes through the sektor's resonators alone, so it is told against what they carry,
+// apart from everything else.
+function createElectricityTotalRow(sektorState: SektorState): HTMLElement {
+  const row = document.createElement("div");
+  row.className = "ss-row ss-total";
+
+  row.appendChild(document.createElement("span"));
+  row.appendChild(createAmountCell(findThroughputValue(sektorState.uncroppedImports, ELECTRICITY_RESOURCE), sektorState.electricResonanceCapacity, "⚡ "));
+  row.appendChild(createAmountCell(findThroughputValue(sektorState.uncroppedExports, ELECTRICITY_RESOURCE), sektorState.electricResonanceCapacity, "⚡ "));
+
+  return row;
+}
+
+function withoutElectricity(throughputs: { name: string, value: number }[]): { name: string, value: number }[] {
+  return throughputs.filter(throughput => throughput.name !== ELECTRICITY_RESOURCE);
+}
+
+// All the sektor would import or export is told against what its hubs or resonators can carry, and
+// stands out when it is more than that, as then buildings are disabled or exports wasted.
+function createAmountCell(amount: number, capacity: number, prefix: string): HTMLElement {
   const cell = document.createElement("span");
   cell.className = amount > capacity ? "ss-cell-value ss-total-amount ss-capacity-exceeded" : "ss-cell-value ss-total-amount";
-  cell.textContent = `${formatNumber(amount)} / ${formatNumber(capacity)}`;
+  cell.textContent = `${prefix}${formatNumber(amount)} / ${formatNumber(capacity)}`;
   return cell;
 }
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { Building, BuildingLocation, IMPORT_EXPORT_RESOURCE, Sektor } from "./Sektor";
+import { Building, BuildingLocation, ELECTRIC_RESONANCE_RESOURCE, ELECTRICITY_RESOURCE, IMPORT_EXPORT_RESOURCE, Sektor } from "./Sektor";
 import { BuildingDefinition } from "./buildings/parseBuildingDefinitions";
 
 // Every Mill imports 3 Wheat, so it needs 3 of a hub's import capacity to run. Its 1 Flour is an
@@ -50,6 +50,33 @@ const testDefinitions: BuildingDefinition[] = [
     }],
     properties: {},
   },
+  {
+    name: "Resonator",
+    renderingCodes: ["box s(1,1,1)"],
+    buildingFunctions: [{
+      inputs: [],
+      outputs: [{ name: ELECTRIC_RESONANCE_RESOURCE, value: 2 }],
+    }],
+    properties: {},
+  },
+  {
+    name: "Lamp",
+    renderingCodes: ["box s(1,1,1)"],
+    buildingFunctions: [{
+      inputs: [{ name: ELECTRICITY_RESOURCE, value: 2 }],
+      outputs: [],
+    }],
+    properties: {},
+  },
+  {
+    name: "Dynamo",
+    renderingCodes: ["box s(1,1,1)"],
+    buildingFunctions: [{
+      inputs: [],
+      outputs: [{ name: ELECTRICITY_RESOURCE, value: 3 }],
+    }],
+    properties: {},
+  },
 ];
 
 const SEKTOR_SIZE = 5;
@@ -58,7 +85,7 @@ function sektorWithBuildings(buildings: Building[]): Sektor {
   const sektor = new Sektor(
     Array.from({ length: SEKTOR_SIZE }, () => Array.from({ length: SEKTOR_SIZE }, () => ({ properties: {} }))),
     testDefinitions,
-    [IMPORT_EXPORT_RESOURCE],
+    [IMPORT_EXPORT_RESOURCE, ELECTRIC_RESONANCE_RESOURCE],
   );
   sektor.loadState({ buildings });
   return sektor;
@@ -242,6 +269,84 @@ describe("a sektor with hubs", () => {
       exports: [{ name: "Water", value: 0 }, { name: "Stone", value: 5 }, { name: "Ore", value: 3 }],
       disabledBuildings: [],
       croppedExports: ["Water", "Stone", "Ore"],
+    });
+  });
+});
+
+describe("a sektor's electricity", () => {
+  it("is not imported through its hubs, so an electricity importing building is disabled without a resonator", () => {
+    const sektor = sektorWithBuildings([
+      { type: "Hub", location: hubLocation },
+      { type: "Lamp", location: nearMillLocation },
+    ]);
+
+    expect(importsExportsAndDisabledBuildings(sektor)).toEqual({
+      imports: [],
+      exports: [],
+      disabledBuildings: [nearMillLocation],
+      croppedExports: [],
+    });
+  });
+
+  it("is imported through its resonators, disabling the building farthest from one until imports fit", () => {
+    const sektor = sektorWithBuildings([
+      { type: "Resonator", location: hubLocation },
+      { type: "Lamp", location: nearMillLocation },
+      { type: "Lamp", location: farMillLocation },
+    ]);
+
+    expect(importsExportsAndDisabledBuildings(sektor)).toEqual({
+      imports: [{ name: ELECTRICITY_RESOURCE, value: 2 }],
+      exports: [],
+      disabledBuildings: [farMillLocation],
+      croppedExports: [],
+    });
+  });
+
+  it("leaves a building importing anything else running while its resonators fall short", () => {
+    const sektor = sektorWithBuildings([
+      { type: "Hub", location: hubLocation },
+      { type: "Mill", location: farMillLocation },
+      { type: "Lamp", location: nearMillLocation },
+    ]);
+
+    expect(importsExportsAndDisabledBuildings(sektor)).toEqual({
+      imports: [{ name: "Wheat", value: 3 }],
+      exports: [{ name: "Flour", value: 1 }],
+      disabledBuildings: [nearMillLocation],
+      croppedExports: [],
+    });
+  });
+
+  it("is exported through its resonators only, cropped to what they carry", () => {
+    const sektor = sektorWithBuildings([
+      { type: "Hub", location: hubLocation },
+      { type: "Resonator", location: otherHubLocation },
+      { type: "Dynamo", location: wellLocation },
+      { type: "Quarry", location: quarryLocation },
+    ]);
+
+    expect(importsExportsAndDisabledBuildings(sektor)).toEqual({
+      imports: [],
+      exports: [{ name: ELECTRICITY_RESOURCE, value: 2 }, { name: "Stone", value: 4 }],
+      disabledBuildings: [],
+      croppedExports: [ELECTRICITY_RESOURCE, "Stone"],
+    });
+  });
+
+  it("is told apart from everything else in the capacity of hubs and resonators", () => {
+    const sektor = sektorWithBuildings([
+      { type: "Hub", location: hubLocation },
+      { type: "Resonator", location: otherHubLocation },
+    ]);
+    const sektorState = sektor.getSektorState();
+
+    expect({
+      importExportCapacity: sektorState.importExportCapacity,
+      electricResonanceCapacity: sektorState.electricResonanceCapacity,
+    }).toEqual({
+      importExportCapacity: 4,
+      electricResonanceCapacity: 2,
     });
   });
 });

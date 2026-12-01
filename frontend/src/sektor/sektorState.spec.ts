@@ -55,6 +55,7 @@ describe("getSektorState", () => {
       uncroppedImports: [],
       uncroppedExports: [],
       importExportCapacity: 0,
+      electricResonanceCapacity: 0,
     });
   });
 
@@ -88,6 +89,7 @@ describe("getSektorState", () => {
         { name: "Water", value: 4 },
       ],
       importExportCapacity: 100,
+      electricResonanceCapacity: 0,
     });
   });
 
@@ -131,6 +133,7 @@ describe("getSektorState", () => {
         { name: "Food", value: 5 },
       ],
       importExportCapacity: 100,
+      electricResonanceCapacity: 0,
     });
   });
 });
@@ -357,6 +360,7 @@ describe("outputs named after a location property", () => {
         { name: "Ore", value: 5 },
       ],
       importExportCapacity: 100,
+      electricResonanceCapacity: 0,
     });
   });
 });

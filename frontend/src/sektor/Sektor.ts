@@ -51,8 +51,10 @@ export interface SektorState {
   uncroppedImports: ResourceThroughput[];
   // What the sektor would export were none of its exports cropped.
   uncroppedExports: ResourceThroughput[];
-  // How much the sektor's hubs can carry in, and as much again out.
+  // How much the sektor's hubs can carry in, and as much again out, of everything but electricity.
   importExportCapacity: number;
+  // How much electricity the sektor's resonators can carry in, and as much again out.
+  electricResonanceCapacity: number;
 }
 
 // The resource a sektor's people give off while they are content, which no other resource is
@@ -62,6 +64,25 @@ export const HAPINESS_RESOURCE = "Hapiness";
 // The resource an inter-city transport hub makes: every unit of it is a unit of imports the sektor
 // can ship in, and a unit of exports it can ship out.
 export const IMPORT_EXPORT_RESOURCE = "ImportExport";
+
+// Electricity cannot be shipped like goods, so it never goes through an inter-city transport hub.
+export const ELECTRICITY_RESOURCE = "EnergyElectric";
+
+// The resource a resonator makes: every unit of it is a unit of electricity the sektor can draw from
+// the planet's ionosphere, and a unit it can give back to it.
+export const ELECTRIC_RESONANCE_RESOURCE = "ElectricResonance";
+
+// A way into and out of a sektor: the resource whose every unit is a unit of capacity, and which of
+// the resources the sektor moves go that way.
+interface TransportRoute {
+  capacityResource: string;
+  carriesResource: (resourceName: string) => boolean;
+}
+
+const TRANSPORT_ROUTES: TransportRoute[] = [
+  { capacityResource: IMPORT_EXPORT_RESOURCE, carriesResource: resourceName => resourceName !== ELECTRICITY_RESOURCE },
+  { capacityResource: ELECTRIC_RESONANCE_RESOURCE, carriesResource: resourceName => resourceName === ELECTRICITY_RESOURCE },
+];
 
 interface StarvationCandidate {
   buildingFunctionLocation: BuildingFunctionLocation;
@@ -199,8 +220,10 @@ export class Sektor {
     const starvedFunctions = this.findStarvedFunctions(disabledFunctions);
     const { totalInputs, totalOutputs } = this.aggregateSektorThroughputs([...disabledFunctions, ...starvedFunctions]);
     const { imports, exports: uncroppedExports } = this.findImportsAndExports(totalInputs, totalOutputs);
-    const importExportCapacity = this.findThroughputValue(totalOutputs, IMPORT_EXPORT_RESOURCE);
-    const exports = cropExports(uncroppedExports, importExportCapacity);
+    const exports = TRANSPORT_ROUTES.reduce(
+      (croppedExports, transportRoute) => cropExports(croppedExports, transportRoute, this.findThroughputValue(totalOutputs, transportRoute.capacityResource)),
+      uncroppedExports,
+    );
 
     return {
       imports,
@@ -218,30 +241,36 @@ export class Sektor {
       wastedExportAmount: findWastedExportAmount(uncroppedExports, exports),
       uncroppedImports: this.findImports(this.findStarvedFunctions([])),
       uncroppedExports,
-      importExportCapacity,
+      importExportCapacity: this.findThroughputValue(totalOutputs, IMPORT_EXPORT_RESOURCE),
+      electricResonanceCapacity: this.findThroughputValue(totalOutputs, ELECTRIC_RESONANCE_RESOURCE),
     };
   }
 
-  // Nothing is shipped into a sektor but through its inter-city transport hubs, so a sektor
-  // importing more than its hubs can carry has to go without some of its buildings. Buildings are
-  // disabled one at a time, the one farthest from a hub first, and the sektor is recalculated after
-  // each, until what is left of its imports fits through its hubs. Exports have no say in it: what
-  // the hubs cannot carry out is cropped instead.
+  // Nothing is shipped into a sektor but through its inter-city transport hubs, and no electricity is
+  // drawn into it but through its resonators, so a sektor importing more than either can carry has
+  // to go without some of its buildings. Buildings are disabled one at a time, the one taking in
+  // what overflows farthest from where it comes in first, and the sektor is recalculated after
+  // each, until what is left of its imports fits through its hubs and its resonators. Exports have
+  // no say in it: what cannot be carried out is cropped instead.
   private findDisabledBuildings(): BuildingLocation[] {
     const disabledBuildings: BuildingLocation[] = [];
     for (;;) {
       const disabledFunctions = this.findFunctionsOfBuildings(disabledBuildings);
       const stoppedFunctions = [...disabledFunctions, ...this.findStarvedFunctions(disabledFunctions)];
-      if (!this.isImportCapacityExceeded(stoppedFunctions)) return disabledBuildings;
-      const buildingToDisable = this.findBuildingFarthestFromHub(stoppedFunctions);
+      const exceededTransportRoute = this.findExceededTransportRoute(stoppedFunctions);
+      if (!exceededTransportRoute) return disabledBuildings;
+      const buildingToDisable = this.findBuildingFarthestFromHub(exceededTransportRoute, stoppedFunctions);
       if (!buildingToDisable) return disabledBuildings;
       disabledBuildings.push(buildingToDisable);
     }
   }
 
-  private isImportCapacityExceeded(stoppedFunctions: BuildingFunctionLocation[]): boolean {
+  private findExceededTransportRoute(stoppedFunctions: BuildingFunctionLocation[]): TransportRoute | undefined {
     const { totalOutputs } = this.aggregateSektorThroughputs(stoppedFunctions);
-    return sumThroughputValues(this.findImports(stoppedFunctions)) > this.findThroughputValue(totalOutputs, IMPORT_EXPORT_RESOURCE);
+    const imports = this.findImports(stoppedFunctions);
+    return TRANSPORT_ROUTES.find(transportRoute =>
+      sumThroughputValues(imports.filter(importThroughput => transportRoute.carriesResource(importThroughput.name)))
+        > this.findThroughputValue(totalOutputs, transportRoute.capacityResource));
   }
 
   private findImports(stoppedFunctions: BuildingFunctionLocation[]): ResourceThroughput[] {
@@ -250,13 +279,13 @@ export class Sektor {
   }
 
   // Buildings equally far from a hub are disabled in the order they were built, and in a sektor
-  // without a hub every building is infinitely far from one. A building consuming nothing needs
-  // nothing brought in, so it is left running, and so is one doing nothing, which has nothing to
-  // give up.
-  private findBuildingFarthestFromHub(stoppedFunctions: BuildingFunctionLocation[]): BuildingLocation | undefined {
-    const hubLocations = this.findProducerLocations(IMPORT_EXPORT_RESOURCE, stoppedFunctions);
+  // without a hub every building is infinitely far from one. A building consuming nothing the route
+  // carries needs nothing brought in that way, so it is left running, and so is one doing nothing,
+  // which has nothing to give up.
+  private findBuildingFarthestFromHub(transportRoute: TransportRoute, stoppedFunctions: BuildingFunctionLocation[]): BuildingLocation | undefined {
+    const hubLocations = this.findProducerLocations(transportRoute.capacityResource, stoppedFunctions);
     return this.buildings
-      .filter(building => this.getInputs(building, stoppedFunctions).length > 0)
+      .filter(building => this.getInputs(building, stoppedFunctions).some(input => transportRoute.carriesResource(input.name)))
       .map(building => ({
         location: building.location,
         distanceToNearestHub: findDistanceToNearestLocation(building.location, hubLocations),
@@ -667,11 +696,13 @@ function includesFunction(buildingFunctionLocations: BuildingFunctionLocation[],
 
 // What a sektor makes beyond what its hubs can carry out is wasted. The exports give up 1 each in
 // turn, an export that has run out giving up no more, until what is left fits through the hubs.
-function cropExports(exports: ResourceThroughput[], exportCapacity: number): ResourceThroughput[] {
+// Only the exports going the route's way are cropped, to fit what the route can carry out.
+function cropExports(exports: ResourceThroughput[], transportRoute: TransportRoute, exportCapacity: number): ResourceThroughput[] {
   const croppedExports = exports.map(exportThroughput => ({ ...exportThroughput }));
-  let excessAmount = sumThroughputValues(exports) - exportCapacity;
+  const routeExports = croppedExports.filter(croppedExport => transportRoute.carriesResource(croppedExport.name));
+  let excessAmount = sumThroughputValues(routeExports) - exportCapacity;
   while (excessAmount > 0) {
-    for (const croppedExport of croppedExports) {
+    for (const croppedExport of routeExports) {
       if (excessAmount === 0) break;
       if (croppedExport.value === 0) continue;
       croppedExport.value -= 1;

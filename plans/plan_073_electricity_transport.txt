@@ -12,12 +12,12 @@ Technical:
     If they exclude, they include all types except listed.
     If they include, they exclude all types except listed.
 
-#1 Electricity needs it's own transport hub
-- all resources need an import/export capacity, set by a sektor's total ImportExport production
+#1 [done] Electricity needs it's own transport hub
+- [done] all resources need an import/export capacity, set by a sektor's total ImportExport production
     - separate resources on EnergyElectric & all others
         - all others still need ImportExport
         - import & export of EnergyElectric is capped by total production of ElectricResonance
-- display totals of used & available capacity of ElectricResonance
+- [done] display totals of used & available capacity of ElectricResonance
     - in import/export panel
     - below stats for ImportExport
     - with ⚡ symbol prepended
