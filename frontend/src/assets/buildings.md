@@ -212,12 +212,12 @@ transport
 ## Construction
 
 duration=4060
-size=1
+size=2
 
 ## Function
 
-WorkAdministrative 1
-WorkMaintenance 3
+WorkEngineering 1
+WorkTechnical 2
 ->
 ElectricResonance 20
 
