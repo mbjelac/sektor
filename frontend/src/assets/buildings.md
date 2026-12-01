@@ -211,6 +211,7 @@ transport
 
 ## Construction
 
+duration=4060
 size=1
 
 ## Function
@@ -219,6 +220,10 @@ WorkAdministrative 1
 WorkMaintenance 3
 ->
 ElectricResonance 20
+
+## Properties
+
+randomizedDelayAnimationStart=6
 
 ## Tags
 
