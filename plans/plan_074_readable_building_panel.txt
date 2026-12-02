@@ -23,6 +23,11 @@ Solutions:
 - [done] player can collapse a function section
     - when top row clicked again (except multiplier controls)
         - hide function section contents
+- function names visibly clickable
+    - on mouse over function name:
+        - cursor hand icon
+            - also applied to starved indicator
+        - show background highlight
 
 #2 Player can see multipliers more clearly
 - align multiplier controls of all building functions so that the first circle (if present) is aligned with all other first circles
