@@ -772,7 +772,8 @@ test("displays building panel with an output produced in a written amount", asyn
   await expectScreenshot(page, "building-panel-written-amount-output", "#building-panel");
 });
 
-test("displays building panel with several building functions", async ({ page }) => {
+// A Workshop making Tools of Ore, and of Wood in a function without a name, which is starved.
+async function showWorkshopPanel(page: Page) {
   await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
 
   await page.evaluate(() => {
@@ -794,6 +795,7 @@ test("displays building panel with several building functions", async ({ page })
             outputs: [{ name: "Tools", value: 3 }],
           },
           outputAmounts: [{ name: "Tools", value: 3 }],
+          starved: true,
         },
       ],
       locationProperties: { soil: 2, groundwater: 3, ore: 0, insolation: 4, wind: 1 },
@@ -801,8 +803,48 @@ test("displays building panel with several building functions", async ({ page })
       location: { x: 0, y: 0 },
     });
   });
+}
+
+// Whether every function of the open building is expanded.
+async function functionsExpanded(page: Page): Promise<boolean[]> {
+  return page.locator("#building-panel .bf-function-block").evaluateAll(functionBlocks => functionBlocks.map(functionBlock =>
+    !functionBlock.classList.contains("bf-function-collapsed")
+  ));
+}
+
+async function clickFunctionHeader(page: Page, functionIndex: number) {
+  await page.locator(`#building-panel .bf-function-block[data-function-index="${functionIndex}"] .bf-function-name`).click();
+  await page.waitForTimeout(100);
+}
+
+test("displays building panel with several building functions collapsed", async ({ page }) => {
+  await showWorkshopPanel(page);
+
+  await expectScreenshot(page, "building-panel-several-functions-collapsed", "#building-panel");
+});
+
+test("displays building panel with several building functions expanded", async ({ page }) => {
+  await showWorkshopPanel(page);
+  await clickFunctionHeader(page, 0);
+  await clickFunctionHeader(page, 1);
 
   await expectScreenshot(page, "building-panel-several-functions", "#building-panel");
+});
+
+test("expands a function of the building panel when its header is clicked and collapses it when clicked again", async ({ page }) => {
+  await showWorkshopPanel(page);
+
+  const initially = await functionsExpanded(page);
+  await clickFunctionHeader(page, 1);
+  const afterFirstClick = await functionsExpanded(page);
+  await clickFunctionHeader(page, 1);
+  const afterSecondClick = await functionsExpanded(page);
+
+  expect({ initially, afterFirstClick, afterSecondClick }).toEqual({
+    initially: [false, false],
+    afterFirstClick: [false, true],
+    afterSecondClick: [false, false],
+  });
 });
 
 test("keeps the top of the building panel and its Inputs and Outputs headers in sight when scrolled", async ({ page }) => {
@@ -835,6 +877,8 @@ test("keeps the top of the building panel and its Inputs and Outputs headers in 
       onDestroy: () => {},
     });
   });
+  await clickFunctionHeader(page, 0);
+  await clickFunctionHeader(page, 1);
   const viewport = page.viewportSize()!;
   await page.setViewportSize({ width: viewport.width, height: 300 });
   await page.locator("#building-panel").evaluate(element => element.scrollTop = element.scrollHeight);
@@ -901,6 +945,10 @@ async function placeWorkshop(page: Page) {
 test("displays every function of a placed building as running", async ({ page }) => {
   await placeHub(page);
   await placeWorkshop(page);
+  const functionCount = await page.locator("#building-panel .bf-function-block").count();
+  for (let functionIndex = 0; functionIndex < functionCount; functionIndex++) {
+    await clickFunctionHeader(page, functionIndex);
+  }
 
   await expectScreenshot(page, "building-functions-running", "#building-panel");
 });
@@ -954,6 +1002,23 @@ test("shares the pool of a building between its functions as their circles are c
   });
 });
 
+test("leaves a function collapsed when its pool is clicked", async ({ page }) => {
+  await placeHub(page);
+  await placeKiln(page);
+  await clickPoolButton(page, 0, 0);
+
+  expect(await functionsExpanded(page)).toEqual([false, false, false]);
+});
+
+test("keeps the functions expanded while the panel of the building is refreshed", async ({ page }) => {
+  await placeHub(page);
+  await placeKiln(page);
+  await clickFunctionHeader(page, 1);
+  await clickPoolButton(page, 0, 0);
+
+  expect(await functionsExpanded(page)).toEqual([false, true, false]);
+});
+
 // TestKiln has three functions drawing on a pool of 5, of which none is used when it is built.
 test("tells how much of a building's pool its functions use, as their circles are clicked", async ({ page }) => {
   await placeHub(page);
@@ -983,6 +1048,7 @@ test("displays the used pool of a building under its picture", async ({ page }) 
 test("displays the pool of a function in the top-right corner of the function", async ({ page }) => {
   await placeHub(page);
   await placeKiln(page);
+  await clickFunctionHeader(page, 0);
   await clickPoolButton(page, 0, 2);
 
   await expectScreenshot(page, "function-pool", '#building-panel .bf-function-block[data-function-index="0"]');
@@ -991,6 +1057,7 @@ test("displays the pool of a function in the top-right corner of the function", 
 test("grays out the values of a function drawing on the pool while it is done no times over", async ({ page }) => {
   await placeHub(page);
   await placeKiln(page);
+  await clickFunctionHeader(page, 0);
 
   await expectScreenshot(page, "function-pool-unused", '#building-panel .bf-function-block[data-function-index="0"]');
 });
@@ -998,6 +1065,7 @@ test("grays out the values of a function drawing on the pool while it is done no
 test("displays the values of a function drawing on the pool done once as they are written", async ({ page }) => {
   await placeHub(page);
   await placeKiln(page);
+  await clickFunctionHeader(page, 0);
   await clickPoolButton(page, 0, 0);
 
   await expectScreenshot(page, "function-pool-once", '#building-panel .bf-function-block[data-function-index="0"]');

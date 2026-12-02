@@ -532,6 +532,31 @@ body > main {
     margin-bottom: 4px;
 }
 
+/* The header row of a collapsible function is clicked to expand or collapse it, all but its pool. */
+.bf-function-collapsible > .bf-function-header {
+    cursor: pointer;
+}
+
+.bf-function-collapsible .bf-pool {
+    cursor: default;
+}
+
+/* A collapsed function shows its header row only, and is not set off from the function below it
+   by a line. */
+.bf-function-collapsed > .bf-function {
+    display: none;
+}
+
+.bf-function-collapsed > .bf-function-header {
+    margin-bottom: 0;
+}
+
+.bf-function-block.bf-function-collapsed + .bf-function-block {
+    border-top: none;
+    margin-top: 0;
+    padding-top: 0;
+}
+
 .bf-function-name {
     color: #fff;
     font-family: sans-serif;

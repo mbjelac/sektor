@@ -12,6 +12,9 @@ import { formatNumber } from "../../formatNumber";
 
 let panelEl: HTMLElement | null = null;
 let panelLocation: BuildingLocation | null = null;
+// The functions the player has expanded in the panel, by their index, kept while the panel shown is of
+// the same location.
+let expandedFunctionIndexes = new Set<number>();
 let previewP5: p5 | null = null;
 // The canvas the preview is drawn on, kept from when it was made so that it can be moved over to
 // whichever panel is opened next.
@@ -101,11 +104,12 @@ export function showBuildingPanel({ name, code, buildingFunctions, unusedPool, d
   onDestroy?: () => void,
   onSetFunctionMultiplier?: (functionIndex: number, multiplier: number) => void,
 }) {
-  // Reopening the panel of a location would put back a panel scrolled to its top, so the
-  // scroll position is carried over to the panel of the same location.
-  const scrollTop = panelEl && panelLocation?.x === location.x && panelLocation?.y === location.y
-    ? panelEl.scrollTop
-    : 0;
+  // Reopening the panel of a location would put back a panel scrolled to its top with every function
+  // collapsed, so the scroll position and the functions expanded are carried over to the panel of the
+  // same location.
+  const sameLocation = panelEl !== null && panelLocation?.x === location.x && panelLocation?.y === location.y;
+  const scrollTop = sameLocation ? panelEl!.scrollTop : 0;
+  if (!sameLocation) expandedFunctionIndexes = new Set();
 
   hideBuildingPanel();
 
@@ -163,6 +167,10 @@ export function showBuildingPanel({ name, code, buildingFunctions, unusedPool, d
     panelEl.appendChild(createColumnHeaders());
   }
 
+  // The one function of a building is in plain sight however much it consumes and produces, so only
+  // the functions of a building with several of them can be collapsed to their header rows.
+  const functionsCollapsible = buildingFunctions.length > 1;
+
   buildingFunctions.forEach((buildingFunctionState, functionIndex) => {
     const functionBlock = createFunctionDisplay({
       buildingFunction: buildingFunctionState.buildingFunction,
@@ -178,6 +186,12 @@ export function showBuildingPanel({ name, code, buildingFunctions, unusedPool, d
       starved: buildingFunctionState.starved,
       disabled,
       pointAtResources: true,
+      collapsible: functionsCollapsible
+        ? {
+          expanded: expandedFunctionIndexes.has(functionIndex),
+          onExpandedChange: expanded => setFunctionExpanded(functionIndex, expanded),
+        }
+        : undefined,
     });
     functionBlock.dataset.functionIndex = String(functionIndex);
     panelEl!.appendChild(functionBlock);
@@ -229,6 +243,14 @@ export function showBuildingPanel({ name, code, buildingFunctions, unusedPool, d
 
   panelLocation = location;
   panelEl.scrollTop = scrollTop;
+}
+
+function setFunctionExpanded(functionIndex: number, expanded: boolean) {
+  if (expanded) {
+    expandedFunctionIndexes.add(functionIndex);
+  } else {
+    expandedFunctionIndexes.delete(functionIndex);
+  }
 }
 
 function createUsedPoolRow(usedPool: number, poolSize: number): HTMLElement {

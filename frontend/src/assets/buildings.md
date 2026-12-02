@@ -39,11 +39,15 @@ Sewage 6
 
 ## Function
 
+Name: Physical health
+
 HealthPhysical 3
 ->
 Hapiness 1
 
 ## Function
+
+Name: Mental health
 
 HealthMental 3
 ->
@@ -51,11 +55,15 @@ Hapiness 1
 
 ## Function
 
+Name: Social health
+
 HealthSocial 3
 ->
 Hapiness 1
 
 ## Function
+
+Name: Childcare
 
 Childcare 2
 ->

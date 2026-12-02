@@ -8,6 +8,13 @@ import { pointAtResourceWhileHovered } from "../resourceHover.ui";
 import { CONSTRUCTION_RESOURCE } from "./Sektor";
 import { poolUnusedIcon, poolUsedIcon, xMarkIcon } from "../icons";
 
+// Whether a function which can be collapsed to its header row is expanded, and what to do when the
+// player expands or collapses it.
+export interface FunctionCollapsing {
+  expanded: boolean;
+  onExpandedChange: (expanded: boolean) => void;
+}
+
 // How many times over a function drawing on its building's pool is done, how much of the pool no
 // function draws on yet, and what to do when the player sets another multiplier. A function which is
 // only being looked at, not played, is shown its pool without being able to change it.
@@ -40,7 +47,7 @@ export function createColumnHeaders(): HTMLElement {
 // A function of a building on the map can have its resources pointed at, which marks where in the
 // sektor each is consumed and produced, as pointing at it in the imports and exports panel does.
 // A function drawing on the pool of a building on the map is shown how much of the pool it draws on.
-export function createFunctionDisplay({ buildingFunction, outputAmounts, pollution, pool, starved, disabled, pointAtResources }: {
+export function createFunctionDisplay({ buildingFunction, outputAmounts, pollution, pool, starved, disabled, pointAtResources, collapsible }: {
   buildingFunction: BuildingFunction,
   outputAmounts?: ResourceThroughput[],
   pollution?: number,
@@ -48,6 +55,7 @@ export function createFunctionDisplay({ buildingFunction, outputAmounts, polluti
   starved?: boolean,
   disabled?: boolean,
   pointAtResources?: boolean,
+  collapsible?: FunctionCollapsing,
 }): HTMLElement {
   const functionBlock = document.createElement("div");
   functionBlock.className = "bf-function-block";
@@ -58,8 +66,17 @@ export function createFunctionDisplay({ buildingFunction, outputAmounts, polluti
     functionBlock.classList.add("bf-function-inactive");
   }
 
-  if (buildingFunction.name || stopped || pool) {
-    functionBlock.appendChild(createFunctionHeader(buildingFunction.name, stopped, pool));
+  // A collapsible function shows only its header row until it is expanded, so the header row is
+  // there even for a function without a name, as high as if it had one.
+  if (collapsible) {
+    functionBlock.classList.add("bf-function-collapsible");
+    functionBlock.classList.toggle("bf-function-collapsed", !collapsible.expanded);
+  }
+
+  if (buildingFunction.name || stopped || pool || collapsible) {
+    const functionHeader = createFunctionHeader(buildingFunction.name, stopped, pool, collapsible !== undefined);
+    if (collapsible) toggleOnHeaderClick(functionBlock, functionHeader, collapsible);
+    functionBlock.appendChild(functionHeader);
   }
 
   const functionDisplay = document.createElement("div");
@@ -72,6 +89,16 @@ export function createFunctionDisplay({ buildingFunction, outputAmounts, polluti
   functionDisplay.appendChild(createOutputColumn(buildingFunction.outputs, outputAmounts, pollution ?? 0, multiplier, pointAtResources ?? false));
 
   return functionBlock;
+}
+
+// Everything in the header row but the pool expands a collapsed function and collapses an expanded
+// one, as the pool is clicked to have the function done another number of times over.
+function toggleOnHeaderClick(functionBlock: HTMLElement, functionHeader: HTMLElement, collapsible: FunctionCollapsing) {
+  functionHeader.addEventListener("click", event => {
+    if ((event.target as Element).closest(".bf-pool")) return;
+    const expanded = !functionBlock.classList.toggle("bf-function-collapsed");
+    collapsible.onExpandedChange(expanded);
+  });
 }
 
 // The Construction a building takes in for its size is shown below its functions, set off from them
@@ -91,14 +118,14 @@ export function createConstructionDisplay(buildingSize: number): HTMLElement {
 
 // The name of the function goes on the left of the header row and its pool on the right, and a
 // starved function is marked so right after its name.
-function createFunctionHeader(name: string | undefined, starved: boolean, pool: FunctionPool | undefined): HTMLElement {
+function createFunctionHeader(name: string | undefined, starved: boolean, pool: FunctionPool | undefined, keepNameRow: boolean): HTMLElement {
   const functionHeader = document.createElement("div");
   functionHeader.className = "bf-function-header";
 
-  if (name) {
+  if (name || keepNameRow) {
     const functionName = document.createElement("div");
     functionName.className = "bf-function-name";
-    functionName.textContent = name;
+    functionName.textContent = name || " ";
     functionHeader.appendChild(functionName);
   }
 
