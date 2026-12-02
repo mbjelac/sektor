@@ -155,15 +155,6 @@ export function showBuildingPanel({ name, code, buildingFunctions, unusedPool, d
     panelEl.appendChild(createUsedPoolRow(usedPool, poolSize));
   }
 
-  // A disabled building is warned of right under its name, since nothing it is shown to consume or
-  // produce below holds while it stands idle.
-  if (disabled) {
-    const disabledWarning = document.createElement("div");
-    disabledWarning.className = "bp-disabled-warning";
-    disabledWarning.textContent = "⚠️ Building missing required inputs!";
-    panelEl.appendChild(disabledWarning);
-  }
-
   if (buildingFunctions.length > 0) {
     panelEl.appendChild(createColumnHeaders());
   }

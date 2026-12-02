@@ -831,6 +831,47 @@ test("displays building panel with several building functions expanded", async (
   await expectScreenshot(page, "building-panel-several-functions", "#building-panel");
 });
 
+// The starved warnings of the functions of the building panel, as what they tell when pointed at.
+function starvationWarningTooltips(page: Page): Promise<string[]> {
+  return page.locator("#building-panel .bf-function-warning").evaluateAll(warnings => warnings.map(warning =>
+    warning.getAttribute("data-title") ?? ""
+  ));
+}
+
+test("tells a function starved of a local resource apart from one of a building over its import capacity", async ({ page }) => {
+  await showWorkshopPanel(page);
+  const ofStarvedFunction = await starvationWarningTooltips(page);
+  await page.evaluate(() => {
+    (window as any).showBuildingPanel({
+      name: "Workshop",
+      code: "box s(30,30,30) t(0,0,0) c(#888888)",
+      buildingFunctions: [
+        { buildingFunction: { name: "Tool making", inputs: [{ name: "Ore", value: 4 }], outputs: [{ name: "Tools", value: 2 }] } },
+        { buildingFunction: { inputs: [{ name: "Wood", value: 3 }], outputs: [{ name: "Tools", value: 3 }] } },
+      ],
+      disabled: true,
+      floorColor: [200, 200, 100],
+      location: { x: 1, y: 0 },
+    });
+  });
+  const ofDisabledBuilding = await starvationWarningTooltips(page);
+
+  expect({ ofStarvedFunction, ofDisabledBuilding }).toEqual({
+    ofStarvedFunction: ["Not enough local resources"],
+    ofDisabledBuilding: ["Exceeded import capacity", "Exceeded import capacity"],
+  });
+});
+
+// The second function of the Workshop is starved, the first is not.
+test("makes the header of a function of the building panel as high whether or not it is starved", async ({ page }) => {
+  await showWorkshopPanel(page);
+  const headerHeights = await page.locator("#building-panel .bf-function-header").evaluateAll(headers => headers.map(header =>
+    header.getBoundingClientRect().height
+  ));
+
+  expect(headerHeights).toEqual([18, 18]);
+});
+
 test("lights up the header of a function of the building panel while its name is pointed at", async ({ page }) => {
   await showWorkshopPanel(page);
   await page.locator('#building-panel .bf-function-block[data-function-index="0"] .bf-function-name').hover();

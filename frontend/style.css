@@ -532,6 +532,12 @@ body > main {
     margin-bottom: 4px;
 }
 
+/* Every header row of the building panel is as high as the starved warning, the highest thing in
+   it, so a function starving or no longer starving leaves everything under it where it was. */
+#building-panel .bf-function-header {
+    min-height: 18px;
+}
+
 /* The header row of a collapsible function is clicked to expand or collapse it, all but its pool. */
 .bf-function-collapsible > .bf-function-header {
     cursor: pointer;
@@ -778,8 +784,7 @@ body > main {
     font-weight: bold;
 }
 
-.bp-pollution-warning,
-.bp-disabled-warning {
+.bp-pollution-warning {
     align-self: stretch;
     color: #ffffff;
     font-family: sans-serif;

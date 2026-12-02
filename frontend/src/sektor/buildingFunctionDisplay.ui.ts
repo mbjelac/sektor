@@ -45,7 +45,7 @@ export function createColumnHeaders(): HTMLElement {
 // amounts, which only a location it stands on can decide, and without the pollution of one.
 // A function starved of a local resource, or of a building disabled for want of imports, consumes
 // and produces nothing, so it is grayed out, marked as starved, and its amounts are shown as what
-// it would consume and produce.
+// it would consume and produce. Pointing at the mark tells which of the two stopped it.
 // A function of a building on the map can have its resources pointed at, which marks where in the
 // sektor each is consumed and produced, as pointing at it in the imports and exports panel does.
 // A function drawing on the pool of a building on the map is shown how much of the pool it draws on.
@@ -76,7 +76,7 @@ export function createFunctionDisplay({ buildingFunction, outputAmounts, polluti
   }
 
   if (buildingFunction.name || stopped || pool || collapsible) {
-    const functionHeader = createFunctionHeader(buildingFunction.name, stopped, pool, collapsible !== undefined);
+    const functionHeader = createFunctionHeader(buildingFunction.name, stoppedReason(starved ?? false, disabled ?? false), pool, collapsible !== undefined);
     if (collapsible) toggleOnHeaderClick(functionBlock, functionHeader, collapsible);
     functionBlock.appendChild(functionHeader);
   }
@@ -118,9 +118,17 @@ export function createConstructionDisplay(buildingSize: number): HTMLElement {
   return constructionBlock;
 }
 
+// A disabled building runs none of its functions, so they are not starved of local resources on top
+// of it, and a function is stopped by one of the two only.
+function stoppedReason(starved: boolean, disabled: boolean): string | undefined {
+  if (disabled) return "Exceeded import capacity";
+  if (starved) return "Not enough local resources";
+  return undefined;
+}
+
 // The name of the function goes on the left of the header row and its pool on the right, and a
-// starved function is marked so right after its name.
-function createFunctionHeader(name: string | undefined, starved: boolean, pool: FunctionPool | undefined, keepNameRow: boolean): HTMLElement {
+// starved function is marked so right after its name, telling why it is starved when pointed at.
+function createFunctionHeader(name: string | undefined, stoppedReason: string | undefined, pool: FunctionPool | undefined, keepNameRow: boolean): HTMLElement {
   const functionHeader = document.createElement("div");
   functionHeader.className = "bf-function-header";
 
@@ -131,10 +139,11 @@ function createFunctionHeader(name: string | undefined, starved: boolean, pool: 
     functionHeader.appendChild(functionName);
   }
 
-  if (starved) {
+  if (stoppedReason) {
     const starvationWarning = document.createElement("span");
     starvationWarning.className = "bf-function-warning";
     starvationWarning.textContent = "⚠️ Starved";
+    starvationWarning.dataset.title = stoppedReason;
     functionHeader.appendChild(starvationWarning);
   }
 
