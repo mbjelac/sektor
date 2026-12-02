@@ -48,3 +48,7 @@ Solutions:
 #4 Remove inputs & outputs headers from building panel
 - not needed, players will know which side is which
 
+#5 When not starved, functions should be marked as ok
+- if a function is not starved for any reason, display a "✅ Working" indicator
+    - text color #56d658
+
