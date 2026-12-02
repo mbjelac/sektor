@@ -45,7 +45,7 @@ Solutions:
         - "Exceeded import capacity"
         - "Not enough local resources"
 
-#4 Remove inputs & outputs headers from building panel
+#4 [done] Remove inputs & outputs headers from building panel
 - [done] not needed, players will know which side is which
 
 #5 When not starved, functions should be marked as ok

@@ -469,17 +469,6 @@ body > main {
     align-self: stretch;
 }
 
-/* The headers are covered down to the functions under them, so nothing scrolled under them shows
-   through. */
-#building-panel .bf-column-headers {
-    position: sticky;
-    top: var(--building-panel-top-row-height);
-    z-index: 1;
-    margin-bottom: 0;
-    padding-bottom: 4px;
-    background: #2a2a2a;
-}
-
 .bf-location {
     color: #999;
     font-family: sans-serif;

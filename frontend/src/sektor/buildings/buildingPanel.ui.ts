@@ -4,7 +4,7 @@ import { BakedBodies, bakeCommands, drawBakedBodies } from "../../../../shared/b
 import { drawFloor, drawFloorWireframe } from "../../../../shared/drawFloor";
 import { BLOCK_SIZE } from "../../../../shared/constants";
 import { trashIcon } from "../../icons";
-import { createColumnHeaders, createFunctionDisplay } from "../buildingFunctionDisplay.ui";
+import { createFunctionDisplay } from "../buildingFunctionDisplay.ui";
 import { BuildingFunctionState, BuildingLocation } from "../Sektor";
 import { POLLUTION_PROPERTY, isAffectedByPollution, pollutedLocationProperties } from "../pollution";
 import { propertyDefinitions } from "../../properties";
@@ -117,8 +117,7 @@ export function showBuildingPanel({ name, code, buildingFunctions, unusedPool, d
   panelEl.id = "building-panel";
 
   // The building's name, where it stands and the button which takes it down make up the top of the
-  // panel, which stays in sight with the Inputs and Outputs headers however far the panel is
-  // scrolled.
+  // panel, which stays in sight however far the panel is scrolled.
   const topRow = document.createElement("div");
   topRow.className = "bf-top-row";
 
@@ -153,10 +152,6 @@ export function showBuildingPanel({ name, code, buildingFunctions, unusedPool, d
   const poolSize = usedPool + (unusedPool ?? 0);
   if (poolFunctionStates.length > 0) {
     panelEl.appendChild(createUsedPoolRow(usedPool, poolSize));
-  }
-
-  if (buildingFunctions.length > 0) {
-    panelEl.appendChild(createColumnHeaders());
   }
 
   // The one function of a building is in plain sight however much it consumes and produces, so only

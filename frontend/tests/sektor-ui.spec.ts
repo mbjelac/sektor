@@ -812,8 +812,10 @@ async function functionsExpanded(page: Page): Promise<boolean[]> {
   ));
 }
 
+// The mouse is moved off the header clicked, so the header is not lit up as pointed at afterwards.
 async function clickFunctionHeader(page: Page, functionIndex: number) {
   await page.locator(`#building-panel .bf-function-block[data-function-index="${functionIndex}"] .bf-function-name`).click();
+  await page.mouse.move(0, 0);
   await page.waitForTimeout(100);
 }
 
@@ -907,7 +909,7 @@ test("expands a function of the building panel when its header is clicked and co
   });
 });
 
-test("keeps the top of the building panel and its Inputs and Outputs headers in sight when scrolled", async ({ page }) => {
+test("keeps the top of the building panel in sight when scrolled", async ({ page }) => {
   await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
 
   await page.evaluate(() => {
