@@ -594,6 +594,11 @@ body > main {
     width: 14px;
 }
 
+.bf-pool-taken {
+    display: flex;
+    color: #777;
+}
+
 .bf-pool-button {
     display: flex;
     padding: 0;

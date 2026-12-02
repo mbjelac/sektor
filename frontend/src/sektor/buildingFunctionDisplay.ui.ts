@@ -6,7 +6,7 @@ import { propertyDefinitions } from "../properties";
 import { isOutputAffectedByPollution } from "./pollution";
 import { pointAtResourceWhileHovered } from "../resourceHover.ui";
 import { CONSTRUCTION_RESOURCE } from "./Sektor";
-import { poolUnusedIcon, poolUsedIcon, xMarkIcon } from "../icons";
+import { poolTakenIcon, poolUnusedIcon, poolUsedIcon, xMarkIcon } from "../icons";
 
 // Whether a function which can be collapsed to its header row is expanded, and what to do when the
 // player expands or collapses it.
@@ -151,7 +151,8 @@ function createFunctionHeader(name: string | undefined, starved: boolean, pool: 
 // a function done at all can be stopped altogether by the cross before the circles.
 // Every function of the building leaves room for the cross and for a circle for every share of the
 // whole pool, so their first circles stand one under another and stay where they are however the
-// pool is shared.
+// pool is shared. The shares the other functions draw on are marked by a gray dot after the circles,
+// as wide as a circle, so the player sees the circles they had before are taken, not gone.
 function createPoolWidget({ multiplier, unusedPool, poolSize, onSetMultiplier }: FunctionPool): HTMLElement {
   const poolWidget = document.createElement("div");
   poolWidget.className = "bf-pool";
@@ -174,6 +175,12 @@ function createPoolWidget({ multiplier, unusedPool, poolSize, onSetMultiplier }:
       used ? poolUsedIcon : poolUnusedIcon,
       onSetMultiplier && (() => onSetMultiplier(circleIndex + 1)),
     ));
+  }
+  for (let takenIndex = multiplier + unusedPool; takenIndex < poolSize; takenIndex++) {
+    const taken = document.createElement("span");
+    taken.className = "bf-pool-taken";
+    taken.innerHTML = poolTakenIcon;
+    circles.appendChild(taken);
   }
   poolWidget.appendChild(circles);
 

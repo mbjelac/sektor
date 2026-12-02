@@ -33,7 +33,7 @@ Solutions:
 - [done] align multiplier controls of all building functions so that the first circle (if present) is aligned with all other first circles
     - some multipliers may have X icons some may not: the X icons need to be in front of the 1st circle
         - both multiplier controls with and without X icons need to have their 1st circles aligned vertically
-- draw symbols for previously available multiplier points
+- [done] draw symbols for previously available multiplier points
     - do not remove circles when available multipliers decrease
     - replace them with a gray dot symbol
     - the symbol shoud take up as much space as the circle, so horizontal alignment of all controls is fixed

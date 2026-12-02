@@ -1074,8 +1074,8 @@ test("displays the pool of a function in the top-right corner of the function", 
 });
 
 // The first function of TestKiln is done three times over and the second twice, using up the pool of
-// five, so no function has more than three circles, yet the pools of all of them keep the room of the
-// five circles of the whole pool.
+// five, so no function has more than three circles, and the shares the others draw on are marked by
+// gray dots in the room of the five circles of the whole pool.
 test("lines up the first circles of the pools of all functions of a building", async ({ page }) => {
   await placeHub(page);
   await placeKiln(page);
