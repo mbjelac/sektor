@@ -39,8 +39,12 @@ Solutions:
     - the symbol shoud take up as much space as the circle, so horizontal alignment of all controls is fixed
 
 #3 Building starvation warning is pushing panel contents down
-- problem: when player tweaks multipliers, there is a chance the building panel warning appears, pushing contents down including multiplier controls
+- [done] problem: when player tweaks multipliers, there is a chance the building panel warning appears, pushing contents down including multiplier controls
     - solution: replace building panel warning by placing tooltips on all function starvation warnings
     - each function should have the correct warning:
         - "Exceeded import capacity"
         - "Not enough local resources"
+
+#4 Remove inputs & outputs headers from building panel
+- not needed, players will know which side is which
+
