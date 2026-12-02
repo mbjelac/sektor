@@ -23,7 +23,7 @@ Solutions:
 - [done] player can collapse a function section
     - when top row clicked again (except multiplier controls)
         - hide function section contents
-- function names visibly clickable
+- [done] function names visibly clickable
     - on mouse over function name:
         - cursor hand icon
             - also applied to starved indicator
@@ -33,8 +33,14 @@ Solutions:
 - [done] align multiplier controls of all building functions so that the first circle (if present) is aligned with all other first circles
     - some multipliers may have X icons some may not: the X icons need to be in front of the 1st circle
         - both multiplier controls with and without X icons need to have their 1st circles aligned vertically
-- [done] keep horizontal position of all controls right-aligned, but fixed
-    - if a building has pollSize 6, keep all controls in position to be able to place 6 empty circles
-        - when a circle is selected, display 5 circles but still starting from the same x coordinate
-            - basically, do not remove circles, draw them transparent or put an equal-width spacer
+- draw symbols for previously available multiplier points
+    - do not remove circles when available multipliers decrease
+    - replace them with a gray dot symbol
+    - the symbol shoud take up as much space as the circle, so horizontal alignment of all controls is fixed
 
+#3 Building starvation warning is pushing panel contents down
+- problem: when player tweaks multipliers, there is a chance the building panel warning appears, pushing contents down including multiplier controls
+    - solution: replace building panel warning by placing tooltips on all function starvation warnings
+    - each function should have the correct warning:
+        - "Exceeded import capacity"
+        - "Not enough local resources"

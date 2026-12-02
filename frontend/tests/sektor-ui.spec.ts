@@ -831,6 +831,25 @@ test("displays building panel with several building functions expanded", async (
   await expectScreenshot(page, "building-panel-several-functions", "#building-panel");
 });
 
+test("lights up the header of a function of the building panel while its name is pointed at", async ({ page }) => {
+  await showWorkshopPanel(page);
+  await page.locator('#building-panel .bf-function-block[data-function-index="0"] .bf-function-name').hover();
+  await page.waitForTimeout(100);
+
+  await expectScreenshot(page, "building-panel-function-header-pointed-at", "#building-panel");
+});
+
+test("shows a hand over the name and the starved warning of a function of the building panel", async ({ page }) => {
+  await showWorkshopPanel(page);
+  const cursorOver = (selector: string) => page.locator(`#building-panel .bf-function-block[data-function-index="1"] ${selector}`)
+    .evaluate(element => getComputedStyle(element).cursor);
+
+  expect({ name: await cursorOver(".bf-function-name"), starvedWarning: await cursorOver(".bf-function-warning") }).toEqual({
+    name: "pointer",
+    starvedWarning: "pointer",
+  });
+});
+
 test("expands a function of the building panel when its header is clicked and collapses it when clicked again", async ({ page }) => {
   await showWorkshopPanel(page);
 

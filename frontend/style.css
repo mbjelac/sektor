@@ -541,6 +541,12 @@ body > main {
     cursor: default;
 }
 
+/* The header row is lit up while pointed at, as a resource row is, so the player sees it can be
+   clicked, but not while the pool in it is pointed at, as clicking that does not expand it. */
+.bf-function-collapsible > .bf-function-header:hover:not(:has(.bf-pool:hover)) {
+    background: #444;
+}
+
 /* A collapsed function shows its header row only, and is not set off from the function below it
    by a line. */
 .bf-function-collapsed > .bf-function {
