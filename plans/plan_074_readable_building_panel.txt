@@ -51,7 +51,9 @@ Solutions:
 #5 When not starved, functions should be marked as ok
 - [done] if a function is not starved for any reason, display a "✅ Working" indicator
     - text color #56d658
-- starved & working indicators should be vertically aligned throughout all functions in panel
+- [done] starved & working indicators should be vertically aligned throughout all functions in panel
     - put them MAX+30px from left edge
         - MAX = width of longest function name 
 - if building has one function and function has no name, display indicators with 0 left spacing
+- if function multiplier set to 0, mark function as "⏸️ Inactive"
+    - text color: blue-gray
