@@ -4,6 +4,9 @@ import p5 from "p5";
 export const FLOOR_UNDERSIDE_COLOR: [number, number, number] = [180, 140, 90];
 export const FLOOR_SIDE_COLOR: [number, number, number] = [100, 70, 40];
 
+// The water of a square of sea, both its bed and its surface.
+export const SEA_COLOR: [number, number, number] = [66, 183, 255];
+
 // A location of ground is a block: the ground itself on top, the earth it is cut out of on every
 // side and underneath.
 export function drawFloor(

@@ -1,16 +1,21 @@
 import p5 from "p5";
-import {drawFloor} from "../../shared/drawFloor";
+import {drawFloor, drawWaterBed, drawWaterSurface, SEA_COLOR} from "../../shared/drawFloor";
 import {readCommandsText} from "./readCommands";
 import {parseCommands} from "../../shared/parseCommands";
 import {BakedBodies, bakeCommands, drawBakedBodies, freeBakedBodies} from "../../shared/bakeCommands";
+import {withoutDepthWrites} from "../../shared/applyCommands";
 import {BLOCK_SIZE} from "../../shared/constants";
 import {initEditorPanel} from "./editor/editorPanel";
 import {initPasteButton} from "./editor/pasteButton";
 import {drawCursorBodyOutline} from "./highlightCursorBody";
 
+// Whether the shape stands on land or at sea is remembered between visits, as the shape itself is.
+const SEA_STORAGE_KEY = "architect-sea";
+
 const sketch = (p: p5) => {
   let wireframeOn = false;
   let floorOn = true;
+  let seaOn = localStorage.getItem(SEA_STORAGE_KEY) === "true";
 
   p.setup = () => {
     const container = document.getElementById("canvas-container")!;
@@ -37,6 +42,14 @@ const sketch = (p: p5) => {
       floorOn = !floorOn;
       floorToggle.classList.toggle("on", floorOn);
     });
+
+    const seaToggle = document.getElementById("sea-toggle")!;
+    seaToggle.classList.toggle("on", seaOn);
+    seaToggle.addEventListener("click", () => {
+      seaOn = !seaOn;
+      seaToggle.classList.toggle("on", seaOn);
+      localStorage.setItem(SEA_STORAGE_KEY, String(seaOn));
+    });
   };
 
   p.draw = () => {
@@ -55,7 +68,9 @@ const sketch = (p: p5) => {
     } else {
       p.noStroke();
     }
-    if (floorOn) {
+    if (floorOn && seaOn) {
+      drawWaterBed(p, BLOCK_SIZE, SEA_COLOR);
+    } else if (floorOn) {
       drawFloor(p, BLOCK_SIZE);
     }
 
@@ -64,6 +79,12 @@ const sketch = (p: p5) => {
     const elapsedMilliseconds = p.millis();
     drawBakedBodies(p, bakedBodies(p, wireframeOn), elapsedMilliseconds);
     drawCursorBodyOutline(p, elapsedMilliseconds);
+
+    // The surface of the sea is half seen through, so it goes over everything opaque, leaving the
+    // depth of the scene alone, as it does on the map.
+    if (floorOn && seaOn) {
+      withoutDepthWrites(p, () => drawWaterSurface(p, BLOCK_SIZE, SEA_COLOR));
+    }
 
     document.getElementById("canvas-container")!.dataset.rendered = "true";
   };

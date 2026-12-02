@@ -72,3 +72,4 @@ body { margin: 0; display: flex; height: 100vh; background: #1a1a1a; }
 #canvas-container .toggle.on .switch .knob { left: 18px; }
 #floor-toggle { top: 12px; }
 #wireframe-toggle { top: 44px; }
+#sea-toggle { top: 76px; }
