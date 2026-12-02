@@ -371,6 +371,30 @@ food
 mandatesNeeded=2
 pollutionArea=1
 
+# Aquaplot
+
+## Construction
+
+size=1
+
+## Function
+
+Chemicals 1
+Fertilizer 1
+EnergyElectric 1
+WorkTechnical 2
+->
+FoodRaw 8
+
+## Tags
+
+food
+
+## Properties
+
+marine=true
+mandatesNeeded=4
+
 # Arena
 
 ## Construction
