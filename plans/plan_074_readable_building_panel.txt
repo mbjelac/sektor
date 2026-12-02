@@ -54,3 +54,4 @@ Solutions:
 - starved & working indicators should be vertically aligned throughout all functions in panel
     - put them MAX+30px from left edge
         - MAX = width of longest function name 
+- if function has no name, display indicators with 0 left spacing
