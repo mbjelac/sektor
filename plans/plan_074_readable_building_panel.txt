@@ -54,6 +54,7 @@ Solutions:
 - [done] starved & working indicators should be vertically aligned throughout all functions in panel
     - put them MAX+30px from left edge
         - MAX = width of longest function name 
-- if building has one function and function has no name, display indicators with 0 left spacing
-- if function multiplier set to 0, mark function as "⏸️ Inactive"
+- [done] if building has one function and function has no name, display indicators with 0 left spacing
+- [done] if function multiplier set to 0, mark function as "⏸️ Inactive"
     - text color: blue-gray
+    - mark function as inactive even if starved
