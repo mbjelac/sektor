@@ -573,10 +573,19 @@ body > main {
     margin-left: auto;
 }
 
+/* The circles take up the room of a circle for every share of the building's whole pool, starting at
+   its left, so the first circles of all the functions line up and stay put however the pool is
+   shared. */
 .bf-pool-circles {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(var(--pool-circle-slots), 14px);
     align-items: center;
     gap: 5px;
+}
+
+/* A function done no times over has no cross, but leaves the room of one before its circles. */
+.bf-pool-clear-space {
+    width: 14px;
 }
 
 .bf-pool-button {

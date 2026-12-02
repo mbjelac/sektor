@@ -149,9 +149,10 @@ export function showBuildingPanel({ name, code, buildingFunctions, unusedPool, d
   // A building whose functions draw on a pool tells under its picture how much of the pool they draw
   // on between them, out of all of it.
   const poolFunctionStates = buildingFunctions.filter(buildingFunctionState => buildingFunctionState.multiplier !== undefined);
+  const usedPool = poolFunctionStates.reduce((total, buildingFunctionState) => total + buildingFunctionState.multiplier!, 0);
+  const poolSize = usedPool + (unusedPool ?? 0);
   if (poolFunctionStates.length > 0) {
-    const usedPool = poolFunctionStates.reduce((total, buildingFunctionState) => total + buildingFunctionState.multiplier!, 0);
-    panelEl.appendChild(createUsedPoolRow(usedPool, usedPool + (unusedPool ?? 0)));
+    panelEl.appendChild(createUsedPoolRow(usedPool, poolSize));
   }
 
   // A disabled building is warned of right under its name, since nothing it is shown to consume or
@@ -181,6 +182,7 @@ export function showBuildingPanel({ name, code, buildingFunctions, unusedPool, d
         : {
           multiplier: buildingFunctionState.multiplier,
           unusedPool: unusedPool ?? 0,
+          poolSize,
           onSetMultiplier: onSetFunctionMultiplier && (multiplier => onSetFunctionMultiplier(functionIndex, multiplier)),
         },
       starved: buildingFunctionState.starved,

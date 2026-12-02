@@ -29,8 +29,12 @@ Solutions:
             - also applied to starved indicator
         - show background highlight
 
-#2 Player can see multipliers more clearly
-- align multiplier controls of all building functions so that the first circle (if present) is aligned with all other first circles
+#2 [done] Player can see multipliers more clearly
+- [done] align multiplier controls of all building functions so that the first circle (if present) is aligned with all other first circles
     - some multipliers may have X icons some may not: the X icons need to be in front of the 1st circle
         - both multiplier controls with and without X icons need to have their 1st circles aligned vertically
+- [done] keep horizontal position of all controls right-aligned, but fixed
+    - if a building has pollSize 6, keep all controls in position to be able to place 6 empty circles
+        - when a circle is selected, display 5 circles but still starting from the same x coordinate
+            - basically, do not remove circles, draw them transparent or put an equal-width spacer
 

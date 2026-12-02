@@ -16,11 +16,13 @@ export interface FunctionCollapsing {
 }
 
 // How many times over a function drawing on its building's pool is done, how much of the pool no
-// function draws on yet, and what to do when the player sets another multiplier. A function which is
-// only being looked at, not played, is shown its pool without being able to change it.
+// function draws on yet, how big the whole pool is, and what to do when the player sets another
+// multiplier. A function which is only being looked at,
+// not played, is shown its pool without being able to change it.
 export interface FunctionPool {
   multiplier: number;
   unusedPool: number;
+  poolSize: number;
   onSetMultiplier?: (multiplier: number) => void;
 }
 
@@ -147,16 +149,24 @@ function createFunctionHeader(name: string | undefined, starved: boolean, pool: 
 // the pool no function draws on yet, so every function of the building shows the same empty ones.
 // Clicking a circle has the function done as many times over as the circle's place in the row, and
 // a function done at all can be stopped altogether by the cross before the circles.
-function createPoolWidget({ multiplier, unusedPool, onSetMultiplier }: FunctionPool): HTMLElement {
+// Every function of the building leaves room for the cross and for a circle for every share of the
+// whole pool, so their first circles stand one under another and stay where they are however the
+// pool is shared.
+function createPoolWidget({ multiplier, unusedPool, poolSize, onSetMultiplier }: FunctionPool): HTMLElement {
   const poolWidget = document.createElement("div");
   poolWidget.className = "bf-pool";
 
   if (multiplier > 0) {
     poolWidget.appendChild(createPoolButton("bf-pool-clear", xMarkIcon, onSetMultiplier && (() => onSetMultiplier(0))));
+  } else {
+    const clearSpace = document.createElement("div");
+    clearSpace.className = "bf-pool-clear-space";
+    poolWidget.appendChild(clearSpace);
   }
 
   const circles = document.createElement("div");
   circles.className = "bf-pool-circles";
+  circles.style.setProperty("--pool-circle-slots", String(poolSize));
   for (let circleIndex = 0; circleIndex < multiplier + unusedPool; circleIndex++) {
     const used = circleIndex < multiplier;
     circles.appendChild(createPoolButton(

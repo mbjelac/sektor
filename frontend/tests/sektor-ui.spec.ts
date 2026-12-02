@@ -1054,6 +1054,18 @@ test("displays the pool of a function in the top-right corner of the function", 
   await expectScreenshot(page, "function-pool", '#building-panel .bf-function-block[data-function-index="0"]');
 });
 
+// The first function of TestKiln is done three times over and the second twice, using up the pool of
+// five, so no function has more than three circles, yet the pools of all of them keep the room of the
+// five circles of the whole pool.
+test("lines up the first circles of the pools of all functions of a building", async ({ page }) => {
+  await placeHub(page);
+  await placeKiln(page);
+  await clickPoolButton(page, 0, 2);
+  await clickPoolButton(page, 1, 1);
+
+  await expectScreenshot(page, "function-pools-aligned", "#building-panel");
+});
+
 test("grays out the values of a function drawing on the pool while it is done no times over", async ({ page }) => {
   await placeHub(page);
   await placeKiln(page);
