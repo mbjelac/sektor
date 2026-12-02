@@ -1,0 +1,25 @@
+Building panel of building with a lot of functions has a lot of data.
+Most of it is hidden and has to be scrolled to.
+Buildings with multiplier blocks have this even worse.
+
+Solutions:
+- collapse function details (input & output) and show only title, starvation warning & multiplier controls (if any)
+
+#1 Player can see building functions more clearly
+- building with just one function not impacted
+    - one function already clearly visible, do not apply for buildings with only one function
+- when building panel opened, all function sections collapsed
+    - display only:
+        - function name
+        - starved indicator
+        - multiplier controls
+    - if function has no name, display blank row of same height as it would be if there was a name
+    - do not display separator
+- player can expand a function section
+    - all elements of section header except multiplier controls clickable
+        - when clicked, section is expaned:
+            - everything shown as now
+            - including bottom separator
+- player can collapse a function section
+    - when top row clicked again (except multiplier controls)
+        - hide function section contents
