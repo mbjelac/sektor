@@ -23,3 +23,9 @@ Solutions:
 - [done] player can collapse a function section
     - when top row clicked again (except multiplier controls)
         - hide function section contents
+
+#2 Player can see multipliers more clearly
+- align multiplier controls of all building functions so that the first circle (if present) is aligned with all other first circles
+    - some multipliers may have X icons some may not: the X icons need to be in front of the 1st circle
+        - both multiplier controls with and without X icons need to have their 1st circles aligned vertically
+
