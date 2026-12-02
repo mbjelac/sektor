@@ -527,6 +527,48 @@ body > main {
     min-height: 18px;
 }
 
+/* The functions of the building panel share their columns: the names, as wide as the longest of
+   them, then 30px, then whether each function is working, starved or inactive, then the pools at the
+   right. So the marks of all functions stand one under another. */
+.bp-functions {
+    display: grid;
+    grid-template-columns: max-content 30px max-content minmax(0, 1fr);
+    row-gap: 8px;
+    align-self: stretch;
+}
+
+.bp-functions-unnamed {
+    grid-template-columns: 0 0 max-content minmax(0, 1fr);
+}
+
+.bp-functions > .bf-function-block,
+.bp-functions .bf-function-header {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    column-gap: 0;
+}
+
+.bp-functions .bf-function {
+    grid-column: 1 / -1;
+}
+
+.bp-functions .bf-function-name {
+    grid-column: 1;
+}
+
+.bp-functions .bf-function-warning,
+.bp-functions .bf-function-working,
+.bp-functions .bf-function-paused {
+    grid-column: 3;
+}
+
+.bp-functions .bf-pool {
+    grid-column: 4;
+    justify-self: end;
+    margin-left: 6px;
+}
+
 /* The header row of a collapsible function is clicked to expand or collapse it, all but its pool. */
 .bf-function-collapsible > .bf-function-header {
     cursor: pointer;
@@ -609,6 +651,20 @@ body > main {
 
 .bf-function-warning {
     color: #ffdd00;
+    font-family: sans-serif;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.bf-function-working {
+    color: #56d658;
+    font-family: sans-serif;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.bf-function-paused {
+    color: #8fa3b8;
     font-family: sans-serif;
     font-size: 11px;
     white-space: nowrap;

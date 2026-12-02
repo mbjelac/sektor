@@ -864,6 +864,84 @@ test("tells a function starved of a local resource apart from one of a building 
   });
 });
 
+// What every function of the building panel is marked as in its header: working, starved or inactive.
+function functionStatuses(page: Page): Promise<string[]> {
+  return page.locator("#building-panel .bf-function-header").evaluateAll(headers => headers.map(header =>
+    header.querySelector(".bf-function-working, .bf-function-warning, .bf-function-paused")?.textContent ?? ""
+  ));
+}
+
+// Vases is done no times over, and would be starved were it done at all.
+test("marks every running function of the building panel as working, and one done no times over as inactive", async ({ page }) => {
+  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
+  await page.evaluate(() => {
+    (window as any).showBuildingPanel({
+      name: "Kiln",
+      code: "box s(30,30,30) t(0,0,0) c(#888888)",
+      buildingFunctions: [
+        { buildingFunction: { name: "Firing", inputs: [{ name: "Clay", value: 1 }], outputs: [{ name: "Bricks", value: 1 }] } },
+        { buildingFunction: { name: "Glazing", inputs: [{ name: "Clay", value: 1 }], outputs: [{ name: "Tiles", value: 1 }] }, starved: true },
+        { buildingFunction: { name: "Pots", inputs: [{ name: "Clay", value: 1 }], outputs: [{ name: "Pots", value: 1 }] }, multiplier: 2 },
+        { buildingFunction: { name: "Vases", inputs: [{ name: "Clay", value: 1 }], outputs: [{ name: "Vases", value: 1 }] }, multiplier: 0, starved: true },
+      ],
+      unusedPool: 1,
+      floorColor: [200, 200, 100],
+      location: { x: 0, y: 0 },
+    });
+  });
+
+  expect(await functionStatuses(page)).toEqual(["✅ Working", "⚠️ Starved", "✅ Working", "⏸️ Inactive"]);
+});
+
+// Each working or starved mark of the Workshop is measured from the left of its header row, against
+// the width of the longest name of all its functions.
+test("lines up the working and starved marks of all functions 30px past the longest function name", async ({ page }) => {
+  await showWorkshopPanel(page);
+  const marksAndLongestName = await page.locator("#building-panel .bp-functions").evaluate(functionsSection => {
+    const headers = [...functionsSection.querySelectorAll(".bf-function-header")];
+    const longestName = Math.max(...headers.map(header => header.querySelector(".bf-function-name")!.getBoundingClientRect().width));
+    const markOffsets = headers.map(header =>
+      header.querySelector(".bf-function-working, .bf-function-warning")!.getBoundingClientRect().left - header.getBoundingClientRect().left
+    );
+    return { markOffsets, longestNamePlus30: longestName + 30 };
+  });
+
+  expect(marksAndLongestName.markOffsets).toEqual([marksAndLongestName.longestNamePlus30, marksAndLongestName.longestNamePlus30]);
+});
+
+test("marks the one function of a building, without a name, at the left edge of its header", async ({ page }) => {
+  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
+  await page.evaluate(() => {
+    (window as any).showBuildingPanel({
+      name: "Warehouse",
+      code: "box s(30,30,30) t(0,0,0) c(#888888)",
+      buildingFunctions: [{ buildingFunction: { inputs: [{ name: "Wood", value: 3 }], outputs: [{ name: "Goods", value: 4 }] } }],
+      floorColor: [200, 200, 100],
+      location: { x: 0, y: 0 },
+    });
+  });
+  const markOffset = await page.locator("#building-panel .bf-function-header").evaluate(header =>
+    header.querySelector(".bf-function-working")!.getBoundingClientRect().left - header.getBoundingClientRect().left
+  );
+
+  expect(markOffset).toEqual(0);
+});
+
+test("marks the one function of a building as working", async ({ page }) => {
+  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
+  await page.evaluate(() => {
+    (window as any).showBuildingPanel({
+      name: "Warehouse",
+      code: "box s(30,30,30) t(0,0,0) c(#888888)",
+      buildingFunctions: [{ buildingFunction: { inputs: [{ name: "Wood", value: 3 }], outputs: [{ name: "Goods", value: 4 }] } }],
+      floorColor: [200, 200, 100],
+      location: { x: 0, y: 0 },
+    });
+  });
+
+  expect(await functionStatuses(page)).toEqual(["✅ Working"]);
+});
+
 // The second function of the Workshop is starved, the first is not.
 test("makes the header of a function of the building panel as high whether or not it is starved", async ({ page }) => {
   await showWorkshopPanel(page);

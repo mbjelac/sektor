@@ -2,11 +2,11 @@
 // Which squares of a sektor are sea is the map's business; all this knows is how water looks.
 
 import p5 from "p5";
-import { drawWaterBed, drawWaterSurface, waterSurfaceHeight } from "../../../shared/drawFloor";
+import { drawWaterBed, drawWaterSurface, SEA_COLOR, waterSurfaceHeight } from "../../../shared/drawFloor";
 import { BLOCK_SIZE } from "../../../shared/constants";
 import { withoutDepthWrites } from "../../../shared/applyCommands";
 
-export const SEA_COLOR: [number, number, number] = [66, 183, 255];
+export { SEA_COLOR };
 
 // What the panel calls a square of water the player has clicked on.
 export const SEA_NAME = "Sea";

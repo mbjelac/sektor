@@ -158,6 +158,16 @@ export function showBuildingPanel({ name, code, buildingFunctions, unusedPool, d
   // the functions of a building with several of them can be collapsed to their header rows.
   const functionsCollapsible = buildingFunctions.length > 1;
 
+  // The functions are laid out together, so that whether each is working, starved or inactive is
+  // marked one under another, past the longest name of them.
+  const functionsSection = document.createElement("div");
+  functionsSection.className = "bp-functions";
+  // The one function of a building, without a name, has nothing to be marked past, so it is marked at
+  // the left edge of the panel.
+  if (buildingFunctions.length === 1 && !buildingFunctions[0].buildingFunction.name) {
+    functionsSection.classList.add("bp-functions-unnamed");
+  }
+
   buildingFunctions.forEach((buildingFunctionState, functionIndex) => {
     const functionBlock = createFunctionDisplay({
       buildingFunction: buildingFunctionState.buildingFunction,
@@ -174,6 +184,7 @@ export function showBuildingPanel({ name, code, buildingFunctions, unusedPool, d
       starved: buildingFunctionState.starved,
       disabled,
       pointAtResources: true,
+      markRunning: true,
       collapsible: functionsCollapsible
         ? {
           expanded: expandedFunctionIndexes.has(functionIndex),
@@ -182,8 +193,12 @@ export function showBuildingPanel({ name, code, buildingFunctions, unusedPool, d
         : undefined,
     });
     functionBlock.dataset.functionIndex = String(functionIndex);
-    panelEl!.appendChild(functionBlock);
+    functionsSection.appendChild(functionBlock);
   });
+
+  if (buildingFunctions.length > 0) {
+    panelEl.appendChild(functionsSection);
+  }
 
   // However many of its outputs pollution has decreased, the building is warned of it once, under
   // everything it consumes and produces.

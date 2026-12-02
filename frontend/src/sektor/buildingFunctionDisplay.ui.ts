@@ -49,7 +49,10 @@ export function createColumnHeaders(): HTMLElement {
 // A function of a building on the map can have its resources pointed at, which marks where in the
 // sektor each is consumed and produced, as pointing at it in the imports and exports panel does.
 // A function drawing on the pool of a building on the map is shown how much of the pool it draws on.
-export function createFunctionDisplay({ buildingFunction, outputAmounts, pollution, pool, starved, disabled, pointAtResources, collapsible }: {
+// A function of a building on the map which runs is marked as working where a starved one is marked
+// as starved, so every function tells whether it runs. A function drawing on the pool which is done
+// no times over neither runs nor is starved, so it is marked as inactive.
+export function createFunctionDisplay({ buildingFunction, outputAmounts, pollution, pool, starved, disabled, pointAtResources, collapsible, markRunning }: {
   buildingFunction: BuildingFunction,
   outputAmounts?: ResourceThroughput[],
   pollution?: number,
@@ -58,6 +61,7 @@ export function createFunctionDisplay({ buildingFunction, outputAmounts, polluti
   disabled?: boolean,
   pointAtResources?: boolean,
   collapsible?: FunctionCollapsing,
+  markRunning?: boolean,
 }): HTMLElement {
   const functionBlock = document.createElement("div");
   functionBlock.className = "bf-function-block";
@@ -75,8 +79,10 @@ export function createFunctionDisplay({ buildingFunction, outputAmounts, polluti
     functionBlock.classList.toggle("bf-function-collapsed", !collapsible.expanded);
   }
 
-  if (buildingFunction.name || stopped || pool || collapsible) {
-    const functionHeader = createFunctionHeader(buildingFunction.name, stoppedReason(starved ?? false, disabled ?? false), pool, collapsible !== undefined);
+  const runningMark = findRunningMark(starved ?? false, disabled ?? false, pool, markRunning ?? false);
+
+  if (buildingFunction.name || runningMark || pool || collapsible) {
+    const functionHeader = createFunctionHeader(buildingFunction.name, runningMark, pool, collapsible !== undefined);
     if (collapsible) toggleOnHeaderClick(functionBlock, functionHeader, collapsible);
     functionBlock.appendChild(functionHeader);
   }
@@ -118,17 +124,29 @@ export function createConstructionDisplay(buildingSize: number): HTMLElement {
   return constructionBlock;
 }
 
-// A disabled building runs none of its functions, so they are not starved of local resources on top
-// of it, and a function is stopped by one of the two only.
-function stoppedReason(starved: boolean, disabled: boolean): string | undefined {
-  if (disabled) return "Exceeded import capacity";
-  if (starved) return "Not enough local resources";
-  return undefined;
+// How a function is marked as running or not: its class, its text, and what it tells when pointed at.
+interface RunningMark {
+  className: string;
+  text: string;
+  title?: string;
 }
 
-// The name of the function goes on the left of the header row and its pool on the right, and a
-// starved function is marked so right after its name, telling why it is starved when pointed at.
-function createFunctionHeader(name: string | undefined, stoppedReason: string | undefined, pool: FunctionPool | undefined, keepNameRow: boolean): HTMLElement {
+// A function done no times over is marked inactive whatever it would be starved of, as the player
+// has stopped it. Otherwise a function is marked as starved, and why, even where it is not marked as
+// running otherwise, as a building not on the map is never starved. A disabled building runs none of
+// its functions, so they are not starved of local resources on top of it, and a function is stopped
+// by one of the two only.
+function findRunningMark(starved: boolean, disabled: boolean, pool: FunctionPool | undefined, markRunning: boolean): RunningMark | undefined {
+  if (markRunning && pool?.multiplier === 0) return { className: "bf-function-paused", text: "⏸️ Inactive" };
+  if (disabled) return { className: "bf-function-warning", text: "⚠️ Starved", title: "Exceeded import capacity" };
+  if (starved) return { className: "bf-function-warning", text: "⚠️ Starved", title: "Not enough local resources" };
+  if (!markRunning) return undefined;
+  return { className: "bf-function-working", text: "✅ Working" };
+}
+
+// The name of the function goes on the left of the header row and its pool on the right, and whether
+// it runs is marked right after its name, a starved function telling why it is starved when pointed at.
+function createFunctionHeader(name: string | undefined, runningMark: RunningMark | undefined, pool: FunctionPool | undefined, keepNameRow: boolean): HTMLElement {
   const functionHeader = document.createElement("div");
   functionHeader.className = "bf-function-header";
 
@@ -139,12 +157,12 @@ function createFunctionHeader(name: string | undefined, stoppedReason: string | 
     functionHeader.appendChild(functionName);
   }
 
-  if (stoppedReason) {
-    const starvationWarning = document.createElement("span");
-    starvationWarning.className = "bf-function-warning";
-    starvationWarning.textContent = "⚠️ Starved";
-    starvationWarning.dataset.title = stoppedReason;
-    functionHeader.appendChild(starvationWarning);
+  if (runningMark) {
+    const runningMarkElement = document.createElement("span");
+    runningMarkElement.className = runningMark.className;
+    runningMarkElement.textContent = runningMark.text;
+    if (runningMark.title) runningMarkElement.dataset.title = runningMark.title;
+    functionHeader.appendChild(runningMarkElement);
   }
 
   if (pool) {
