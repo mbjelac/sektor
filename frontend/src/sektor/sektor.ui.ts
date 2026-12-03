@@ -1,5 +1,5 @@
 import { installTooltips } from "../tooltip.ui";
-import { showBuildingsUnlockedDialog } from "./buildingsUnlockedDialog.ui";
+import { showFunctionsUnlockedDialog } from "./functionsUnlockedDialog.ui";
 import p5 from "p5";
 import {drawFloor, drawFloorWireframe} from "../../../shared/drawFloor";
 import {parseCommands} from "../../../shared/parseCommands";
@@ -29,7 +29,7 @@ import { arrowLeftIcon, buildingOfficeIcon, ecosystemDamage as deforestationIcon
 import { sektorDeforestation } from "./deforestation";
 import { createClaimButton } from "../claimButton.ui";
 import { sektorAllowance } from "../sektorAllowance";
-import { mandatesMissingForBiome } from "../biomeAvailability";
+import { biomesUnlockedBetween, mandatesMissingForBiome } from "../biomeAvailability";
 import { regionCover } from "../list/regionLabels";
 import { formatNumber } from "../formatNumber";
 import { MODIFIER_MIN, MODIFIER_MAX } from "../../../shared/modifierLimits";
@@ -409,13 +409,21 @@ function saveState() {
   recalculateMandates(getSektorOwnerName());
 }
 
-// Mandates completed, however they came to be, may unlock buildings, which the toolbar shows at once and the player
-// is told of. Only the player building here has a toolbar to show them in.
-function showBuildingsUnlocked() {
+// How many mandates the player building here had completed when last told what their mandates unlock.
+let notifiedCompletedMandateCount = getBuilderCompletedMandateCount();
+
+// Mandates completed, however they came to be, may unlock buildings, which the toolbar shows at once, and
+// biome types, whose sektors the player may then claim, and the player is told of both. Only the player
+// building here has a toolbar to show them in.
+function showFunctionsUnlocked() {
   if (document.getElementById("construction-panel")!.hidden) return;
-  const unlockedBuildings = updateToolbarAvailability(getBuilderCompletedMandateCount());
-  if (unlockedBuildings.length > 0) {
-    showNotification("buildingsUnlocked", "lime", dismissNotification => showBuildingsUnlockedDialog(unlockedBuildings, dismissNotification));
+  const completedMandateCount = getBuilderCompletedMandateCount();
+  const unlockedBuildings = updateToolbarAvailability(completedMandateCount);
+  const unlockedBiomes = biomesUnlockedBetween(notifiedCompletedMandateCount, completedMandateCount);
+  notifiedCompletedMandateCount = completedMandateCount;
+  if (unlockedBuildings.length > 0 || unlockedBiomes.length > 0) {
+    showNotification("functionsUnlocked", "lime", dismissNotification =>
+      showFunctionsUnlockedDialog(unlockedBuildings, unlockedBiomes, dismissNotification));
   }
 }
 
@@ -1686,7 +1694,7 @@ showPlayerMandates();
 // told of them on the map is told anew, and so are the buildings their completion unlocks.
 onMandatesSaved(() => {
   showPlayerMandates();
-  showBuildingsUnlocked();
+  showFunctionsUnlocked();
 });
 if (isTestMode) {
   (window as any).updateSektorStatePanel = updateSektorStatePanel;

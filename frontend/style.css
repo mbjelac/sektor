@@ -2521,22 +2521,22 @@ body > main {
 
 /* The buildings just unlocked are scrolled through between the title and the button, which stay where
    they are. The bar for doing it is left undrawn. */
-#buildings-unlocked-dialog {
+#functions-unlocked-dialog {
     box-sizing: border-box;
     width: 600px;
     height: 50vh;
 }
 
-#buildings-unlocked-dialog .dialog-title {
+#functions-unlocked-dialog .dialog-title {
     text-align: center;
 }
 
 /* Dismiss stands at the bottom left, Close at the bottom right. */
-#buildings-unlocked-dialog .dialog-buttons {
+#functions-unlocked-dialog .dialog-buttons {
     justify-content: space-between;
 }
 
-.buildings-unlocked-list {
+.functions-unlocked-list {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
@@ -2546,59 +2546,73 @@ body > main {
     gap: 8px;
 }
 
-.buildings-unlocked-item {
+.functions-unlocked-item {
     display: flex;
     align-items: center;
     gap: 12px;
 }
 
-.buildings-unlocked-image {
+.functions-unlocked-image {
     flex-shrink: 0;
     width: 100px;
     height: 70px;
 }
 
-.buildings-unlocked-text {
+/* A biome type stands where a building's picture would, its picture as big as the room allows. */
+.functions-unlocked-biome-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+}
+
+.functions-unlocked-text {
     font-family: sans-serif;
     color: #fff;
 }
 
+.functions-unlocked-type {
+    color: #aaa;
+    font-size: 11px;
+    text-align: left;
+}
+
 /* The tags stand beside the name, the resources the building makes beneath both. */
-.buildings-unlocked-heading {
+.functions-unlocked-heading {
     display: flex;
     align-items: baseline;
     gap: 8px;
 }
 
-.buildings-unlocked-name {
+.functions-unlocked-name {
     font-size: 16px;
     font-weight: bold;
 }
 
-.buildings-unlocked-tags {
+.functions-unlocked-tags {
     display: flex;
     gap: 12px;
     font-size: 11px;
 }
 
-.buildings-unlocked-tag {
+.functions-unlocked-tag {
     display: flex;
     align-items: center;
     gap: 4px;
     white-space: nowrap;
 }
 
-.buildings-unlocked-tag svg {
+.functions-unlocked-tag svg {
     width: 12px;
     height: 12px;
 }
 
-.buildings-unlocked-outputs-label {
+.functions-unlocked-outputs-label {
     font-size: 11px;
     margin-top: 4px;
 }
 
-.buildings-unlocked-outputs {
+.functions-unlocked-outputs {
     display: flex;
     flex-wrap: wrap;
     column-gap: 20px;
@@ -2607,7 +2621,7 @@ body > main {
     font-size: 12px;
 }
 
-.buildings-unlocked-output {
+.functions-unlocked-output {
     white-space: nowrap;
 }
 

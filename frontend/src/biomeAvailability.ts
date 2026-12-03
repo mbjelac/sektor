@@ -21,3 +21,11 @@ export function mandatesMissingForBiome(biome: string, mandates: Mandate[], play
   const completedMandateCount = mandateCounts(mandates, playerName).complete;
   return Math.max(0, (MANDATES_REQUIRED_BY_BIOME[biome] ?? 0) - completedMandateCount);
 }
+
+// The biome types a player opened by going from one number of completed mandates to another, easiest
+// first. A player whose number went down opened none.
+export function biomesUnlockedBetween(previousCompletedMandateCount: number, completedMandateCount: number): string[] {
+  return Object.entries(MANDATES_REQUIRED_BY_BIOME)
+    .filter(([, mandatesRequired]) => previousCompletedMandateCount < mandatesRequired && mandatesRequired <= completedMandateCount)
+    .map(([biome]) => biome);
+}

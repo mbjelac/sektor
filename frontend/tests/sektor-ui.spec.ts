@@ -137,10 +137,10 @@ test("tells of a building unlocked by a mandate completed on the map in a notifi
 
   expect({
     notifications: await page.locator(".notification-text").allTextContents(),
-    dialogCount: await page.locator("#buildings-unlocked-dialog").count(),
+    dialogCount: await page.locator("#functions-unlocked-dialog").count(),
     towerUnavailable: await page.locator('.building-item[data-building-name="TestTower"]').evaluate(item => item.classList.contains("building-unavailable")),
   }).toEqual({
-    notifications: ["buildingsUnlocked"],
+    notifications: ["functionsUnlocked"],
     dialogCount: 0,
     towerUnavailable: false,
   });
@@ -152,7 +152,7 @@ test("tells of buildings unlocked in lime, with an eye in front of the arc", asy
 
   await placeBuilding(page, "TestProcessor");
 
-  await expectScreenshot(page, "buildings-unlocked-notification", ".notification");
+  await expectScreenshot(page, "functions-unlocked-notification", ".notification");
 });
 
 // The eye shows the buildings unlocked, and a player looking at them is reading at leisure, so the
@@ -162,20 +162,21 @@ test("shows the buildings unlocked when the eye of their notification is clicked
   await placeHub(page);
   await placeBuilding(page, "TestProcessor");
 
-  await showUnlockedBuildings(page);
+  await showUnlockedFunctions(page);
 
   expect({
-    title: await page.locator("#buildings-unlocked-dialog .dialog-title").textContent(),
-    buildings: await page.locator("#buildings-unlocked-dialog .buildings-unlocked-item").evaluateAll(items => items.map(item => ({
-      name: item.querySelector(".buildings-unlocked-name")!.textContent,
-      tags: [...item.querySelectorAll(".buildings-unlocked-tag-name")].map(tagName => tagName.textContent),
-      outputLabel: item.querySelector(".buildings-unlocked-outputs-label")!.textContent,
-      outputs: [...item.querySelectorAll(".buildings-unlocked-output")].map(output => output.textContent),
+    title: await page.locator("#functions-unlocked-dialog .dialog-title").textContent(),
+    buildings: await page.locator("#functions-unlocked-dialog .functions-unlocked-item").evaluateAll(items => items.map(item => ({
+      type: item.querySelector(".functions-unlocked-type")!.textContent,
+      name: item.querySelector(".functions-unlocked-name")!.textContent,
+      tags: [...item.querySelectorAll(".functions-unlocked-tag-name")].map(tagName => tagName.textContent),
+      outputLabel: item.querySelector(".functions-unlocked-outputs-label")!.textContent,
+      outputs: [...item.querySelectorAll(".functions-unlocked-output")].map(output => output.textContent),
     }))),
     notificationKept: await page.locator(".notification-close-button").isVisible(),
   }).toEqual({
-    title: "Buildings unlocked!",
-    buildings: [{ name: "TestTower", tags: ["Food"], outputLabel: "Produces:", outputs: ["🛠️ Work"] }],
+    title: "✨ Functions unlocked! ✨",
+    buildings: [{ type: "Building", name: "TestTower", tags: ["Food"], outputLabel: "Produces:", outputs: ["🛠️ Work"] }],
     notificationKept: true,
   });
 });
@@ -185,9 +186,9 @@ test("shows the buildings unlocked by a mandate completed on the map", async ({ 
   await placeHub(page);
   await placeBuilding(page, "TestProcessor");
 
-  await showUnlockedBuildings(page);
+  await showUnlockedFunctions(page);
 
-  await expectScreenshot(page, "buildings-unlocked-dialog", "#buildings-unlocked-dialog");
+  await expectScreenshot(page, "functions-unlocked-dialog", "#functions-unlocked-dialog");
 });
 
 // The resources a building unlocked makes are set 20 px apart and wrap onto the next line, each picture
@@ -197,9 +198,9 @@ test("spaces the resources a building unlocked makes apart, wrapping each whole"
   await placeHub(page);
   await placeBuilding(page, "TestProcessor");
 
-  await showUnlockedBuildings(page);
+  await showUnlockedFunctions(page);
 
-  expect(await page.locator("#buildings-unlocked-dialog .buildings-unlocked-outputs").evaluate(outputs => ({
+  expect(await page.locator("#functions-unlocked-dialog .functions-unlocked-outputs").evaluate(outputs => ({
     gap: getComputedStyle(outputs).columnGap,
     wrap: getComputedStyle(outputs).flexWrap,
     outputWhiteSpace: getComputedStyle(outputs.firstElementChild!).whiteSpace,
@@ -208,15 +209,63 @@ test("spaces the resources a building unlocked makes apart, wrapping each whole"
 
 // Two mandates completed at once take the player from 4 to 6, unlocking TestTower, which needs 5 and
 // makes 1 resource, and TestPress and TestFoundry, which need 6 and make 3 and 5. TestFoundry has two
-// tags, each with its icon, set apart.
+// tags, each with its icon, set apart. The tundra and taiga biome types come after them.
 test("shows several buildings unlocked at once, each with all the resources it makes", async ({ page }) => {
   await storeMandatesCompletedByProcessor(page, 4, 2);
   await placeHub(page);
   await placeBuilding(page, "TestProcessor");
 
-  await showUnlockedBuildings(page);
+  await showUnlockedFunctions(page);
 
-  await expectScreenshot(page, "buildings-unlocked-dialog-several", "#buildings-unlocked-dialog");
+  await expectScreenshot(page, "functions-unlocked-dialog-several", "#functions-unlocked-dialog");
+});
+
+// With 1 mandate completed, the 2nd completed on the map unlocks no building, but opens the forest and
+// jungle biome types.
+test("shows the biome types unlocked by a mandate completed on the map", async ({ page }) => {
+  await storeMandatesCompletedByProcessor(page, 1);
+  await placeHub(page);
+  await placeBuilding(page, "TestProcessor");
+
+  await showUnlockedFunctions(page);
+
+  expect({
+    notifications: await page.locator(".notification-text").allTextContents(),
+    items: await page.locator("#functions-unlocked-dialog .functions-unlocked-item").evaluateAll(items => items.map(item => ({
+      type: item.querySelector(".functions-unlocked-type")!.textContent,
+      icon: item.querySelector(".functions-unlocked-image")!.textContent,
+      name: item.querySelector(".functions-unlocked-name")!.textContent,
+    }))),
+  }).toEqual({
+    notifications: ["functionsUnlocked"],
+    items: [
+      { type: "Biome", icon: "🌳", name: "Forest" },
+      { type: "Biome", icon: "🌴", name: "Jungle" },
+    ],
+  });
+});
+
+test("shows a biome type unlocked by its picture where a building's would be, and its name", async ({ page }) => {
+  await storeMandatesCompletedByProcessor(page, 1);
+  await placeHub(page);
+  await placeBuilding(page, "TestProcessor");
+
+  await showUnlockedFunctions(page);
+
+  await expectScreenshot(page, "functions-unlocked-dialog-biomes", "#functions-unlocked-dialog");
+});
+
+// Two mandates completed at once take the player from 4 to 6, unlocking TestTower, TestPress and
+// TestFoundry, and after them the tundra and taiga biome types.
+test("shows the biome types unlocked after the buildings unlocked", async ({ page }) => {
+  await storeMandatesCompletedByProcessor(page, 4, 2);
+  await placeHub(page);
+  await placeBuilding(page, "TestProcessor");
+
+  await showUnlockedFunctions(page);
+
+  expect(await page.locator("#functions-unlocked-dialog .functions-unlocked-name").allTextContents())
+    .toEqual(["TestTower", "TestPress", "TestFoundry", "Tundra", "Taiga"]);
 });
 
 // Close puts the buildings away, and the notification stays to show them again.
@@ -224,14 +273,14 @@ test("hides the buildings unlocked and keeps their notification when Close is cl
   await storeMandatesCompletedByProcessor(page, 4);
   await placeHub(page);
   await placeBuilding(page, "TestProcessor");
-  await showUnlockedBuildings(page);
+  await showUnlockedFunctions(page);
 
-  await page.locator("#buildings-unlocked-close-button").click();
+  await page.locator("#functions-unlocked-close-button").click();
 
   expect({
-    dialogCount: await page.locator("#buildings-unlocked-dialog").count(),
+    dialogCount: await page.locator("#functions-unlocked-dialog").count(),
     notifications: await page.locator(".notification-text").allTextContents(),
-  }).toEqual({ dialogCount: 0, notifications: ["buildingsUnlocked"] });
+  }).toEqual({ dialogCount: 0, notifications: ["functionsUnlocked"] });
 });
 
 // Dismiss is for a player done with the buildings unlocked: it puts them away and closes the
@@ -240,19 +289,20 @@ test("hides the buildings unlocked and closes their notification when Dismiss is
   await storeMandatesCompletedByProcessor(page, 4);
   await placeHub(page);
   await placeBuilding(page, "TestProcessor");
-  await showUnlockedBuildings(page);
+  await showUnlockedFunctions(page);
 
-  await page.locator("#buildings-unlocked-dismiss-button").click();
+  await page.locator("#functions-unlocked-dismiss-button").click();
 
   expect({
-    dialogCount: await page.locator("#buildings-unlocked-dialog").count(),
+    dialogCount: await page.locator("#functions-unlocked-dialog").count(),
     notificationCount: await page.locator(".notification").count(),
   }).toEqual({ dialogCount: 0, notificationCount: 0 });
 });
 
-// With only 3 mandates completed, the 4th completed on the map unlocks nothing, so nothing is told.
+// With only 2 mandates completed, the 3rd completed on the map unlocks no building and no biome type, so
+// nothing is told.
 test("tells of nothing unlocked when a mandate completed on the map unlocks no building", async ({ page }) => {
-  await storeMandatesCompletedByProcessor(page, 3);
+  await storeMandatesCompletedByProcessor(page, 2);
   await placeHub(page);
 
   await placeBuilding(page, "TestProcessor");
@@ -283,12 +333,12 @@ test("tells of a building unlocked by a mandate completed by claiming it on the 
     notifications: await page.locator(".notification-text").allTextContents(),
     towerUnavailable: await page.locator('.building-item[data-building-name="TestTower"]').evaluate(item => item.classList.contains("building-unavailable")),
   }).toEqual({
-    notifications: ["buildingsUnlocked"],
+    notifications: ["functionsUnlocked"],
     towerUnavailable: false,
   });
 });
 
-async function showUnlockedBuildings(page: Page) {
+async function showUnlockedFunctions(page: Page) {
   await page.locator(".notification-details-button").click();
 }
 
