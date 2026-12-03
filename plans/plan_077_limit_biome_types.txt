@@ -56,8 +56,8 @@ Losing completed mandates:
             - text color: white
                 - X text bold
 
-#2 Player can see a sektor is unavailable in sektor list
-- in sektor list, for all sektors which are in unavailable biome types
+#2 [done] Player can see a sektor is unavailable in sektor list
+- [done] in sektor list, for all sektors which are in unavailable biome types
     - add lock icon and number
         - in item row after owner section
         - number text white bold
@@ -65,3 +65,16 @@ Losing completed mandates:
         - same lock icon as for unavailable buildings in construction toolbar
 
 #3 Player is notified about newly available biomes
+- re-use existing unlocked-buildings notification
+    - rename it to unlocked-functions notification
+        - notifixation text "functionsUnlocked"
+        - title: "Functions unlocked!"
+    - unlocked biomes come at end of list
+    - display biome item as
+        - biome icon (emoji) in same position and size as building image
+        - biome name in same style and position as building name
+    - display type of unlocked function
+        - building items: "Building"
+        - biomes: "Biome"
+        - left-aligned above name
+        - text small light-gray

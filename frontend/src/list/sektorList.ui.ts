@@ -4,7 +4,7 @@ import { showUser } from "../login/userDisplay.ui";
 import { getSektorList, SektorListItem } from "./sektorList.api";
 import { getUsername } from "../login/login.api";
 import { getSektorSummary } from "./sektorSummary";
-import { globeAsiaAustraliaIcon, oreDeposits, userIcon } from "../icons";
+import { globeAsiaAustraliaIcon, lockClosedSolidIcon, oreDeposits, userIcon } from "../icons";
 import { renderLeaderboard } from "./leaderboard.ui";
 import { createSektorIfNeeded, startCreatingSektors } from "../creation/sektorCreation";
 import { createNewMandate, fillMandatePool } from "../mandates/mandateCreation";
@@ -20,6 +20,7 @@ import { regionCover } from "./regionLabels";
 import { oreColor } from "./oreMarks.ui";
 import { getMandates, onMandatesSaved } from "../mandates/mandates.api";
 import { sektorAllowance } from "../sektorAllowance";
+import { mandatesMissingForBiome } from "../biomeAvailability";
 
 const LIST_ROW_GAP_PIXELS = 8;
 
@@ -79,6 +80,11 @@ function createHeader(sektors: SektorListItem[]): HTMLElement {
   owner.dataset.title = "Owned by";
   header.appendChild(owner);
 
+  // The column of padlocks has nothing to say of itself, but stands over them all the same.
+  const lock = document.createElement("span");
+  lock.className = "sektor-list-lock";
+  header.appendChild(lock);
+
   return header;
 }
 
@@ -111,6 +117,7 @@ function createListItem(sektorListItem: SektorListItem): HTMLElement {
   item.appendChild(createBiome(sektorListItem));
   item.appendChild(createOre(sektorListItem));
   item.appendChild(createOwner(sektorListItem));
+  item.appendChild(createLock(sektorListItem));
 
   return item;
 }
@@ -194,6 +201,26 @@ function createOwner(sektorListItem: SektorListItem): HTMLElement {
   }
 
   cell.textContent = owner;
+  return cell;
+}
+
+// A sektor of a biome type the player has not completed enough mandates for carries a padlock at the
+// end of its row, followed by how many more mandates open it, as a building closed to them does on the
+// toolbar. A sektor lying nowhere on the planet has no biome type, and carries none.
+function createLock(sektorListItem: SektorListItem): HTMLElement {
+  const cell = document.createElement("span");
+  cell.className = "sektor-list-lock";
+  const location = sektorListItem.location;
+  const region = location && getPlanet().regionRings[location.ring]?.[location.index];
+  if (!region) return cell;
+  const mandatesMissing = mandatesMissingForBiome(regionCover(region), getMandates(), getUsername());
+  if (mandatesMissing === 0) return cell;
+
+  cell.innerHTML = lockClosedSolidIcon;
+  const count = document.createElement("span");
+  count.className = "sektor-list-lock-count";
+  count.textContent = String(mandatesMissing);
+  cell.append(count);
   return cell;
 }
 

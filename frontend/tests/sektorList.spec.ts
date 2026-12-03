@@ -109,6 +109,41 @@ test("shows the biome type of every sektor", async ({ page }) => {
   });
 });
 
+// The player completed 2 mandates, enough for the forest but 2 short of the marine biome type. A
+// sektor lying nowhere on the planet has no biome type, and carries no padlock.
+test("marks every sektor of a biome type closed to the player with a padlock and the mandates it needs", async ({ page }) => {
+  await page.evaluate(currentPlayer => {
+    localStorage.setItem("mandates", JSON.stringify([
+      { number: 1, owner: currentPlayer, completed: true, criteria: [] },
+      { number: 2, owner: currentPlayer, completed: true, criteria: [] },
+    ]));
+    localStorage.setItem("sektors", JSON.stringify([
+      { id: "Alpha", name: "Alpha", owner: null, location: { ring: 21, index: 64 } },
+      { id: "Beta", name: "Beta", owner: null, location: { ring: 41, index: 11 } },
+      { id: "Gamma", name: "Gamma", owner: null },
+    ]));
+  }, CURRENT_PLAYER);
+  await page.reload();
+
+  expect(await page.locator(".sektor-list-item .sektor-list-lock").evaluateAll(cells => cells.map(cell => ({
+    hasPadlock: cell.querySelector(".icon") !== null,
+    count: cell.textContent,
+  })))).toEqual([
+    { hasPadlock: false, count: "" },
+    { hasPadlock: true, count: "2" },
+    { hasPadlock: false, count: "" },
+  ]);
+});
+
+test("shows the padlock at the right end of the row", async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem("sektors", JSON.stringify([
+    { id: "Alpha", name: "Alpha", owner: null, location: { ring: 41, index: 11 } },
+  ])));
+  await page.reload();
+
+  await expect(page.locator("#sektor-list")).toHaveScreenshot("sektor-list-lock.png", { maxDiffPixelRatio: 0 });
+});
+
 // The locations are areas rich in metals, minerals and uranium, and one rich in none, as planet.md
 // has them.
 test("marks the ore the area of every sektor is rich in, naming it on hovering the mark", async ({ page }) => {
