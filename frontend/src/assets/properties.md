@@ -6,3 +6,5 @@ uranium #ffcd4f
 insolation #ffff00
 wind #ebfdff
 pollution #ff0000
+seawater #00ffc8
+
