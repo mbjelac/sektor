@@ -59,7 +59,7 @@ Losing completed mandates:
 #2 Player can see a sektor is unavailable in sektor list
 - in sektor list, for all sektors which are in unavailable biome types
     - add lock icon and number
-        - right aligned
+        - in item row after owner section
         - number text white bold
         - number value X from #1
         - same lock icon as for unavailable buildings in construction toolbar
