@@ -20,14 +20,6 @@ import { getAvailableBuildings } from "../sektor/buildings/availableBuildings";
 // The list opens on the mandates waiting to be claimed.
 let mandateFilter: MandateFilter = "unclaimed";
 
-// Whoever else shows the player's mandates, told whenever the player claims or gives one up from the
-// list, so that they can show it too.
-let mandatesChangedCallback: (() => void) | null = null;
-
-export function onMandatesChanged(callback: () => void) {
-  mandatesChangedCallback = callback;
-}
-
 // The list shows the player's own mandates the next time it is drawn, where the player has any.
 export function showOwnMandates() {
   mandateFilter = "own";
@@ -153,7 +145,7 @@ function createHeldCriterionWarning(): HTMLElement {
 // the one just claimed is brought into view.
 function openMandate(mandate: Mandate) {
   if (mandate.owner !== null) {
-    showMandateDetailsDialog(mandate, showChangedMandates);
+    showMandateDetailsDialog(mandate, renderMandateList);
     return;
   }
 
@@ -166,15 +158,10 @@ function openMandate(mandate: Mandate) {
       createNewMandate();
       recalculateMandates(getUsername());
       mandateFilter = "own";
-      showChangedMandates();
+      renderMandateList();
       revealMandateInList(mandate.number);
     },
   });
-}
-
-function showChangedMandates() {
-  renderMandateList();
-  mandatesChangedCallback?.();
 }
 
 // The mandate is scrolled to only if it is out of view, and then to just below the header standing

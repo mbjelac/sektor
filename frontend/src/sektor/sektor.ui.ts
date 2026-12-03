@@ -18,7 +18,7 @@ import { getPlanetImportsAndExportsWhileBuilding, getPlayerImportsAndExportsWhil
 import { showMandateMessages, updateMessages } from "../messages.ui";
 import { mandateCounts } from "../mandates/mandateCounts";
 import { recalculateMandates } from "../mandates/recalculateMandates";
-import { getMandates } from "../mandates/mandates.api";
+import { getMandates, onMandatesSaved } from "../mandates/mandates.api";
 import { getGivenSektorName, getSektorList, getSektorLocation, getSektorOwner, getTakenSektorNames, removeSektorOwner, setGivenSektorName, setSektorOwner } from "../list/sektorList.api";
 import { locationPropertiesToLocations } from "./locationProperties";
 import { initPropertyToggler, getSelectedProperty, selectProperty } from "./propertyToggler.ui";
@@ -50,7 +50,7 @@ import { showUser } from "../login/userDisplay.ui";
 import { isTestMode } from "../testMode";
 import { showRenameDialog } from "../renameDialog.ui";
 import { hideMandatePanel, showMandateButton, showMandateCounts } from "../mandates/mandateButton.ui";
-import { onMandatesChanged, renderMandateList } from "../mandates/mandateList.ui";
+import { renderMandateList } from "../mandates/mandateList.ui";
 
 installTooltips();
 requireLogin();
@@ -159,11 +159,11 @@ function claimSektor() {
     sektorName: getGivenSektorName(sektorId!) ?? sektorId!,
     onConfirmed: () => {
       setSektorOwner(sektorId!, getUsername()!);
-      // The sektor claimed now counts towards the player's mandates.
-      recalculateMandates(getUsername());
       // Edit mode is entered before the header is drawn again, as it is what puts the pencil for
-      // renaming beside the name.
+      // renaming beside the name. It is entered before the sektor claimed is counted towards the
+      // player's mandates, so that the toolbar it shows tells of the buildings the claim unlocks.
       enterEditMode();
+      recalculateMandates(getUsername());
       showSektorName();
       showSektorOwner();
     },
@@ -182,7 +182,7 @@ function enterEditMode() {
 function showToolbarToOwner() {
   const constructionPanel = document.getElementById("construction-panel")!;
   constructionPanel.hidden = !isSektorOwnedByCurrentPlayer();
-  if (!constructionPanel.hidden) initToolbar(builderCompletedMandateCount, isViewMode);
+  if (!constructionPanel.hidden) initToolbar(getBuilderCompletedMandateCount(), isViewMode);
 }
 
 // What the messages tell is advice to whoever builds on the sektor, so nobody else is shown them: not
@@ -332,7 +332,6 @@ function createTestTerrain(): number[][] {
   return TEST_TERRAIN_ROWS.map(row => [...row].map(square => TEST_TERRAIN_SQUARES[square]));
 }
 
-const builderCompletedMandateCount = getBuilderCompletedMandateCount();
 const terrain = getTerrain();
 const sektorRegion = getSektorRegion();
 const terrainStyle = terrainStyleOfRegion(sektorRegion);
@@ -383,11 +382,9 @@ function saveState() {
   });
   // A sektor changed is a change to what its owner's sektors do between them.
   recalculateMandates(getSektorOwnerName());
-  showPlayerMandates();
-  showBuildingsUnlocked();
 }
 
-// Mandates completed by the change may unlock buildings, which the toolbar shows at once and the player
+// Mandates completed, however they came to be, may unlock buildings, which the toolbar shows at once and the player
 // is told of. Only the player building here has a toolbar to show them in.
 function showBuildingsUnlocked() {
   if (document.getElementById("construction-panel")!.hidden) return;
@@ -1660,8 +1657,12 @@ updateMessages(
   openedSektorState.wastedExportAmount,
 );
 showPlayerMandates();
-// A mandate claimed or given up from the list of mandates over the map changes what is told of there.
-onMandatesChanged(showPlayerMandates);
+// However the mandates change — a sektor changed, a mandate or a sektor claimed or given up — what is
+// told of them on the map is told anew, and so are the buildings their completion unlocks.
+onMandatesSaved(() => {
+  showPlayerMandates();
+  showBuildingsUnlocked();
+});
 if (isTestMode) {
   (window as any).updateSektorStatePanel = updateSektorStatePanel;
   (window as any).showBuildingPanel = showBuildingPanel;

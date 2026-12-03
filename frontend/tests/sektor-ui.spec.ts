@@ -260,6 +260,34 @@ test("tells of nothing unlocked when a mandate completed on the map unlocks no b
   expect(await page.locator(".notification").count()).toEqual(0);
 });
 
+// Alpha brings in no Water, so a mandate nobody holds asking for at most 7 Water brought in is
+// completed the moment it is claimed from the list over the map: the 5th, which unlocks TestTower just
+// as building would.
+test("tells of a building unlocked by a mandate completed by claiming it on the map", async ({ page }) => {
+  await page.evaluate(() => {
+    localStorage.setItem("sektors", JSON.stringify([{ id: "Alpha", name: "Alpha", owner: "Tester" }]));
+    localStorage.setItem("mandates", JSON.stringify([
+      ...Array.from({ length: 4 }, (_, index) => ({ number: index + 1, owner: "Tester", completed: true, criteria: [] })),
+      { number: 90, owner: null, completed: false, criteria: [{ type: "maximumImport", resourceName: "Water", amount: 7, completed: false }] },
+    ]));
+  });
+  await page.goto("/sektor.html?id=Alpha&test=true");
+  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
+
+  await page.locator("#mandate-button").click();
+  await page.locator('#mandate-panel .mandate-filter-button[data-mandate-filter="unclaimed"]').click();
+  await page.locator('#mandate-panel .mandate-item[data-mandate-number="90"]').click();
+  await page.locator("#mandate-claim-button").click();
+
+  expect({
+    notifications: await page.locator(".notification-text").allTextContents(),
+    towerUnavailable: await page.locator('.building-item[data-building-name="TestTower"]').evaluate(item => item.classList.contains("building-unavailable")),
+  }).toEqual({
+    notifications: ["buildingsUnlocked"],
+    towerUnavailable: false,
+  });
+});
+
 async function showUnlockedBuildings(page: Page) {
   await page.locator(".notification-details-button").click();
 }

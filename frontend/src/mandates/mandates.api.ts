@@ -93,6 +93,15 @@ export function clearMandates(): void {
   localStorage.removeItem(MANDATES_STORAGE_KEY);
 }
 
+// Whoever shows anything of the mandates is told whenever they are stored, however they came to
+// change, so that what they show never falls behind.
+const mandatesSavedListeners: (() => void)[] = [];
+
+export function onMandatesSaved(listener: () => void): void {
+  mandatesSavedListeners.push(listener);
+}
+
 function saveMandates(mandates: Mandate[]): void {
   localStorage.setItem(MANDATES_STORAGE_KEY, JSON.stringify(mandates));
+  for (const listener of mandatesSavedListeners) listener();
 }
