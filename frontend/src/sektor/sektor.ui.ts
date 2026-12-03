@@ -29,6 +29,8 @@ import { arrowLeftIcon, buildingOfficeIcon, ecosystemDamage as deforestationIcon
 import { sektorDeforestation } from "./deforestation";
 import { createClaimButton } from "../claimButton.ui";
 import { sektorAllowance } from "../sektorAllowance";
+import { mandatesMissingForBiome } from "../biomeAvailability";
+import { regionCover } from "../list/regionLabels";
 import { formatNumber } from "../formatNumber";
 import { MODIFIER_MIN, MODIFIER_MAX } from "../../../shared/modifierLimits";
 import { SEKTOR_SIZE } from "../../../shared/sektorSize";
@@ -105,6 +107,9 @@ function showSektorName() {
   const claimOrAbandonButton = createClaimOrAbandonButton();
   if (claimOrAbandonButton) title.appendChild(claimOrAbandonButton);
 
+  const biomeNotice = createBiomeNotice();
+  if (biomeNotice) header.appendChild(biomeNotice);
+
   document.getElementById("left-panels")!.prepend(header);
 
   showSektorStats(sektor.getSektorState());
@@ -134,11 +139,12 @@ function renameSektor() {
 
 // Taking a sektor up and giving it up stand beside its name: a sektor nobody holds is offered to the
 // player looking at it, unless they already own as many sektors as their completed mandates allow,
-// and the player's own sektor can be given up. A sektor somebody else holds offers neither.
+// or have not yet completed enough mandates for its biome type, and the player's own sektor can be
+// given up. A sektor somebody else holds offers neither.
 function createClaimOrAbandonButton(): HTMLElement | null {
   const owner = getSektorOwnerName();
   if (!owner) {
-    if (!canCurrentPlayerClaimSektors()) return null;
+    if (!canCurrentPlayerClaimSektors() || getMandatesMissingForSektorBiome() > 0) return null;
     const claimButton = createClaimButton(claimSektor);
     claimButton.id = "map-claim-button";
     return claimButton;
@@ -150,6 +156,25 @@ function createClaimOrAbandonButton(): HTMLElement | null {
 function canCurrentPlayerClaimSektors(): boolean {
   const sektorOwnerNames = getSektorList().map(sektorListItem => sektorListItem.owner);
   return sektorAllowance(sektorOwnerNames, getMandates(), getUsername()).canClaimSektors;
+}
+
+// A sektor nobody holds, of a biome type the player has not completed enough mandates for, is told to
+// be closed to them, in a red frame below its name, along with how many more mandates open it.
+function createBiomeNotice(): HTMLElement | null {
+  if (getSektorOwnerName() || !sektorRegion) return null;
+  const mandatesMissing = getMandatesMissingForSektorBiome();
+  if (mandatesMissing === 0) return null;
+
+  const notice = document.createElement("div");
+  notice.id = "sektor-biome-notice";
+  notice.innerHTML = `${regionCover(sektorRegion)} biome not available.<br><b>${mandatesMissing}</b> more mandates needed.`;
+  return notice;
+}
+
+// A sektor lying nowhere on the planet has no biome type, and is closed to nobody.
+function getMandatesMissingForSektorBiome(): number {
+  if (!sektorRegion) return 0;
+  return mandatesMissingForBiome(regionCover(sektorRegion), getMandates(), getUsername());
 }
 
 // A sektor carries the name it was made with, so the player is only asked whether they want it.

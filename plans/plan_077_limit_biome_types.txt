@@ -33,7 +33,7 @@ Losing completed mandates:
 - the player cannot claim new sektors of a locked biome type until they have enough completed mandates
 - the player keeps what they have, but cannot expand into locked biome types
 
-#1 Player cannot claim a sektor in an unavailable biome
+#1 [done] Player cannot claim a sektor in an unavailable biome
 - [done] a biome is unavailable if player's current number of completed mandates is less than required number of mandates for that biome
     - biome mandate requirements
         - 🌾 Grassland: 0

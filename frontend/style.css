@@ -114,6 +114,17 @@ body > main {
     height: 18px;
 }
 
+/* A sektor of a biome type closed to the player says so below its name, framed in red. */
+#sektor-biome-notice {
+    color: white;
+    border: 1px solid #ff6b6b;
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-family: sans-serif;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
 #sektor-name {
     color: #fff;
     font-family: sans-serif;
