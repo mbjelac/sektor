@@ -1,0 +1,14 @@
+To get real feedback from actual people, the game needs to be deployed.
+
+Deployment has to be simple, on free (hopefully) infrastructure & safe from malicious or accidental breaking.
+
+Separate code on frontend-running & backend-running code.
+
+Deployment plan 1:
+- UI hosted on Netlify
+- backend functions hosted by Netlify functions
+- functions using storage on some free database or other storage medium
+    - current "storage" is local storage in JSON & assets in markdown (buildings.md, properties.md, ...)
+    - possibly only local storage needs to be moved, assets can stay in UI code
+- calls to DB authenticated
+
