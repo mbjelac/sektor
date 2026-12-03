@@ -22,3 +22,6 @@ Examples (land variant in brackets):
     - do not draw land floor
     - draw sea floor
     - do not draw nor animate waves
+- apply same for building panel
+    - when constructed sea building selected, display it's image in building panel but draw floor like sea, not land
+        - no waves
