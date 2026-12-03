@@ -1,5 +1,5 @@
 #1 Sea locations have seawater property
-- when generating sektors, generate location property matrix for seawater
+- [done] when generating sektors, generate location property matrix for seawater
     - if square is land, value is 0
     - if square is sea
         - if sektor is in marine biome
@@ -11,9 +11,9 @@
                  - tropical: 7-9
         - if sektor is not in marine biome
             - generate value randomly in range, depending on climate zone
-                 - polar: 2-6
-                 - temperate: 3-10
-                 - tropical: 2-8
+                 - polar: 0-6
+                 - temperate: 0-10
+                 - tropical: 0-8
 
 #2 Pollution affects seawater property
 - like soil & groundwater, pollution affects seawater property
