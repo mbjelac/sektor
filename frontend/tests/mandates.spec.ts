@@ -285,7 +285,7 @@ test("lists the player's own mandates with the one just claimed in view", async 
     return {
       selectedFilters: [...mandatePanel.querySelectorAll<HTMLElement>(".mandate-filter-button.selected")]
         .map(filterButton => filterButton.dataset.mandateFilter),
-      isScrolled: mandatePanel.scrollTop > 0,
+      isScrolled: mandatePanel.querySelector(".mandate-list")!.scrollTop > 0,
       isClaimedInView: claimedBox.top >= headerBox.bottom && claimedBox.bottom <= panelBox.bottom,
     };
   })).toEqual({ selectedFilters: ["own"], isScrolled: true, isClaimedInView: true });

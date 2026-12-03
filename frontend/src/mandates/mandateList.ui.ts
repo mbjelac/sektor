@@ -45,10 +45,21 @@ export function renderMandateList() {
   if (!hasOwnMandates) mandateFilter = "unclaimed";
 
   const playerSektors = getPlayerSektors();
-  mandatePanel.replaceChildren(
-    createHeader(hasOwnMandates),
+  const mandateList = mandatePanel.querySelector<HTMLElement>(".mandate-list") ?? createMandateList(mandatePanel);
+  mandatePanel.querySelector(".mandate-header")?.remove();
+  mandatePanel.prepend(createHeader(hasOwnMandates));
+  mandateList.replaceChildren(
     ...listedMandates(mandates).map(mandate => createMandateItem(mandate, mandates, playerSektors)),
   );
+}
+
+// The mandates scroll on their own below the header, so that none of them is ever seen through it.
+// The list is kept from one drawing to the next, so that it stays scrolled where the player left it.
+function createMandateList(mandatePanel: HTMLElement): HTMLElement {
+  const mandateList = document.createElement("div");
+  mandateList.className = "mandate-list";
+  mandatePanel.appendChild(mandateList);
+  return mandateList;
 }
 
 // Of the mandates waiting to be claimed, those the player's sektors already complete by making at least
@@ -62,8 +73,8 @@ function listedMandates(mandates: Mandate[]): Mandate[] {
   return onePerCriterion(withoutUnproducibleMandates(uncompletedMandates, getAvailableBuildings(getUsername())));
 }
 
-// The name of the list stays at the top of the mandates while they are scrolled past it, with the
-// buttons choosing which mandates are listed at the other end of it.
+// The name of the list stands above the mandates while they are scrolled, with the buttons choosing
+// which mandates are listed at the other end of it.
 function createHeader(hasFilterButtons: boolean): HTMLElement {
   const header = document.createElement("div");
   header.className = "mandate-header";
@@ -164,13 +175,8 @@ function openMandate(mandate: Mandate) {
   });
 }
 
-// The mandate is scrolled to only if it is out of view, and then to just below the header standing
-// over the list, which would otherwise hide it.
+// The mandate is scrolled to only if it is out of view.
 function revealMandateInList(mandateNumber: number) {
   const item = document.querySelector<HTMLElement>(`#mandate-panel .mandate-item[data-mandate-number="${mandateNumber}"]`);
-  if (!item) return;
-
-  const header = document.querySelector<HTMLElement>("#mandate-panel .mandate-header");
-  item.style.scrollMarginTop = `${header?.offsetHeight ?? 0}px`;
-  item.scrollIntoView({ block: "nearest" });
+  item?.scrollIntoView({ block: "nearest" });
 }
