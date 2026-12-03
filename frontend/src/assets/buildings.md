@@ -384,7 +384,8 @@ Minerals 2
 EnergyElectric 1
 WorkTechnical 2
 ->
-FoodRaw 8
+FoodRaw seawater
+WasteBio seawater/8
 
 ## Tags
 
