@@ -32,3 +32,29 @@ Losing completed mandates:
 - sektors already owned in a locked biome type are kept
 - the player cannot claim new sektors of a locked biome type until they have enough completed mandates
 - the player keeps what they have, but cannot expand into locked biome types
+
+#1 Player cannot claim a sektor in an unavailable biome
+- a biome is unavailable if player's current number of completed mandates is less than required number of mandates for that biome
+    - biome mandate requirements
+        - 🌾 Grassland: 0
+        - 🌿 Savanna: 0
+        - 🌳 Forest: 2
+        - 🌴 Jungle: 2
+        - 🌊 Marine: 4
+        - 🌱 Tundra: 6
+        - 🌲 Taiga: 6
+        - 🏜 Desert: 8
+- if a sektor is not owned by anyone
+    - if a sektor is in an unavailable biome
+    - in sektor map
+        - do not show Claim button
+        - show message
+            - below sektor name
+            - thin red border
+            - text: "<biome icon> <biome name> biome not available.<br><X> more mandates needed."
+                - X = number of mandates required for that biome - current player's completed mandates
+            - text color: white
+
+#2 Player can see a sektor is unavailable in sektor list
+
+#3 Player is notified about newly available biomes
