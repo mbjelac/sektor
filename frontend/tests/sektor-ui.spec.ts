@@ -1817,8 +1817,8 @@ test("shows notifications over every panel of the page", async ({ page }) => {
   })).toEqual(true);
 });
 
-// An opened dialog darkens everything behind it, notifications as well.
-test("covers notifications with the dark background of an opened dialog", async ({ page }) => {
+// An opened dialog blurs everything behind it, notifications as well.
+test("covers notifications with the blurred background of an opened dialog", async ({ page }) => {
   await showSeaError(page);
   await page.locator("#rename-button").click();
 
@@ -1968,7 +1968,8 @@ test("tells of every mandate of the player not completed yet", async ({ page }) 
     .toEqual(["mandate-message-1", "mandate-message-4"]);
 });
 
-// A mandate message stands on the colour of the mandate's category, as the mandate does in the list.
+// A mandate message stands on the colour of the mandate's category, as the mandate does in the list,
+// made see-through.
 test("puts every mandate message on the colour of its mandate's category", async ({ page }) => {
   await page.evaluate(() => localStorage.setItem("mandates", JSON.stringify([
     { number: 1, owner: "Tester", completed: false, criteria: [{ type: "minimumExport", resourceName: "Wood", amount: 12 }] },
@@ -1983,7 +1984,7 @@ test("puts every mandate message on the colour of its mandate's category", async
 
   expect(await page.evaluate(() => [1, 2, 3].map(mandateNumber =>
     getComputedStyle(document.getElementById(`mandate-message-${mandateNumber}`)!).backgroundColor)))
-    .toEqual(["rgb(242, 242, 242)", "rgb(206, 247, 205)", "rgb(255, 219, 244)"]);
+    .toEqual(["rgba(242, 242, 242, 0.7)", "rgba(206, 247, 205, 0.7)", "rgba(255, 219, 244, 0.7)"]);
 });
 
 // A mandate is told of on a single line: its number, then every criterion in short, set apart by bars.

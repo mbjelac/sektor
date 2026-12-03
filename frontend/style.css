@@ -7,6 +7,16 @@
        the map and the other in the middle of it. */
     --import-export-panel-width: 300px;
     --building-panel-top-row-height: 36px;
+    /* What lies behind an opened dialog is blurred, so that the dialog stands out of it. */
+    --dialog-backdrop-filter: blur(8px);
+    /* Panels over the map are a see-through grey which blurs the map under them, so that the map
+       is still made out behind them. */
+    --panel-background: rgba(60, 60, 60, 0.6);
+    --panel-backdrop-filter: blur(8px);
+    /* What a panel holds stands on the panel's own background; only what is pointed at or picked is
+       lit up, by a faint white which blurs nothing. */
+    --panel-highlight-background: rgba(255, 255, 255, 0.2);
+    --panel-exceeded-background: rgba(255, 0, 0, 0.7);
 }
 
 * {
@@ -182,7 +192,9 @@ body > main {
 #construction-panel {
     flex: 1 1 auto;
     min-height: 0;
-    background: #2a2a2a;
+    background: var(--panel-background);
+    -webkit-backdrop-filter: var(--panel-backdrop-filter);
+    backdrop-filter: var(--panel-backdrop-filter);
     border: 1px solid #444;
     padding: 12px;
     display: flex;
@@ -341,7 +353,7 @@ body > main {
 }
 
 .building-name {
-    color: #ccc;
+    color: #fff;
     font-family: sans-serif;
     font-size: 11px;
     margin-top: 4px;
@@ -361,7 +373,9 @@ body > main {
     max-height: 50vh;
     display: flex;
     flex-direction: column;
-    background: #2a2a2a;
+    background: var(--panel-background);
+    -webkit-backdrop-filter: var(--panel-backdrop-filter);
+    backdrop-filter: var(--panel-backdrop-filter);
     border: 1px solid #444;
     padding: 8px 12px;
     z-index: 100;
@@ -452,10 +466,12 @@ body > main {
     scrollbar-width: none;
     /* Wide enough for the longest resource name, EducationAnalytical, beside its amount. */
     width: 400px;
-    background: #2a2a2a;
+    background: var(--panel-background);
+    -webkit-backdrop-filter: var(--panel-backdrop-filter);
+    backdrop-filter: var(--panel-backdrop-filter);
     border: 1px solid #444;
-    /* The top row carries the panel's top padding itself, so that it covers whatever is scrolled
-       under it right up to the panel's edge. */
+    /* The top row carries the panel's top padding itself, so that it stays put right at the panel's
+       edge while the rest scrolls under it. */
     padding: 0 12px 12px;
     z-index: 100;
     display: flex;
@@ -472,7 +488,7 @@ body > main {
     flex-shrink: 0;
     height: var(--building-panel-top-row-height);
     padding-top: 12px;
-    background: #2a2a2a;
+    background: none;
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
@@ -592,7 +608,7 @@ body > main {
 /* The header row is lit up while pointed at, as a resource row is, so the player sees it can be
    clicked, but not while the pool in it is pointed at, as clicking that does not expand it. */
 .bf-function-collapsible > .bf-function-header:hover:not(:has(.bf-pool:hover)) {
-    background: #444;
+    background: var(--panel-highlight-background);
 }
 
 /* A collapsed function shows its header row only, and is not set off from the function below it
@@ -884,7 +900,7 @@ body > main {
 /* A resource of a building on the map stands out while pointed at, as a row of the imports and
    exports panel does. */
 .bf-resource-row-pointable:hover {
-    background: #444;
+    background: var(--panel-highlight-background);
 }
 
 .bf-inputs-cell {
@@ -986,7 +1002,9 @@ body > main {
     height: 50vh;
     box-sizing: border-box;
     width: var(--import-export-panel-width);
-    background: #2a2a2a;
+    background: var(--panel-background);
+    -webkit-backdrop-filter: var(--panel-backdrop-filter);
+    backdrop-filter: var(--panel-backdrop-filter);
     border: 1px solid #444;
     padding: 12px;
     z-index: 100;
@@ -1040,24 +1058,24 @@ body > main {
 }
 
 .ss-row:hover {
-    background: #444;
+    background: var(--panel-highlight-background);
 }
 
 .ss-header {
     position: sticky;
     top: 0;
     z-index: 1;
-    background: #2a2a2a;
+    background: none;
     color: #999;
     font-size: 11px;
-    /* The gap below is covered by the header's own background, or a resource would be seen through
-       it as it scrolls under. */
+    /* The gap below is the header's own, so that it stays with the header while the resources
+       scroll under it. */
     padding-bottom: 8px;
     margin-bottom: 2px;
 }
 
 .ss-header:hover {
-    background: #2a2a2a;
+    background: none;
 }
 
 .ss-row.ss-header .icon {
@@ -1096,12 +1114,12 @@ body > main {
     position: sticky;
     bottom: 0;
     z-index: 1;
-    background: #2a2a2a;
+    background: none;
     margin-top: 2px;
 }
 
 .ss-total:hover {
-    background: #2a2a2a;
+    background: none;
 }
 
 .ss-total-amount {
@@ -1110,7 +1128,7 @@ body > main {
 }
 
 .ss-capacity-exceeded {
-    background: #c70000;
+    background: var(--panel-exceeded-background);
     color: #fff;
 }
 
@@ -1588,7 +1606,9 @@ body > main {
     flex: 0 0 auto;
     /* Sits at the bottom of the screen whether or not the construction panel is above it. */
     margin-top: auto;
-    background: #2a2a2a;
+    background: var(--panel-background);
+    -webkit-backdrop-filter: var(--panel-backdrop-filter);
+    backdrop-filter: var(--panel-backdrop-filter);
     border: 1px solid #444;
     padding: 12px;
     display: flex;
@@ -1597,9 +1617,9 @@ body > main {
 }
 
 .property-toggle {
-    background: #333;
+    background: none;
     border: 1px solid #555;
-    color: #999;
+    color: #fff;
     font-family: sans-serif;
     font-size: 11px;
     padding: 4px 8px;
@@ -1611,8 +1631,7 @@ body > main {
 }
 
 .property-toggle.selected {
-    background: #444;
-    color: #fff;
+    background: var(--panel-highlight-background);
     border-color: #888;
 }
 
@@ -1723,7 +1742,9 @@ body > main {
     z-index: 250;
     max-height: 50vh;
     padding: 12px;
-    background: #1a1a1a;
+    background: var(--panel-background);
+    -webkit-backdrop-filter: var(--panel-backdrop-filter);
+    backdrop-filter: var(--panel-backdrop-filter);
     border: 1px solid #444;
     border-radius: 4px;
     /* The header sticks to the top of the padding box's content, so padding above it would leave a
@@ -1733,6 +1754,7 @@ body > main {
 
 #mandate-panel.mandate-panel-on-map .mandate-header {
     padding-top: 12px;
+    background: none;
 }
 
 .mandate-header {
@@ -2007,24 +2029,25 @@ body > main {
 }
 
 /* A mandate stands on the colour of its category, in dark to be read on it, so that the player tells
-   trade, ecology and people apart at a glance. The same colours stand behind mandate messages. */
+   trade, ecology and people apart at a glance. The same colours, made see-through, stand behind
+   mandate messages. */
 .mandate-item[data-mandate-category="economic"],
 .message-mandate[data-mandate-category="economic"] {
-    --message-background: #f2f2f2;
+    --message-background: rgba(242, 242, 242, 0.7);
     background: #f2f2f2;
     color: #000;
 }
 
 .mandate-item[data-mandate-category="ecologic"],
 .message-mandate[data-mandate-category="ecologic"] {
-    --message-background: #cef7cd;
+    --message-background: rgba(206, 247, 205, 0.7);
     background: #cef7cd;
     color: #000;
 }
 
 .mandate-item[data-mandate-category="social"],
 .message-mandate[data-mandate-category="social"] {
-    --message-background: #ffdbf4;
+    --message-background: rgba(255, 219, 244, 0.7);
     background: #ffdbf4;
     color: #000;
 }
@@ -2288,10 +2311,15 @@ body > main {
 
 /* Every message is the same width whatever it says, so that the ones after the first do not shift
    about under the eye of somebody reading down them. Its colour says which kind it is before a word
-   of it is read: something worth knowing, or something the player is doing. */
-.message {
+   of it is read: something worth knowing, or something the player is doing. That colour is
+   see-through, blurring the map under it, as a panel is. Picked out by the list it stands in, so
+   that a mandate message stands on its see-through colour rather than on the solid colour of a
+   mandate. */
+#messages .message {
     width: 800px;
     background: var(--message-background);
+    -webkit-backdrop-filter: var(--panel-backdrop-filter);
+    backdrop-filter: var(--panel-backdrop-filter);
     color: #000;
     border-radius: 6px;
     padding: 12px 16px;
@@ -2301,15 +2329,15 @@ body > main {
 }
 
 .message-information {
-    --message-background: #c9e6ff;
+    --message-background: rgba(201, 230, 255, 0.7);
 }
 
 .message-warning {
-    --message-background: #ffe187;
+    --message-background: rgba(255, 225, 135, 0.7);
 }
 
 .message-mandate {
-    --message-background: #ffd6e7;
+    --message-background: rgba(255, 214, 231, 0.7);
 }
 
 /* A resource a message names marks the buildings taking it in when it is pointed at, and turns white
@@ -2438,7 +2466,8 @@ body > main {
     position: fixed;
     inset: 0;
     z-index: 300;
-    background: rgba(0, 0, 0, 0.6);
+    -webkit-backdrop-filter: var(--dialog-backdrop-filter);
+    backdrop-filter: var(--dialog-backdrop-filter);
     display: flex;
     align-items: center;
     justify-content: center;

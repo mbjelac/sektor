@@ -59,7 +59,7 @@ function ensurePreviewP5(parent: HTMLElement) {
 
     p.draw = () => {
       if (!currentDraw) return;
-      p.background(42);
+      p.clear();
       p.ambientLight(60);
       p.pointLight(255, 255, 255, 2 * BLOCK_SIZE, -3 * BLOCK_SIZE, -2 * BLOCK_SIZE);
       p.noStroke();

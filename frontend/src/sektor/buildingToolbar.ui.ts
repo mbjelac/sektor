@@ -406,7 +406,7 @@ function offscreenCanvasContainer(): HTMLElement {
 }
 
 function drawBuildingThumbnail(sketch: p5, building: BuildingDefinition) {
-  sketch.background(42);
+  sketch.clear();
   sketch.ambientLight(60);
   sketch.pointLight(255, 255, 255, 2 * BLOCK_SIZE, -3 * BLOCK_SIZE, -2 * BLOCK_SIZE);
   sketch.noStroke();
