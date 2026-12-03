@@ -1,4 +1,4 @@
-#1 Sea locations have seawater property
+#1 [done] Sea locations have seawater property
 - [done] when generating sektors, generate location property matrix for seawater
     - if square is land, value is 0
     - if square is sea

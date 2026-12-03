@@ -68,6 +68,7 @@ const MATRIX_CREATORS: { [propertyName: string]: MatrixCreator } = {
   wind: createWindMatrix,
   groundwater: createGroundwaterMatrix,
   soil: createSoilMatrix,
+  seawater: createSeawaterMatrix,
   pollution: createUnpollutedMatrix,
 };
 
@@ -213,6 +214,43 @@ function createSoilMatrix(randomNumber: RandomNumber, ground: SektorGround): num
   const richest = groundCover(ground) === "desert" ? 0 : RICHEST_SOIL_BY_BIOME[ground.biome] ?? RICHEST_SOIL_BY_BIOME.temperate;
   return matrixAroundHotspots(blobHotspots(SOIL_BLOB_COUNT, 3, 0.75, randomNumber), randomNumber)
     .map(row => row.map(value => Math.round(value * richest / MODIFIER_MAX)));
+}
+
+// Seawater is the sea's own, so only the sea holds any: the land of the map is left dry
+// afterwards, once the terrain is known. Out on the open sea, the marine biome, it gathers around
+// hotspots as groundwater does, each hotspot holding as much as the climate gives it and the water
+// around it poorer square by square. The sea along a coast has no hotspots: every square of it
+// holds whatever it holds, within what the climate gives.
+export const SEAWATER_HOTSPOT_COUNT = 8;
+export const SEAWATER_FALL_OFF_PER_SQUARE = 4;
+
+export const SEAWATER_HOTSPOT_VALUES_BY_BIOME: { [biome: string]: { lowest: number; highest: number } } = {
+  polar: { lowest: 6, highest: 8 },
+  temperate: { lowest: 8, highest: 12 },
+  tropical: { lowest: 7, highest: 9 },
+};
+
+export const COASTAL_SEAWATER_BY_BIOME: { [biome: string]: { lowest: number; highest: number } } = {
+  polar: { lowest: 0, highest: 6 },
+  temperate: { lowest: 0, highest: 10 },
+  tropical: { lowest: 0, highest: 8 },
+};
+
+function createSeawaterMatrix(randomNumber: RandomNumber, ground: SektorGround): number[][] {
+  if (ground.isOnLand) {
+    const { lowest, highest } = COASTAL_SEAWATER_BY_BIOME[ground.biome] ?? COASTAL_SEAWATER_BY_BIOME.temperate;
+    return matrixOfValuesBetween(lowest, highest, randomNumber);
+  }
+  const { lowest, highest } = SEAWATER_HOTSPOT_VALUES_BY_BIOME[ground.biome] ?? SEAWATER_HOTSPOT_VALUES_BY_BIOME.temperate;
+  const hotspots = pocketMiddles(SEAWATER_HOTSPOT_COUNT, randomNumber).map(middle => ({
+    ...middle,
+    value: lowest + Math.floor(randomNumber() * (highest - lowest + 1)),
+  }));
+  return Array.from({ length: SEKTOR_SIZE }, (_, x) =>
+    Array.from({ length: SEKTOR_SIZE }, (_, z) =>
+      Math.max(0, ...hotspots.map(hotspot =>
+        Math.round(hotspot.value - SEAWATER_FALL_OFF_PER_SQUARE * distanceBetween(x, z, hotspot.x, hotspot.z)))))
+  );
 }
 
 // Pockets of a property: the middle of each holds the most there is of it, and every square away

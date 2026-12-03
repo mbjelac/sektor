@@ -6,13 +6,14 @@ import { SEKTOR_SIZE } from "../../../shared/sektorSize";
 
 const ORES = ["metals", "minerals", "uranium"];
 const PATTERNED_PROPERTIES = [...ORES, "groundwater", "soil"];
-const ALL_PROPERTIES = [...PATTERNED_PROPERTIES, "insolation", "wind", "pollution", "somethingNobodyDescribed"];
+const ALL_PROPERTIES = [...PATTERNED_PROPERTIES, "insolation", "wind", "seawater", "pollution", "somethingNobodyDescribed"];
 
 const RUNS = 50;
 
 const BIOMES = ["tropical", "temperate", "polar"];
 
 const GRASSLAND = { biome: "temperate", isOnLand: true, isDesert: false, isForest: false, coastalEdges: [], richOre: null };
+const MARINE = { biome: "temperate", isOnLand: false, isDesert: false, isForest: false, coastalEdges: [], richOre: null };
 const FOREST = { biome: "temperate", isOnLand: true, isDesert: false, isForest: true, coastalEdges: [], richOre: null };
 
 // Ground worth going out of the way for: it holds most of what a property is ever found holding.
@@ -214,6 +215,39 @@ describe("createLocationPropertyMatrix", () => {
   it("makes no soil at all in the desert", () => {
     expect(valuesByBiome("soil", { isOnLand: true, isDesert: true, isForest: false, coastalEdges: [], richOre: null }))
       .toEqual({ tropical: [0], temperate: [0], polar: [0] });
+  });
+
+  // The sea along a coast has no hotspots: every square holds whatever it holds, within what the
+  // climate gives.
+  it("holds seawater of 0 to 6 near the poles, 0 to 10 in temperate lands and 0 to 8 in the tropics along a coast", () => {
+    expect(valuesByBiome("seawater", { ...GRASSLAND, coastalEdges: ["north"] })).toEqual({
+      polar: [0, 1, 2, 3, 4, 5, 6],
+      temperate: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      tropical: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+    });
+  });
+
+  // Out on the open sea, the richest seawater of a map is at one of its hotspots.
+  it("holds seawater of at most 6 to 8 near the poles, 8 to 12 in temperate lands and 7 to 9 in the tropics on the open sea", () => {
+    const hotspotValuesByBiome = { polar: [6, 8], temperate: [8, 12], tropical: [7, 9] };
+    const highestOutOfRange = Object.entries(highestByBiome("seawater", MARINE)).flatMap(([biome, highestValues]) => {
+      const [lowest, highest] = hotspotValuesByBiome[biome as keyof typeof hotspotValuesByBiome];
+      return highestValues.filter(value => value < lowest || value > highest).map(value => ({ biome, value }));
+    });
+
+    expect(highestOutOfRange).toEqual([]);
+  });
+
+  // Every hotspot is a tile of its own; with every draw the lowest, the eight of them line up along
+  // the first column, each holding the least the climate gives, and the water is poorer by 2 for
+  // every square away from the nearest of them.
+  it("gathers seawater on the open sea around eight hotspots, poorer by 2 for every square away", () => {
+    const matrix = createLocationPropertyMatrix("seawater", MARINE, () => 0);
+
+    expect({ firstColumn: matrix[0], firstRow: matrix.map(column => column[0]) }).toEqual({
+      firstColumn: [8, 8, 8, 8, 8, 8, 8, 8, 6, 4],
+      firstRow: [8, 6, 4, 2, 0, 0, 0, 0, 0, 0],
+    });
   });
 
   // Nothing has stood in a sektor just made to foul its ground, so none of it is polluted.

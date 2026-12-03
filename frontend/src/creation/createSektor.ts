@@ -5,10 +5,12 @@ import { RandomNumber } from "./randomNumber";
 import { drawForestShare, plantForests } from "./forests";
 import { forestEcosystemSupport } from "../sektor/forest";
 import { soilWateredByRiver } from "./riverSoil";
+import { seawaterAtSea } from "./seawaterAtSea";
 
 export type { RandomNumber };
 
 const SOIL_PROPERTY = "soil";
+const SEAWATER_PROPERTY = "seawater";
 
 // A sektor is the ground it stands on and what grows there: it is handed to the player as a piece
 // of land, and what is worth building there is theirs to work out. Nothing
@@ -23,6 +25,9 @@ export function createSektor(
   const locationProperties = createLocationProperties(locationPropertyNames, ground, randomNumber);
   if (locationProperties[SOIL_PROPERTY]) {
     locationProperties[SOIL_PROPERTY] = soilWateredByRiver(locationProperties[SOIL_PROPERTY], terrain);
+  }
+  if (locationProperties[SEAWATER_PROPERTY]) {
+    locationProperties[SEAWATER_PROPERTY] = seawaterAtSea(locationProperties[SEAWATER_PROPERTY], terrain);
   }
   return {
     terrain,
