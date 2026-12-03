@@ -1,3 +1,9 @@
+Game lacks any explanation.
+What is missing:
+- introduction: what is the player doing, in what context & why
+- UI description: list, map, parts
+- building & resource data, interlinked
+
 Player can see a resource in mandates or in global imports exports, however they may not know what is it & what buildings consume & produce it.
 
 A "help" panel would be useful to display information about a resource.
