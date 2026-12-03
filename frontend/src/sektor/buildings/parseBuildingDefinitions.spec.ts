@@ -225,6 +225,16 @@ describe("parseBuildingDefinitions", () => {
     expect(result[0].properties).toEqual({ pollutionArea: 3 });
   });
 
+  it("parses marine property", () => {
+    const result = parseBuildingDefinitions([
+      "# Aquafarm",
+      "## Properties",
+      "marine=true",
+    ], { "Aquafarm/0.sgl": "box s(10,10,10)" });
+
+    expect(result[0].properties).toEqual({ marine: true });
+  });
+
   it("parses randomizedDelayAnimationStart property as a number of seconds", () => {
     const result = ["3", "1.5"].map(randomizedDelayAnimationStart => parseBuildingDefinitions([
       "# Windmill",

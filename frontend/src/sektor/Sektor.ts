@@ -589,7 +589,9 @@ export class Sektor {
   }
 
   createBuilding(building: BuildingCreation): CreateBuildingResult {
-    if (this.isSea(building.location) || this.isRiver(building.location)) {
+    if (this.isMarine(building)) {
+      if (!this.isSea(building.location)) return { error: "notWetEnough", addedBuildings: [] };
+    } else if (this.isSea(building.location) || this.isRiver(building.location)) {
       return { error: "notDryEnough", addedBuildings: [] };
     }
 
@@ -653,7 +655,13 @@ export class Sektor {
     return (pollutionArea - distance + 1) * POLLUTION_STEP;
   }
 
-  // Nothing stands in open water, so a square of sea is not a square to build on.
+  // A marine building stands on the sea, and nowhere else: land, rock and river alike are too dry for it.
+  private isMarine(building: BuildingCreation): boolean {
+    return this.findBuildingDefinition(building.type)?.properties.marine === true;
+  }
+
+  // Nothing but a marine building stands in open water, so to any other a square of sea is not a
+  // square to build on.
   private isSea(location: BuildingLocation): boolean {
     return this.terrain[location.x]?.[location.y] === SEA;
   }

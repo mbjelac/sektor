@@ -17,6 +17,7 @@ const testDefinitions: BuildingDefinition[] = [
   buildingDefinition("Mill", [{ name: "Wheat", value: 4 }], [{ name: "Flour", value: 3 }]),
   buildingDefinition("Well", [], [{ name: "Water", value: 1 }]),
   buildingDefinition("WheatFarm", [{ name: "Water", value: 1 }], [{ name: "Wheat", value: 6 }]),
+  { ...buildingDefinition("FishFarm", [], [{ name: "Fish", value: 2 }]), properties: { marine: true } },
 ];
 
 function createSektor(): Sektor {
@@ -121,6 +122,58 @@ describe("createBuilding", () => {
         addedBuildings: [{ type: "Mill", location: GROUND_LOCATION }],
       },
       buildings: [{ type: "Mill", location: GROUND_LOCATION }],
+    });
+  });
+
+  it("does not create a marine building on dry land", () => {
+    const sektor = createSektorWithSeaAndElevation();
+
+    const result = sektor.createBuilding({ type: "FishFarm", location: GROUND_LOCATION });
+
+    expect({
+      result,
+      buildings: sektor.getState().buildings,
+    }).toEqual({
+      result: {
+        error: "notWetEnough",
+        addedBuildings: [],
+      },
+      buildings: [],
+    });
+  });
+
+  it("creates a marine building on a square of sea", () => {
+    const sektor = createSektorWithSeaAndElevation();
+
+    const result = sektor.createBuilding({ type: "FishFarm", location: SEA_LOCATION });
+
+    expect({
+      result,
+      buildings: sektor.getState().buildings,
+    }).toEqual({
+      result: {
+        error: undefined,
+        addedBuildings: [{ type: "FishFarm", location: SEA_LOCATION }],
+      },
+      buildings: [{ type: "FishFarm", location: SEA_LOCATION }],
+    });
+  });
+
+  it("does not create a marine building on an occupied square of sea", () => {
+    const sektor = createSektorWithSeaAndElevation();
+    sektor.createBuilding({ type: "FishFarm", location: SEA_LOCATION });
+
+    const result = sektor.createBuilding({ type: "FishFarm", location: SEA_LOCATION });
+
+    expect({
+      result,
+      buildings: sektor.getState().buildings,
+    }).toEqual({
+      result: {
+        error: "locationOccupied",
+        addedBuildings: [],
+      },
+      buildings: [{ type: "FishFarm", location: SEA_LOCATION }],
     });
   });
 

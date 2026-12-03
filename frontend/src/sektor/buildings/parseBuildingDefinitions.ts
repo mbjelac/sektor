@@ -58,6 +58,8 @@ export interface BuildingProperties {
   randomizedDelayAnimationStart?: number;
   // How many times over, all together, the building can do its functions drawing on its pool.
   poolSize?: number;
+  // A marine building stands on the sea and nowhere else.
+  marine?: boolean;
 }
 
 // What stands on a building's location while the building is going up, before the building
@@ -233,6 +235,9 @@ function parseProperties(lines: string[]): BuildingProperties {
     }
     if (match[1] === "poolSize" && isAmount(match[2])) {
       props.poolSize = parseInt(match[2]);
+    }
+    if (match[1] === "marine" && match[2] === "true") {
+      props.marine = true;
     }
   }
   return props;

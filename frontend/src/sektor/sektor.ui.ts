@@ -1531,6 +1531,30 @@ const sektorUi = (p: p5) => {
     if (bakedOpaqueFloors) {
       p.model(bakedOpaqueFloors);
     }
+
+    p.noStroke();
+    // Rock stands on the map the way a building does, on a floor drawn like any other ground, so
+    // it is drawn the way a building is — baked once per kind and stamped wherever it stands.
+    for (const location of elevationLocations) {
+      p.push();
+      const { wx, wz } = gridToWorld(location.x, location.y);
+      p.translate(wx, 0, wz);
+      drawBakedBodies(p, bakedElevationBodies(p, location), p.millis());
+      p.pop();
+    }
+
+    for (const building of placedBuildings) {
+      p.push();
+      const { wx, wz } = gridToWorld(building.location.x, building.location.y);
+      p.translate(wx, 0, wz);
+      drawPlacedBuilding(p, building);
+      p.pop();
+    }
+
+    // The surface of the water is half seen through and writes no depth, so it is drawn after
+    // everything standing in it: what reaches under the water is then seen through the surface,
+    // while what stands above it hides the surface as it should.
+    p.stroke(150, 150, 150, 80);
     if (bakedWaterSurfaces) {
       withoutDepthWrites(p, () => p.model(bakedWaterSurfaces));
     }
@@ -1574,24 +1598,6 @@ const sektorUi = (p: p5) => {
     }
 
     p.noStroke();
-    // Rock stands on the map the way a building does, on a floor drawn like any other ground, so
-    // it is drawn the way a building is — baked once per kind and stamped wherever it stands.
-    for (const location of elevationLocations) {
-      p.push();
-      const { wx, wz } = gridToWorld(location.x, location.y);
-      p.translate(wx, 0, wz);
-      drawBakedBodies(p, bakedElevationBodies(p, location), p.millis());
-      p.pop();
-    }
-
-    for (const building of placedBuildings) {
-      p.push();
-      const { wx, wz } = gridToWorld(building.location.x, building.location.y);
-      p.translate(wx, 0, wz);
-      drawPlacedBuilding(p, building);
-      p.pop();
-    }
-
     for (const location of warnedBuildingLocations) {
       drawWarning(p, location, camAngleY);
     }

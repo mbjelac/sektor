@@ -375,12 +375,12 @@ pollutionArea=1
 
 ## Construction
 
+duration=3200
 size=1
 
 ## Function
 
-Chemicals 1
-Fertilizer 1
+Minerals 2
 EnergyElectric 1
 WorkTechnical 2
 ->

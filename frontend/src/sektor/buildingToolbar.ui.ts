@@ -3,13 +3,14 @@ import { isUnlockedFor, mandatesStillNeeded } from "./buildings/mandatesNeeded";
 import { buildingDefinitions } from "./buildings/buildings";
 import { createColumnHeaders, createConstructionDisplay, createFunctionDisplay } from "./buildingFunctionDisplay.ui";
 import { parseCommands } from "../../../shared/parseCommands";
-import { applyCommands } from "../../../shared/applyCommands";
+import { applyCommands, withoutDepthWrites } from "../../../shared/applyCommands";
 import { drawFloor, drawFloorWireframe } from "../../../shared/drawFloor";
 import { BLOCK_SIZE } from "../../../shared/constants";
 import { BuildingDefinition } from "./buildings/parseBuildingDefinitions";
 import { buildingTags } from "./buildings/buildingTags";
 import { isShownByBuildingTag } from "./buildings/buildingTagFilter";
 import { buildingVariantNumber } from "./buildings/buildingVariant";
+import { drawSeaBed, drawSeaSurface } from "./sea.ui";
 import * as icons from "../icons";
 
 const TOOLBAR_FUNCTION_PANEL_MARGIN = 8;
@@ -411,13 +412,26 @@ function drawBuildingThumbnail(sketch: p5, building: BuildingDefinition) {
   sketch.noStroke();
 
   sketch.translate(0, BLOCK_SIZE * 0.15, 0);
-  if (building.properties.showFloor !== false) {
-    drawFloor(sketch, BLOCK_SIZE, [162, 220, 134]);
-  } else {
+  if (building.properties.showFloor === false) {
     drawFloorWireframe(sketch, BLOCK_SIZE);
+  } else if (building.properties.marine) {
+    drawSeaBed(sketch);
+  } else {
+    drawFloor(sketch, BLOCK_SIZE, [162, 220, 134]);
   }
   const commands = parseCommands(building.renderingCodes[0]);
   applyCommands(sketch, commands);
+  if (building.properties.showFloor !== false && building.properties.marine) {
+    drawStillSeaSurface(sketch);
+  }
+}
+
+// A marine building is shown standing on the sea, so the player can tell it goes nowhere else. The
+// water is drawn as it is on the map: its surface is laid over the bed and the building writing no
+// depth, so what reaches under the water is seen through it, but without the glints: a thumbnail is
+// a still picture, and the waves would only be caught at one moment.
+function drawStillSeaSurface(sketch: p5) {
+  withoutDepthWrites(sketch, () => drawSeaSurface(sketch));
 }
 
 function keepThumbnailAsImage(thumbnailCanvas: HTMLCanvasElement, canvasContainer: HTMLElement) {

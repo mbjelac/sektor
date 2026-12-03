@@ -5,18 +5,20 @@ Examples (land variant in brackets):
 - Aquaplot (Agriplot)
 - WaveStation (N/A, wave power plant)
 - Docks (SkyTower ... also see plan "other transport hubs")
+- DeepWaterWells (WaterWells)
+- Desalinisator (Waterwells)
 
-#1 Sea buildings can only be constructed on sea
-- a sea building is a building which specification contains the property marine=true
-- when a player tries to construct that building on land
+#1 [done] Sea buildings can only be constructed on sea
+- [done] a sea building is a building which specification contains the property marine=true
+- [done] when a player tries to construct that building on land
     - display error notification "notWetEnough"
-- when a player tries to construct that building on an empty sea square
+- [done] when a player tries to construct that building on an empty sea square
     - construction succeeds
     - display construction animation as usual
     - continue animation of waves on that sea square
 
-#2 Player can see a building is a sea building in building toolbar
-- when drawing the building image in the construction toolbar
+#2 [done] Player can see a building is a sea building in building toolbar
+- [done] when drawing the building image in the construction toolbar
     - do not draw land floor
     - draw sea floor
     - do not draw nor animate waves
