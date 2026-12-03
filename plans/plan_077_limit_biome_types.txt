@@ -65,10 +65,10 @@ Losing completed mandates:
         - same lock icon as for unavailable buildings in construction toolbar
 
 #3 Player is notified about newly available biomes
-- re-use existing unlocked-buildings notification
+- [done] re-use existing unlocked-buildings notification
     - rename it to unlocked-functions notification
         - notifixation text "functionsUnlocked"
-        - title: "Functions unlocked!"
+        - title: "✨ Functions unlocked! ✨"
     - unlocked biomes come at end of list
     - display biome item as
         - biome icon (emoji) in same position and size as building image
