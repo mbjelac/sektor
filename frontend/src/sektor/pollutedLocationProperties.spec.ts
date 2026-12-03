@@ -23,6 +23,12 @@ describe("pollutedLocationProperties", () => {
     expect(locationProperties).toEqual({ soil: 2, groundwater: 1, pollution: 80 });
   });
 
+  it("leaves only the unpolluted part of seawater", () => {
+    const locationProperties = pollutedLocationProperties({ seawater: 10, pollution: 40 });
+
+    expect(locationProperties).toEqual({ seawater: 6, pollution: 40 });
+  });
+
   it("leaves the properties pollution does not spoil as they are", () => {
     const locationProperties = pollutedLocationProperties({ wind: 8, insolation: 5, pollution: 80 });
 

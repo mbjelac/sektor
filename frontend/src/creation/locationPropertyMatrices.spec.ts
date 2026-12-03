@@ -239,14 +239,14 @@ describe("createLocationPropertyMatrix", () => {
   });
 
   // Every hotspot is a tile of its own; with every draw the lowest, the eight of them line up along
-  // the first column, each holding the least the climate gives, and the water is poorer by 2 for
+  // the first column, each holding the least the climate gives, and the water is poorer by 4 for
   // every square away from the nearest of them.
-  it("gathers seawater on the open sea around eight hotspots, poorer by 2 for every square away", () => {
+  it("gathers seawater on the open sea around eight hotspots, poorer by 4 for every square away", () => {
     const matrix = createLocationPropertyMatrix("seawater", MARINE, () => 0);
 
     expect({ firstColumn: matrix[0], firstRow: matrix.map(column => column[0]) }).toEqual({
-      firstColumn: [8, 8, 8, 8, 8, 8, 8, 8, 6, 4],
-      firstRow: [8, 6, 4, 2, 0, 0, 0, 0, 0, 0],
+      firstColumn: [8, 8, 8, 8, 8, 8, 8, 8, 4, 0],
+      firstRow: [8, 4, 0, 0, 0, 0, 0, 0, 0, 0],
     });
   });
 

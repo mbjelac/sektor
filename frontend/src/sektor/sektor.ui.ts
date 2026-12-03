@@ -581,12 +581,21 @@ function openBuildingPanel(placed: { type: string; location: BuildingLocation; v
     locationProperties: locations[placed.location.x]?.[placed.location.y]?.properties,
     floorColor: placedFloorColor,
     showFloor: definition?.properties.showFloor,
+    drawFloorInstead: definition?.properties.marine ? drawSeaBed : undefined,
+    drawOverBuilding: definition?.properties.marine ? drawStillSeaSurfaceInPanel : undefined,
     location: placed.location,
     // A sektor being looked at rather than played is only ever read, so it is shown without the
     // controls which would change it.
     onDestroy: isViewMode ? undefined : () => destroyBuilding(placed.location),
     onSetFunctionMultiplier: isViewMode ? undefined : (functionIndex, multiplier) => setFunctionMultiplier(placed.location, functionIndex, multiplier),
   });
+}
+
+// A marine building is shown in the panel standing in the sea, as it is in the toolbar: the surface
+// is laid over the bed and the building writing no depth, so what reaches under the water is seen
+// through it, and with no glints, as the preview is a still picture.
+function drawStillSeaSurfaceInPanel(preview: p5) {
+  withoutDepthWrites(preview, () => drawSeaSurface(preview));
 }
 
 // Doing a function more or fewer times over changes what the building consumes and produces, so the

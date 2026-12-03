@@ -21,12 +21,14 @@ let previewP5: p5 | null = null;
 let previewCanvas: HTMLElement | null = null;
 let previewContainer: HTMLElement | null = null;
 // A floor which is not a plain block of ground — the bed of a river — is drawn by whoever opened the
-// panel, in place of the block, as only they know what it is.
+// panel, in place of the block, as only they know what it is. So is the water a marine building
+// stands in, which is laid over the building, so that what reaches under it is seen through it.
 let currentDraw: {
   code: string;
   floorColor: [number, number, number];
   showFloor: boolean;
   drawFloorInstead?: (p: p5) => void;
+  drawOverBuilding?: (p: p5) => void;
 } | null = null;
 
 function ensurePreviewP5(parent: HTMLElement) {
@@ -71,6 +73,7 @@ function ensurePreviewP5(parent: HTMLElement) {
         drawFloorWireframe(p, BLOCK_SIZE);
       }
       drawBakedBodies(p, bakedPreviewBodies(p, currentDraw.code), 0);
+      currentDraw.drawOverBuilding?.(p);
     };
   });
 }
@@ -89,7 +92,7 @@ function bakedPreviewBodies(p: p5, code: string): BakedBodies {
   return bakedBodies;
 }
 
-export function showBuildingPanel({ name, code, buildingFunctions, unusedPool, disabled, outputDecreasedByPollution, locationProperties, floorColor, showFloor, drawFloorInstead, location, onDestroy, onSetFunctionMultiplier }: {
+export function showBuildingPanel({ name, code, buildingFunctions, unusedPool, disabled, outputDecreasedByPollution, locationProperties, floorColor, showFloor, drawFloorInstead, drawOverBuilding, location, onDestroy, onSetFunctionMultiplier }: {
   name: string,
   code: string,
   buildingFunctions: BuildingFunctionState[],
@@ -100,6 +103,7 @@ export function showBuildingPanel({ name, code, buildingFunctions, unusedPool, d
   floorColor: [number, number, number],
   showFloor?: boolean,
   drawFloorInstead?: (p: p5) => void,
+  drawOverBuilding?: (p: p5) => void,
   location: BuildingLocation,
   onDestroy?: () => void,
   onSetFunctionMultiplier?: (functionIndex: number, multiplier: number) => void,
@@ -240,7 +244,7 @@ export function showBuildingPanel({ name, code, buildingFunctions, unusedPool, d
   document.getElementById("right-panels")!.prepend(panelEl);
 
   // Set draw data and render
-  currentDraw = { code, floorColor, showFloor: showFloor !== false, drawFloorInstead };
+  currentDraw = { code, floorColor, showFloor: showFloor !== false, drawFloorInstead, drawOverBuilding };
   ensurePreviewP5(previewContainer);
   redrawPreview();
 

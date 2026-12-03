@@ -15,7 +15,7 @@
                  - temperate: 0-10
                  - tropical: 0-8
 
-#2 Pollution affects seawater property
-- like soil & groundwater, pollution affects seawater property
-- calculate in same way
-- indicate on building panel in same way
+#2 [done] Pollution affects seawater property
+- [done] like soil & groundwater, pollution affects seawater property
+- [done] calculate in same way
+- [done] indicate on building panel in same way

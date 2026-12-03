@@ -7,9 +7,9 @@ export const MOST_POLLUTION = 100;
 // How much more polluted a location is for every square nearer a polluting building it lies.
 export const POLLUTION_STEP = 20;
 
-// What fouled ground spoils: whatever is drawn out of the ground itself. Wind, sunlight and what
-// lies deep in the rock are none the worse for it.
-const POLLUTION_AFFECTED_PROPERTIES = ["soil", "groundwater"];
+// What fouled ground spoils: whatever is drawn out of the ground itself, and the sea washing up
+// against it. Wind, sunlight and what lies deep in the rock are none the worse for it.
+const POLLUTION_AFFECTED_PROPERTIES = ["soil", "groundwater", "seawater"];
 
 // The properties of a location as they are once its pollution has spoiled them: ground fouled by
 // some percentage keeps only the rest of what it held of every property pollution spoils.
