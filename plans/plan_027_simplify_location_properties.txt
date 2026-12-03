@@ -34,6 +34,7 @@
 - [done] bring values closer to property names
 - [done] display swatches in specified property color
     - [done] do not fade it because of lower value
+- [done] display Geography properties in the order specified in properties.md
 
 #3 [done] Building can output a fraction of location property value
 - [done] if output definition has a fraction indicator next to location property

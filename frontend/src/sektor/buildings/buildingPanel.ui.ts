@@ -222,8 +222,12 @@ export function showBuildingPanel({ name, code, buildingFunctions, unusedPool, d
     propertiesHeader.textContent = "Geography";
     propertiesSection.appendChild(propertiesHeader);
 
-    // The properties are split evenly between two columns, the first taking the odd one out.
-    const propertyEntries = Object.entries(locationProperties);
+    // The properties are listed in the order properties.md describes them, split evenly between
+    // two columns, the first taking the odd one out.
+    const propertyEntries = Object.entries(locationProperties).sort(
+      ([firstPropertyName], [secondPropertyName]) =>
+        propertyOrder(firstPropertyName) - propertyOrder(secondPropertyName),
+    );
     const firstColumnSize = Math.ceil(propertyEntries.length / 2);
     const propertyColumns = [
       propertyEntries.slice(0, firstColumnSize),
@@ -272,6 +276,12 @@ function createUsedPoolValue(poolAmount: number): HTMLElement {
   value.className = "bp-used-pool-value";
   value.textContent = String(poolAmount);
   return value;
+}
+
+// A property not described in properties.md comes after all those that are.
+function propertyOrder(propertyName: string): number {
+  const propertyIndex = propertyDefinitions.findIndex(definition => definition.name === propertyName);
+  return propertyIndex === -1 ? propertyDefinitions.length : propertyIndex;
 }
 
 function createPropertyRow(propertyName: string, propertyValue: number, locationProperties: { [_: string]: number }): HTMLElement {
