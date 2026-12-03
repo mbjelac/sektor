@@ -34,7 +34,7 @@ Losing completed mandates:
 - the player keeps what they have, but cannot expand into locked biome types
 
 #1 Player cannot claim a sektor in an unavailable biome
-- a biome is unavailable if player's current number of completed mandates is less than required number of mandates for that biome
+- [done] a biome is unavailable if player's current number of completed mandates is less than required number of mandates for that biome
     - biome mandate requirements
         - 🌾 Grassland: 0
         - 🌿 Savanna: 0
@@ -44,7 +44,7 @@ Losing completed mandates:
         - 🌱 Tundra: 6
         - 🌲 Taiga: 6
         - 🏜 Desert: 8
-- if a sektor is not owned by anyone
+- [done] if a sektor is not owned by anyone
     - if a sektor is in an unavailable biome
     - in sektor map
         - do not show Claim button
@@ -54,7 +54,14 @@ Losing completed mandates:
             - text: "<biome icon> <biome name> biome not available.<br><X> more mandates needed."
                 - X = number of mandates required for that biome - current player's completed mandates
             - text color: white
+                - X text bold
 
 #2 Player can see a sektor is unavailable in sektor list
+- in sektor list, for all sektors which are in unavailable biome types
+    - add lock icon and number
+        - right aligned
+        - number text white bold
+        - number value X from #1
+        - same lock icon as for unavailable buildings in construction toolbar
 
 #3 Player is notified about newly available biomes
