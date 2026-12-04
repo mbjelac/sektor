@@ -2206,6 +2206,16 @@ body > main {
     background: #1e6b2e;
 }
 
+/* The player's score, behind their mandates and in front of their name. */
+.player-score {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-right: 10px;
+    color: #fff;
+    font-size: 12px;
+}
+
 .user-icon {
     display: flex;
     align-items: center;

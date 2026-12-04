@@ -1,0 +1,22 @@
+The player sees a score, but not why it is what it is, or what to do to raise it (see plan "replace mandates with score").
+Listing every sektor & every impact with its amounts & points is too complex to read.
+Instead, the player is given a few directions pointing at what to improve, e.g. "Decrease Water imports".
+
+Opened by clicking the player's score (list page & map).
+
+Also shows the player's current level & how many points are needed for the next level.
+
+Directions:
+- each direction is one change the player can make, about one impact:
+    - increase exports of a resource others import (covered exports)
+    - decrease imports of a resource
+    - decrease exports of a waste
+    - take in a waste others send out
+    - increase population or hapiness
+    - keep forests standing & unpolluted
+- directions are ranked by how many points the change would bring, most first
+    - e.g. what one unit more or less would bring or save, according to the score formula
+        - an import deep on the I curve gives a strong "Decrease <resource> imports"
+        - an export already flattened by D gives a weak "Increase <resource> exports", unless others need it
+- only the few strongest directions are shown
+- directions follow the market: when another player covers an import, the direction to export that resource weakens or disappears

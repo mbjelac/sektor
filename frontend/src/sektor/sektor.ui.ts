@@ -53,11 +53,14 @@ import { isTestMode } from "../testMode";
 import { showRenameDialog } from "../renameDialog.ui";
 import { hideMandatePanel, showMandateButton, showMandateCounts } from "../mandates/mandateButton.ui";
 import { renderMandateList } from "../mandates/mandateList.ui";
+import { currentPlayerScore } from "../score/currentPlayerScore";
+import { showPlayerScore } from "../score/playerScore.ui";
 
 installTooltips();
 requireLogin();
 showUser();
 showMandateButton();
+showPlayerScore(currentPlayerScore(getUsername()));
 
 const FLOOR_PROPERTY = "soil";
 const sektorId = new URLSearchParams(window.location.search).get("id");
@@ -189,6 +192,7 @@ function claimSektor() {
       // player's mandates, so that the toolbar it shows tells of the buildings the claim unlocks.
       enterEditMode();
       recalculateMandates(getUsername());
+      showPlayerScore(currentPlayerScore(getUsername()));
       showSektorName();
       showSektorOwner();
     },
@@ -407,6 +411,8 @@ function saveState() {
   });
   // A sektor changed is a change to what its owner's sektors do between them.
   recalculateMandates(getSektorOwnerName());
+  // Whoever's sektor it is, it may change what the player looking at it earns by their trade.
+  showPlayerScore(currentPlayerScore(getUsername()));
 }
 
 // How many mandates the player building here had completed when last told what their mandates unlock.
