@@ -127,7 +127,7 @@ Levels unlock things in game:
         - both icon & value have tooltip "Score"
 - [done] leaderboard not displayed yet: not enough room
 
-#2 Player reaches levels by score
+#2 [done] Player reaches levels by score
 - [done] levels & their thresholds are configuration, in assets/levels.md
     - reuse the existing levels.md, levels.test.md, parseLevels.ts & playerLevel.ts
     - line format: <level> <threshold> <sektor allowance>

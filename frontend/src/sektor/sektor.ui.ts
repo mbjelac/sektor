@@ -55,12 +55,14 @@ import { hideMandatePanel, showMandateButton, showMandateCounts } from "../manda
 import { renderMandateList } from "../mandates/mandateList.ui";
 import { currentPlayerScore } from "../score/currentPlayerScore";
 import { showPlayerScore } from "../score/playerScore.ui";
+import { reachLevel } from "../score/reachLevel";
+import { showPlayerLevel } from "../score/playerLevel.ui";
 
 installTooltips();
 requireLogin();
 showUser();
 showMandateButton();
-showPlayerScore(currentPlayerScore(getUsername()));
+showScore();
 
 const FLOOR_PROPERTY = "soil";
 const sektorId = new URLSearchParams(window.location.search).get("id");
@@ -192,7 +194,7 @@ function claimSektor() {
       // player's mandates, so that the toolbar it shows tells of the buildings the claim unlocks.
       enterEditMode();
       recalculateMandates(getUsername());
-      showPlayerScore(currentPlayerScore(getUsername()));
+      showScore();
       showSektorName();
       showSektorOwner();
     },
@@ -412,7 +414,15 @@ function saveState() {
   // A sektor changed is a change to what its owner's sektors do between them.
   recalculateMandates(getSektorOwnerName());
   // Whoever's sektor it is, it may change what the player looking at it earns by their trade.
-  showPlayerScore(currentPlayerScore(getUsername()));
+  showScore();
+}
+
+// The score of the player looking at the map, whoever's sektor it is, and the level it reaches them.
+function showScore() {
+  const score = currentPlayerScore(getUsername());
+  const level = reachLevel(getUsername(), score);
+  showPlayerScore(score);
+  showPlayerLevel(level);
 }
 
 // How many mandates the player building here had completed when last told what their mandates unlock.

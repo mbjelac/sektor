@@ -1,7 +1,7 @@
 import { starIcon } from "../icons";
 
 // The player reads their score in the top right corner, behind their mandates and in front of their
-// name, a star in front of it. It is shown anew whenever it may have changed. Somebody not logged in
+// name, a star in front of it, both telling what they are on hovering. It is shown anew whenever it may have changed. Somebody not logged in
 // has no score to read.
 export function showPlayerScore(score: number | null): void {
   const userDisplay = document.getElementById("user-display");
@@ -15,6 +15,7 @@ function createPlayerScore(userDisplay: HTMLElement): HTMLElement {
   const playerScore = document.createElement("span");
   playerScore.id = "player-score";
   playerScore.className = "player-score";
+  playerScore.dataset.title = "Score";
   playerScore.innerHTML = starIcon;
 
   const value = document.createElement("span");

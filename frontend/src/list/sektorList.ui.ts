@@ -23,6 +23,8 @@ import { sektorAllowance } from "../sektorAllowance";
 import { mandatesMissingForBiome } from "../biomeAvailability";
 import { scoreOfPlayer } from "../score/currentPlayerScore";
 import { showPlayerScore } from "../score/playerScore.ui";
+import { reachLevel } from "../score/reachLevel";
+import { showPlayerLevel } from "../score/playerLevel.ui";
 
 const LIST_ROW_GAP_PIXELS = 8;
 
@@ -49,7 +51,10 @@ function renderList() {
 
   updateGlobalStatePanel({ globalImportsAndExports: planetImportsAndExports, playerImportsAndExports });
   // Any sektor appearing or changing may change what the player's trade is worth.
-  showPlayerScore(scoreOfPlayer(getUsername(), sektors, summaries));
+  const score = scoreOfPlayer(getUsername(), sektors, summaries);
+  const level = reachLevel(getUsername(), score);
+  showPlayerScore(score);
+  showPlayerLevel(level);
 }
 
 function createHeader(sektors: SektorListItem[]): HTMLElement {

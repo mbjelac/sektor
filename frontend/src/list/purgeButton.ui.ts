@@ -2,8 +2,9 @@ import { clearSektorList } from "./sektorList.api";
 import { deleteAllSektorData } from "../sektor/sektor.api";
 import { stopCreatingSektors } from "../creation/sektorCreation";
 import { clearMandates } from "../mandates/mandates.api";
+import { clearReachedLevels } from "../score/reachedLevels.api";
 
-// Wipes every sektor and mandate there is, for when the ones lying about are of no more use. The page is loaded
+// Wipes every sektor and mandate there is, and the levels players reached with them, for when the ones lying about are of no more use. The page is loaded
 // anew afterwards, so that nothing left over from the sektors which were is still to be seen.
 export function showPurgeButton(): void {
   const purgeButton = document.createElement("button");
@@ -26,4 +27,5 @@ function purgeSektors(): void {
   clearSektorList();
   deleteAllSektorData();
   clearMandates();
+  clearReachedLevels();
 }

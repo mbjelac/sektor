@@ -2206,7 +2206,7 @@ body > main {
     background: #1e6b2e;
 }
 
-/* The player's score, behind their mandates and in front of their name. */
+/* The player's score, behind their mandates and in front of their level. */
 .player-score {
     display: flex;
     align-items: center;
@@ -2214,6 +2214,17 @@ body > main {
     margin-right: 10px;
     color: #fff;
     font-size: 12px;
+}
+
+/* The level the player is on, behind their score and in front of their name. */
+.player-level {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-right: 10px;
+    color: #ffc800;
+    font-size: 12px;
+    font-weight: 900;
 }
 
 .user-icon {

@@ -81,6 +81,17 @@ test("displays the logged in player in the top right corner of a sektor map", as
   await expect(page.locator("#user-display")).toHaveScreenshot("map-user-display.png", { maxDiffPixelRatio: 0 });
 });
 
+test("tells the player's score and level on hovering them", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("username", "Marko"));
+
+  await page.goto("/");
+
+  expect({
+    score: await page.locator("#player-score").getAttribute("data-title"),
+    level: await page.locator("#player-level").getAttribute("data-title"),
+  }).toEqual({ score: "Score", level: "Level" });
+});
+
 test("forgets the player and routes to the login page when logging out", async ({ page }) => {
   // Logged in through the login page, so that logging out is not undone by the stored username
   // being put back before each navigation.

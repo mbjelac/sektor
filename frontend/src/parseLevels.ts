@@ -1,6 +1,8 @@
+// A level is reached on scoring at least its minimum score, and lets the player own so many sektors.
 export interface LevelDefinition {
   level: number;
   minimumScore: number;
+  sektorAllowance: number;
 }
 
 export function parseLevels(lines: string[]): LevelDefinition[] {
@@ -8,10 +10,11 @@ export function parseLevels(lines: string[]): LevelDefinition[] {
 
   for (const line of lines) {
     const parts = line.trim().split(" ");
-    if (parts.length < 2) continue;
+    if (parts.length < 3) continue;
     levelDefinitions.push({
       level: Number(parts[0]),
       minimumScore: Number(parts[1]),
+      sektorAllowance: Number(parts[2]),
     });
   }
 
