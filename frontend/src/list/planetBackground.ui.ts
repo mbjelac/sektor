@@ -12,6 +12,7 @@ import { SektorListItem } from "./sektorList.api";
 
 const RADIUS_SHARE_OF_SHORTER_SIDE = 0.35;
 const TURN_TO_TRIANGLE_MILLISECONDS = 1000;
+const TRIANGLES_PER_SHAPE = 1000;
 
 type ColoredTriangle = { triangle: PlanetTriangle; region: PlanetRegion; color: p5.Color };
 
@@ -44,6 +45,7 @@ export function showPlanetBackground(onSektorChosen: (sektorId: string) => void)
 function planetSketch(p: p5, followPlanet: (spotOfTriangle: SpotOfTriangle) => void): (location: TriangleCoordinate) => void {
   let grid: PlanetGrid;
   let coloredTriangles: ColoredTriangle[] = [];
+  let planetGeometry: p5.Geometry;
   let rotation: Rotation = getPlanetRotation();
   let lastPointerX = 0;
   let lastPointerY = 0;
@@ -61,6 +63,9 @@ function planetSketch(p: p5, followPlanet: (spotOfTriangle: SpotOfTriangle) => v
     const planet = getPlanet();
     grid = planet.grid;
     coloredTriangles = colorTriangles(p, planet);
+    // The planet's shape never changes, only the way it is turned, so it is built once and every
+    // drawing of it after that only turns and draws what was built.
+    planetGeometry = p.buildGeometry(() => drawColoredTriangles(p, coloredTriangles));
     const showRegionInfo = createPlanetRegionInfo();
 
     canvas.elt.addEventListener("pointerdown", (event: PointerEvent) => {
@@ -101,13 +106,7 @@ function planetSketch(p: p5, followPlanet: (spotOfTriangle: SpotOfTriangle) => v
     // over to stand with its north pole at the top.
     p.rotateX(Math.PI);
     p.scale(planetRadius());
-
-    p.beginShape(p.TRIANGLES);
-    for (const { triangle, color } of coloredTriangles) {
-      p.fill(color);
-      for (const [x, y, z] of triangle.corners) p.vertex(x, y, z);
-    }
-    p.endShape();
+    p.model(planetGeometry);
     savePlanetRotation(rotation);
 
     followPlanet(location => {
@@ -154,6 +153,19 @@ function colorTriangles(p: p5, planet: Planet): ColoredTriangle[] {
     const region = planet.regionRings[ringIndex]![triangle.coordinate.index]!;
     return { triangle, region, color: p.color(region.color) };
   }));
+}
+
+// The triangles are drawn a share at a time, as p5 builds a shape into geometry by spreading all of
+// its numbers into one call, and the numbers of the whole planet at once are more than a call takes.
+function drawColoredTriangles(p: p5, coloredTriangles: ColoredTriangle[]) {
+  for (let start = 0; start < coloredTriangles.length; start += TRIANGLES_PER_SHAPE) {
+    p.beginShape(p.TRIANGLES);
+    for (const { triangle, color } of coloredTriangles.slice(start, start + TRIANGLES_PER_SHAPE)) {
+      p.fill(color);
+      for (const [x, y, z] of triangle.corners) p.vertex(x, y, z);
+    }
+    p.endShape();
+  }
 }
 
 // p5 takes the sixteen numbers of a 3D matrix a column at a time.
