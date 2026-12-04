@@ -1295,7 +1295,7 @@ body > main {
     width: 100%;
     justify-self: center;
     display: grid;
-    grid-template-columns: auto auto auto auto auto;
+    grid-template-columns: auto auto auto auto;
     align-content: start;
     gap: 8px 12px;
     /* More sektors than the window holds are scrolled through on their own, so that the standings
@@ -1422,27 +1422,6 @@ body > main {
     display: flex;
     align-items: center;
     color: inherit;
-}
-
-/* A sektor closed to the player by its biome type carries a padlock at the right end of its row,
-   with how many more mandates open it beside it. */
-.sektor-list-lock {
-    justify-self: end;
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    color: #fff;
-}
-
-.sektor-list-lock .icon {
-    width: 16px;
-    height: 16px;
-}
-
-.sektor-list-lock-count {
-    font-family: sans-serif;
-    font-size: 13px;
-    font-weight: bold;
 }
 
 .sektor-list-you {

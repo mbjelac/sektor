@@ -21,10 +21,11 @@ Biome types require a number of completed mandates:
 
 Sektors of all biome types are still created:
 - sektors are shared by all players, so a sektor is not created for any particular player
-- a player may see sektors of biome types they have not unlocked
-    - seeing them gives the player a goal
-    - they cannot be claimed
-        - wherever a sektor can be claimed, Claim is disabled
+- a player does not see unowned sektors of biome types they have not unlocked
+    - they are left off the sektor list and unmarked on the planet
+    - sektors already owned are seen whatever their biome type
+    - a locked sektor reached anyway (e.g. its map opened directly) cannot be claimed
+        - Claim is not shown
         - player sees how many completed mandates are needed to claim it
 
 Losing completed mandates:
@@ -56,13 +57,12 @@ Losing completed mandates:
             - text color: white
                 - X text bold
 
-#2 [done] Player can see a sektor is unavailable in sektor list
-- [done] in sektor list, for all sektors which are in unavailable biome types
-    - add lock icon and number
-        - in item row after owner section
-        - number text white bold
-        - number value X from #1
-        - same lock icon as for unavailable buildings in construction toolbar
+#2 [done] Player does not see unavailable sektors in sektor list
+- [done] in sektor list, do not show sektors which are in unavailable biome types
+    - unless the sektor is already owned (by anyone)
+    - no lock icon is ever displayed in sektor list
+        - remove lock column
+- [done] do not mark the same sektors on the planet either
 
 #3 Player is notified about newly available biomes
 - [done] re-use existing unlocked-buildings notification

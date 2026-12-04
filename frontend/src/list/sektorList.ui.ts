@@ -4,7 +4,7 @@ import { showUser } from "../login/userDisplay.ui";
 import { getSektorList, SektorListItem } from "./sektorList.api";
 import { getUsername } from "../login/login.api";
 import { getSektorSummary } from "./sektorSummary";
-import { globeAsiaAustraliaIcon, lockClosedSolidIcon, oreDeposits, userIcon } from "../icons";
+import { globeAsiaAustraliaIcon, oreDeposits, userIcon } from "../icons";
 import { renderLeaderboard } from "./leaderboard.ui";
 import { createSektorIfNeeded, startCreatingSektors } from "../creation/sektorCreation";
 import { createNewMandate, fillMandatePool } from "../mandates/mandateCreation";
@@ -41,7 +41,7 @@ function renderList() {
 
   container.appendChild(createHeader(sektors));
 
-  for (const sektor of sektors) {
+  for (const sektor of sektors.filter(isShownToPlayer)) {
     container.appendChild(createListItem(sektor));
   }
 
@@ -80,11 +80,6 @@ function createHeader(sektors: SektorListItem[]): HTMLElement {
   owner.dataset.title = "Owned by";
   header.appendChild(owner);
 
-  // The column of padlocks has nothing to say of itself, but stands over them all the same.
-  const lock = document.createElement("span");
-  lock.className = "sektor-list-lock";
-  header.appendChild(lock);
-
   return header;
 }
 
@@ -98,6 +93,17 @@ function createAllowanceNotice(sektors: SektorListItem[]): HTMLElement | null {
   notice.id = "sektor-allowance-notice";
   notice.innerHTML = `No more sektors allowed.<br>Complete <b>${allowance.mandatesToNextAllowance}</b> more mandates to increase allowance.`;
   return notice;
+}
+
+// A sektor nobody owns of a biome type the player has not completed enough mandates for is left off
+// the list and unmarked on the planet, as they cannot claim it. A sektor somebody owns is shown,
+// whatever its biome type, and so is a sektor lying nowhere on the planet, which has no biome type.
+function isShownToPlayer(sektorListItem: SektorListItem): boolean {
+  if (sektorListItem.owner) return true;
+  const location = sektorListItem.location;
+  const region = location && getPlanet().regionRings[location.ring]?.[location.index];
+  if (!region) return true;
+  return mandatesMissingForBiome(regionCover(region), getMandates(), getUsername()) === 0;
 }
 
 function createListItem(sektorListItem: SektorListItem): HTMLElement {
@@ -117,7 +123,6 @@ function createListItem(sektorListItem: SektorListItem): HTMLElement {
   item.appendChild(createBiome(sektorListItem));
   item.appendChild(createOre(sektorListItem));
   item.appendChild(createOwner(sektorListItem));
-  item.appendChild(createLock(sektorListItem));
 
   return item;
 }
@@ -204,26 +209,6 @@ function createOwner(sektorListItem: SektorListItem): HTMLElement {
   return cell;
 }
 
-// A sektor of a biome type the player has not completed enough mandates for carries a padlock at the
-// end of its row, followed by how many more mandates open it, as a building closed to them does on the
-// toolbar. A sektor lying nowhere on the planet has no biome type, and carries none.
-function createLock(sektorListItem: SektorListItem): HTMLElement {
-  const cell = document.createElement("span");
-  cell.className = "sektor-list-lock";
-  const location = sektorListItem.location;
-  const region = location && getPlanet().regionRings[location.ring]?.[location.index];
-  if (!region) return cell;
-  const mandatesMissing = mandatesMissingForBiome(regionCover(region), getMandates(), getUsername());
-  if (mandatesMissing === 0) return cell;
-
-  cell.innerHTML = lockClosedSolidIcon;
-  const count = document.createElement("span");
-  count.className = "sektor-list-lock-count";
-  count.textContent = String(mandatesMissing);
-  cell.append(count);
-  return cell;
-}
-
 installTooltips();
 requireLogin();
 showUser();
@@ -238,7 +223,7 @@ const planetBackground = showPlanetBackground(revealSektorInList);
 const areSektorsMadeByHand = (window as unknown as { makeSektorsByHand?: boolean }).makeSektorsByHand === true;
 
 renderList();
-planetBackground.showSektors(getSektorList());
+planetBackground.showSektors(getSektorList().filter(isShownToPlayer));
 showPurgeButton();
 if (areSektorsMadeByHand) {
   (window as unknown as { createSektorIfNeeded: () => boolean }).createSektorIfNeeded = createSektorIfNeeded;
@@ -262,6 +247,6 @@ renderLeaderboard();
 // The standings are worked out from the sektors, so they are drawn anew whenever the sektors change.
 function refreshPage() {
   renderList();
-  planetBackground.showSektors(getSektorList());
+  planetBackground.showSektors(getSektorList().filter(isShownToPlayer));
   renderLeaderboard();
 }

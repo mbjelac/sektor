@@ -88,15 +88,16 @@ async function storeMandatesOfPlayerAndAna(page: Page) {
 
 // Every sektor tells what covers its triangle of the planet, as the planet tells it with the mouse
 // over the triangle but without the biome type. A sektor lying nowhere on the planet says nothing.
+// Ana owns them, so that those of biome types closed to the player are not left off the list.
 test("shows the biome type of every sektor", async ({ page }) => {
-  await page.evaluate(() => {
+  await page.evaluate(otherPlayer => {
     localStorage.setItem("sektors", JSON.stringify([
-      { id: "Alpha", name: "Alpha", owner: null, location: { ring: 21, index: 64 } },
-      { id: "Beta", name: "Beta", owner: null, location: { ring: 1, index: 1 } },
-      { id: "Gamma", name: "Gamma", owner: null, location: { ring: 41, index: 11 } },
-      { id: "Delta", name: "Delta", owner: null },
+      { id: "Alpha", name: "Alpha", owner: otherPlayer, location: { ring: 21, index: 64 } },
+      { id: "Beta", name: "Beta", owner: otherPlayer, location: { ring: 1, index: 1 } },
+      { id: "Gamma", name: "Gamma", owner: otherPlayer, location: { ring: 41, index: 11 } },
+      { id: "Delta", name: "Delta", owner: otherPlayer },
     ]));
-  });
+  }, OTHER_PLAYER);
   await page.reload();
 
   const biomeCells = page.locator(".sektor-list-item .sektor-list-biome");
@@ -110,9 +111,9 @@ test("shows the biome type of every sektor", async ({ page }) => {
 });
 
 // The player completed 2 mandates, enough for the forest but 2 short of the marine biome type. A
-// sektor lying nowhere on the planet has no biome type, and carries no padlock.
-test("marks every sektor of a biome type closed to the player with a padlock and the mandates it needs", async ({ page }) => {
-  await page.evaluate(currentPlayer => {
+// marine sektor somebody owns stays on the list, and so does a sektor lying nowhere on the planet.
+test("leaves off the list every sektor nobody owns of a biome type closed to the player", async ({ page }) => {
+  await page.evaluate(([currentPlayer, otherPlayer]) => {
     localStorage.setItem("mandates", JSON.stringify([
       { number: 1, owner: currentPlayer, completed: true, criteria: [] },
       { number: 2, owner: currentPlayer, completed: true, criteria: [] },
@@ -121,41 +122,26 @@ test("marks every sektor of a biome type closed to the player with a padlock and
       { id: "Alpha", name: "Alpha", owner: null, location: { ring: 21, index: 64 } },
       { id: "Beta", name: "Beta", owner: null, location: { ring: 41, index: 11 } },
       { id: "Gamma", name: "Gamma", owner: null },
+      { id: "Delta", name: "Delta", owner: otherPlayer, location: { ring: 41, index: 11 } },
     ]));
-  }, CURRENT_PLAYER);
+  }, [CURRENT_PLAYER, OTHER_PLAYER]);
   await page.reload();
 
-  expect(await page.locator(".sektor-list-item .sektor-list-lock").evaluateAll(cells => cells.map(cell => ({
-    hasPadlock: cell.querySelector(".icon") !== null,
-    count: cell.textContent,
-  })))).toEqual([
-    { hasPadlock: false, count: "" },
-    { hasPadlock: true, count: "2" },
-    { hasPadlock: false, count: "" },
-  ]);
-});
-
-test("shows the padlock at the right end of the row", async ({ page }) => {
-  await page.evaluate(() => localStorage.setItem("sektors", JSON.stringify([
-    { id: "Alpha", name: "Alpha", owner: null, location: { ring: 41, index: 11 } },
-  ])));
-  await page.reload();
-
-  await expect(page.locator("#sektor-list")).toHaveScreenshot("sektor-list-lock.png", { maxDiffPixelRatio: 0 });
+  expect(await page.locator(".sektor-list-item .sektor-list-name").allTextContents()).toEqual(["Alpha", "Gamma", "Delta"]);
 });
 
 // The locations are areas rich in metals, minerals and uranium, and one rich in none, as planet.md
-// has them.
+// has them. Ana owns them, so that those of biome types closed to the player are not left off the list.
 test("marks the ore the area of every sektor is rich in, naming it on hovering the mark", async ({ page }) => {
-  await page.evaluate(() => {
+  await page.evaluate(otherPlayer => {
     localStorage.setItem("sektors", JSON.stringify([
-      { id: "Alpha", name: "Alpha", owner: null, location: { ring: 41, index: 11 } },
-      { id: "Beta", name: "Beta", owner: null, location: { ring: 21, index: 82 } },
-      { id: "Gamma", name: "Gamma", owner: null, location: { ring: 21, index: 143 } },
-      { id: "Delta", name: "Delta", owner: null, location: { ring: 21, index: 64 } },
-      { id: "Epsilon", name: "Epsilon", owner: null },
+      { id: "Alpha", name: "Alpha", owner: otherPlayer, location: { ring: 41, index: 11 } },
+      { id: "Beta", name: "Beta", owner: otherPlayer, location: { ring: 21, index: 82 } },
+      { id: "Gamma", name: "Gamma", owner: otherPlayer, location: { ring: 21, index: 143 } },
+      { id: "Delta", name: "Delta", owner: otherPlayer, location: { ring: 21, index: 64 } },
+      { id: "Epsilon", name: "Epsilon", owner: otherPlayer },
     ]));
-  });
+  }, OTHER_PLAYER);
   await page.reload();
 
   expect(await page.locator(".sektor-list-item .sektor-list-ore").evaluateAll(cells => cells.map(cell => {
@@ -644,14 +630,29 @@ test("makes a new sektor on a triangle outside the polar zones", async ({ page }
   expect({ isOutsidePolarZones: location.ring >= 10 && location.ring <= 85 }).toEqual({ isOutsidePolarZones: true });
 });
 
-// Ring 47, place 223 is the triangle in the middle of the planet as the page opens.
+// Ring 47, place 223 is the triangle in the middle of the planet as the page opens. It is marine,
+// closed to the player, so Ana owns the sektor there, or it would not be marked.
 async function storeSektorInMiddleOfPlanet(page: Page) {
-  await page.evaluate(() => {
+  await page.evaluate(otherPlayer => {
     const sektors = JSON.parse(localStorage.getItem("sektors")!);
-    localStorage.setItem("sektors", JSON.stringify([...sektors, { id: "Delta", name: "Delta", owner: null, location: { ring: 47, index: 223 } }]));
-  });
+    localStorage.setItem("sektors", JSON.stringify([...sektors, { id: "Delta", name: "Delta", owner: otherPlayer, location: { ring: 47, index: 223 } }]));
+  }, OTHER_PLAYER);
   await page.reload();
 }
+
+// Ring 47, place 223 is marine, 2 mandates short of the player's none, and place 230 near it is
+// savanna, open from the start.
+test("leaves unmarked on the planet every sektor nobody owns of a biome type closed to the player", async ({ page }) => {
+  await page.evaluate(() => {
+    localStorage.setItem("sektors", JSON.stringify([
+      { id: "Delta", name: "Delta", owner: null, location: { ring: 47, index: 223 } },
+      { id: "Echo", name: "Echo", owner: null, location: { ring: 47, index: 230 } },
+    ]));
+  });
+  await page.reload();
+
+  expect(await page.locator(".sektor-marker-name").allTextContents()).toEqual(["Echo"]);
+});
 
 // The square of a sektor's mark stands on the triangle the sektor lies on, as the mouse over it
 // tells.
@@ -750,10 +751,11 @@ test("opens the map of a sektor double clicked on the list", async ({ page }) =>
   await expect(page).toHaveURL(/\/sektor\.html\?id=Beta$/);
 });
 
+// Ana owns the sektor, as its marine triangle is closed to the player.
 test("opens the map of a sektor double clicked on the planet", async ({ page }) => {
-  await page.evaluate(() => {
-    localStorage.setItem("sektors", JSON.stringify([{ id: "Echo", name: "Echo", owner: null, location: { ring: 47, index: 223 } }]));
-  });
+  await page.evaluate(otherPlayer => {
+    localStorage.setItem("sektors", JSON.stringify([{ id: "Echo", name: "Echo", owner: otherPlayer, location: { ring: 47, index: 223 } }]));
+  }, OTHER_PLAYER);
   await page.reload();
 
   await page.locator(".sektor-marker", { hasText: "Echo" }).dblclick();
