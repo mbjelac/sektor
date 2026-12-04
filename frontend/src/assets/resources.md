@@ -4,6 +4,7 @@ WorkEducational 📚 #3EB01C people
 WorkMaintenance 🪜 #ffb638 people
 WorkEngineering 🧮 #82baff people
 WorkAdministrative 📝 #ededed people
+WorkScientific 🔬 #b48cff people
 Water 💧 #55aaff
 Sewage 🟤 #a17d4c negative
 FoodRaw 🥕 #ff9955
