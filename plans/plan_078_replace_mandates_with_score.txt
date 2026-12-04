@@ -152,21 +152,23 @@ Levels unlock things in game:
 - [done] levels unlock nothing yet: mandates keep unlocking as now
 
 #3 Polar biomes are worth settling
-- tundra & taiga have as much groundwater as their temperate counterparts
+- [done] tundra & taiga have as much groundwater as their temperate counterparts
     - currently cold land is treated as dry: tundra 0-5 pockets, taiga 3-8
     - becomes: tundra 4-8 pockets (as grassland), taiga 5-10 pockets (as forest)
     - in GROUNDWATER_POCKETS (creation/locationPropertyMatrices.ts)
-- tundra is the windiest biome, together with desert (& sea)
+- [done] tundra is the windiest biome, together with desert (& sea)
     - WIND_BY_BIOME grassland polar (tundra): 10 becomes 12
     - WIND_BY_BIOME grassland tropical (savanna): 10 becomes 8, same as grassland, so that tundra stands out
     - desert & sea stay 12
-- applies to sektors created from now on; existing sektors are purged anyway
+- [done] applies to sektors created from now on; existing sektors are purged anyway
 
 #4 Levels unlock things in game instead of mandates
 - buildings, biomes & sektor allowance unlocked by level instead of completed mandates (see "Levels unlock things in game")
+    - the first level is 1, not 0 as the first number of completed mandates: a player is never on level 0
+    - so 1 means "from the start" everywhere, never 0
 - buildings: buildings.md building Properties section has optional variable levelNeeded with an integer value
     - e.g. levelNeeded=3
-    - if absent, assume 0: available from the start
+    - if absent, assume 1: available from the start
     - a building is offered in the toolbar only if the player's level is equal to or greater than its levelNeeded
     - initial values guessed from current mandatesNeeded, tweaked later:
         - mandatesNeeded 2: levelNeeded 2
@@ -182,8 +184,8 @@ Levels unlock things in game:
     - also biomes.test.md for test mode, like other asset files
     - a biome is open to the player only if the player's level is equal to or greater than its minLevel
     - initial values (see "Levels unlock things in game"), tweaked later:
-        - 🌱 Tundra 0
-        - 🌾 Grassland 0
+        - 🌱 Tundra 1
+        - 🌾 Grassland 1
         - 🌊 Marine 2
         - 🌲 Taiga 3
         - 🌿 Savanna 3
@@ -203,6 +205,7 @@ Levels unlock things in game:
     - X is the points needed for the next level which raises sektor allowance
         - with initial values, the next level, as every level raises it
 - popups for unlocked buildings & biomes appear on reaching a level instead of on completing mandates
+    - the level a player was last told about starts at 1, so nothing available from the start is announced as unlocked
 
 #5 Remove mandates
 - remove mandate creation, pool, claiming, abandoning, completion
