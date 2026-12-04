@@ -1,0 +1,168 @@
+Mandates are replaced by a score calculated directly from the state of the player's sektors.
+The goal is a) a sense of progression and b) a way for a player to "finish" the game.
+
+Basic idea:
+- the player's actions (claiming sektors, constructing & destroying buildings, changing multipliers) change the player's score
+- a higher score reaches a higher level
+- once reached, a level stays, even if the score drops
+- levels unlock things in game: buildings, biomes, sektor allowance
+- reaching the top level is the player's personal finish
+    - there is no global, planet-wide finish: not all players care about one
+    - the player may keep playing for leaderboard standing
+
+How a player progresses:
+- grow: more buildings in their sektors, then more sektors
+- grow into what others need: exports are worth most when they cover other players' imports
+- grow cleanly: keep forests standing & unpolluted, keep imports low
+- improving is as valuable as growing: closing supply chains to cut imports, moving polluters away from forests, switching production to resources in demand
+- the market moves: what is in demand changes as other players build, so players watch the planet's imports & adapt
+
+Diminishing returns:
+- marked below as D(x)
+- D grows with x, but each next unit is worth less than the previous one
+- e.g. square root, logarithm, or a capped curve: the function is to be chosen & tuned
+
+Increasing returns:
+- marked below as I(x), the opposite of D(x)
+- I grows with x, and each next unit costs more than the previous one
+- e.g. square, or a curve steepening past some amount: the function is to be chosen & tuned
+
+Score formula:
+- score = plus - minus
+- plus:
+    - positive resources, per resource:
+        - covered exports × H
+            - covered: the part of the player's net export which covers other players' net imports of the resource
+            - other players' net imports: what all sektors not owned by the player net-import of the resource
+            - if several players export the same resource & together export more than is needed, covered amounts are split in proportion to each player's net export
+        - D(uncovered exports) × L
+            - uncovered: the rest of the player's net export, going to the planet's exports (off-world)
+            - this makes a solo player, or the first player on the planet, able to score
+            - D prevents dumping: mass-producing one easy resource for off-world sale
+        - H is well above L, e.g. H = 1, L = 0.2
+    - negative resources (Sewage, WasteBio, WasteNuclear), per resource:
+        - covered net imports × H
+            - taking in waste which other players net-export
+    - D(population × hapiness)
+        - D prevents "build only habitats"
+    - D(EcosystemSupport)
+        - all forests the player's sektors have, not felled & not polluted
+        - already computed: each forest outputs EcosystemSupport, reduced by pollution of its ground
+        - a forest sektor becomes an asset: keep it intact for points, or clear it for space & lose them
+        - D limits land banking: claiming forest sektors & building nothing
+- minus:
+    - positive resources, per resource: I(net imports) × P
+        - small imports cost little: a beginner, or a player's newly claimed sektor, is barely penalised
+        - large imports cost a lot: depending heavily on others is expensive
+        - per resource: importing a little of many resources costs less than a lot of one
+        - for small amounts, the cost of an import is below H
+            - trade earns the exporter more than it costs the importer, so trade is still worth it
+            - past some amount the cost of a further import exceeds H: this limits dependency
+        - makes habitats need their supply chains (Water, FoodRaw, FoodProcessed, EnergyElectric, EducationGeneral)
+    - negative resources, per resource: I(net exports) × P
+        - e.g. Sewage from habitats costs points instead of earning them
+- net imports & exports are the player's: all the player's sektors set against each other, as for current player totals
+- no separate deforestation or pollution penalty
+    - deforestation & pollution count only through lost EcosystemSupport
+    - pollution away from forests costs no points
+        - it still spoils the player's own soil, groundwater & seawater
+        - deserts become the natural place for heavy industry
+- the score can be negative
+    - a beginner importing for their first habitats starts slightly below zero
+    - first goal: get to positive
+
+Levels:
+- a level is reached when the score reaches the level's threshold
+- the player's level is the highest level they ever reached
+    - stored on the player
+    - never drops, even if the score drops
+        - the score depends on other players: another player covering the same imports lowers the player's covered exports
+        - without this, another player's action could lock the player's buildings & biomes
+- the top level is the player's personal finish
+- leaderboard shows the current score & level
+
+Levels unlock things in game:
+- unlocks depend on level, replacing completed mandates:
+    - buildings (replaces mandatesNeeded)
+    - biomes (replaces MANDATES_REQUIRED_BY_BIOME)
+    - sektor allowance (replaces MANDATES_PER_ALLOWED_SEKTOR)
+- since the level never drops, unlocked things never lock again
+- a beginner has a small sektor allowance, few biomes & a basic set of buildings
+    - the basic buildings must produce resources which are always needed: food, water, energy, basic ores
+        - new players are net importers of these, so they create demand for experienced players
+    - every starting biome must allow producing something to export
+- biome order stays as now:
+    - grassland, savanna: from the start, little forest (at most 15%)
+    - forest, jungle: early, lots of forest (50-90%): lots of land, but clearing it loses EcosystemSupport
+    - marine, tundra, taiga, desert: later, little or no forest: clean land, but harder to build on
+    - the player chooses: grow fast & dirty now, or work towards levels with clean land
+- the first expansion does not feel like a punishment
+    - a new sektor at first adds imports before it pays off, but small imports cost little (see I in "Score formula")
+    - imports of the new sektor covered by the player's other sektors net out & cost nothing
+
+Open questions:
+- the diminishing returns function D
+- the increasing returns function I, and at what amount of imports a further import costs more than H
+- values of H, L & P
+- number of levels & their thresholds
+- what each level unlocks
+- whether forests can be planted again (see plan "reforestation")
+- existing players: their first level is computed from their score, so they may lose things unlocked by mandates
+    - acceptable, or purge before switching
+
+#1 Player has a score calculated by formula
+- implement the score formula (see "Score formula"), next to working mandates
+    - mandates keep working & keep unlocking as now
+- score of every player is recalculated whenever any sektor changes, not only the player's own
+    - covered exports depend on other players' imports
+- display the player's score
+    - list page & map
+    - in upper right corner next to username (after mandates)
+        - use white color with star icon in front
+- leaderboard not displayed yet: not enough room
+
+#2 Player reaches levels by score
+- player reaches levels by score (see "Levels")
+    - highest reached level stored on the player
+    - level never drops, even if the score drops
+- display the player's level
+    - in upper right corner next to username (after score)
+        - use gold color, heavy bold text
+- levels unlock nothing yet: mandates keep unlocking as now
+
+#3 Player can see score analysis
+- clicking the player's score opens a score analysis popup
+    - list page & map
+- popup shows the player's current level & how many points are needed for the next level
+- popup lists the player's sektors & how each contributes to the score, for each impact:
+    - exports: covered & uncovered
+    - imports
+    - waste taken in & sent out
+    - forests (EcosystemSupport)
+    - population & hapiness
+- popup shows the player's totals for each impact & the points they bring
+    - the score is not a sum of sektor scores: imports & exports are netted across the player's sektors, and D & I are applied to the totals
+    - so per sektor, the popup shows amounts of each impact; points are shown for the totals
+- needed to tune H, L, P, D & I, and to let the player see what to improve
+
+#4 Levels unlock things in game instead of mandates
+- buildings, biomes & sektor allowance unlocked by level instead of completed mandates (see "Levels unlock things in game")
+- every level raises sektor allowance by one
+    - level 1: 1 sektor, level 2: 2 sektors, ...
+- locked buildings & unclaimed sektors of locked biomes are hidden, so they need no message
+    - unclaimed sektors of locked biomes stay off the list & unmarked on the planet, as now, but by level
+    - remove the locked biome notice in map ("<biome> biome not available.<br><X> more mandates needed.")
+        - only reachable by opening such a sektor's URL directly
+        - Claim button still not shown for such a sektor
+- the sektor allowance message in list page refers to points instead of mandates
+    - "No more sektors allowed.<br>Complete <X> more mandates to increase allowance."
+    - becomes: "No more sektors allowed.<br>Score <X> more points to increase allowance."
+    - X is the points needed for the next level, as every level raises allowance
+- popups for unlocked buildings & biomes appear on reaching a level instead of on completing mandates
+
+#5 Remove mandates
+- remove mandate creation, pool, claiming, abandoning, completion
+- remove mandate lists (list page & map), mandate dialog, mandate stats
+- remove mandate-based unlocking (mandatesNeeded, MANDATES_REQUIRED_BY_BIOME, MANDATES_PER_ALLOWED_SEKTOR)
+- purge no longer deletes mandates
+- delete or rewrite future plans built on mandates (plan_indicate_conflicting_mandates, plan_player_level)
