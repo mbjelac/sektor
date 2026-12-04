@@ -666,6 +666,56 @@ levelNeeded=5
 
 people
 
+# ChemWorks
+
+## Construction
+
+size=2
+
+## Function
+
+Minerals 3
+Water 4
+EnergyElectric 5
+WorkTechnical 2
+WorkScientific 1
+->
+Chemicals 8
+Sewage 2
+
+## Properties
+
+levelNeeded=5
+pollutionArea=2
+
+## Tags
+
+industry
+
+# BrineWorks
+
+## Construction
+
+size=1
+
+## Function
+
+EnergyElectric 6
+WorkTechnical 2
+->
+Chemicals seawater/2
+Minerals seawater/4
+
+## Properties
+
+marine=true
+levelNeeded=6
+pollutionArea=1
+
+## Tags
+
+industry
+
 # Fertilizatron
 
 ## Construction
@@ -757,6 +807,7 @@ size=2
 
 WasteBio 3
 Water 3
+Chemicals 1
 EnergyElectric 1
 WorkTechnical 1
 ->
