@@ -92,11 +92,18 @@ Levels unlock things in game:
     - the basic buildings must produce resources which are always needed: food, water, energy, basic ores
         - new players are net importers of these, so they create demand for experienced players
     - every starting biome must allow producing something to export
-- biome order stays as now:
-    - grassland, savanna: from the start, little forest (at most 15%)
-    - forest, jungle: early, lots of forest (50-90%): lots of land, but clearing it loses EcosystemSupport
-    - marine, tundra, taiga, desert: later, little or no forest: clean land, but harder to build on
-    - the player chooses: grow fast & dirty now, or work towards levels with clean land
+- biomes unlock from poorer to richer land
+    - biomes differ in location properties (soil, groundwater, wind, insolation, seawater) & in forest cover, which brings points
+    - tundra & grassland from the start
+        - tundra: the windiest land, together with desert & sea: a beginner can export energy
+        - grassland: rich soil, little forest; also enough land for many beginners (tundra alone has under 200 sektors)
+    - marine with its sea buildings: a specialised second sektor
+        - seawater (for Aquaplot) & wind are useful: sea wind is as strong as tundra & desert wind
+            - a sea wind farm is an option (separate plan)
+        - sea sun is worthless: there are no sun power plants on sea
+        - not a first sektor: almost no land for habitats
+    - taiga & savanna, then forest & jungle: richer soil & groundwater, more forest points, but less free land
+    - desert last: strongest sun, strongest wind, no forest, so pollution costs no points: the place for energy & heavy industry
 - the first expansion does not feel like a punishment
     - a new sektor at first adds imports before it pays off, but small imports cost little (see I in "Score formula")
     - imports of the new sektor covered by the player's other sektors net out & cost nothing
@@ -123,7 +130,7 @@ Levels unlock things in game:
 - levels & their thresholds are configuration, in assets/levels.md
     - reuse the existing levels.md, levels.test.md, parseLevels.ts & playerLevel.ts
     - line format: <level> <threshold> <sektor allowance>
-        - sektor allowance is used from #4 on
+        - sektor allowance is used from #5 on
     - initial values: 10 levels, 100 points apart
         - 1 0 1
         - 2 100 2
@@ -156,7 +163,18 @@ Levels unlock things in game:
     - so per sektor, the popup shows amounts of each impact; points are shown for the totals
 - player sees which impacts bring or cost the most points, and so what to improve
 
-#4 Levels unlock things in game instead of mandates
+#4 Polar biomes are worth settling
+- tundra & taiga have as much groundwater as their temperate counterparts
+    - currently cold land is treated as dry: tundra 0-5 pockets, taiga 3-8
+    - becomes: tundra 4-8 pockets (as grassland), taiga 5-10 pockets (as forest)
+    - in GROUNDWATER_POCKETS (creation/locationPropertyMatrices.ts)
+- tundra is the windiest biome, together with desert (& sea)
+    - WIND_BY_BIOME grassland polar (tundra): 10 becomes 12
+    - WIND_BY_BIOME grassland tropical (savanna): 10 becomes 8, same as grassland, so that tundra stands out
+    - desert & sea stay 12
+- applies to sektors created from now on; existing sektors are purged anyway
+
+#5 Levels unlock things in game instead of mandates
 - buildings, biomes & sektor allowance unlocked by level instead of completed mandates (see "Levels unlock things in game")
 - buildings: buildings.md building Properties section has optional variable levelNeeded with an integer value
     - e.g. levelNeeded=3
@@ -169,20 +187,21 @@ Levels unlock things in game:
         - mandatesNeeded 10: levelNeeded 6
         - mandatesNeeded 14: levelNeeded 7
         - mandatesNeeded 18: levelNeeded 9
-    - mandatesNeeded stays until #5
+        - except sea buildings (Aquaplot): levelNeeded same as marine minLevel, 2
+    - mandatesNeeded stays until #6
 - biomes: new assets/biomes.md lists all biomes, one per line
     - line format: <icon> <name> <minLevel>
     - also biomes.test.md for test mode, like other asset files
     - a biome is open to the player only if the player's level is equal to or greater than its minLevel
-    - initial values, same order as current MANDATES_REQUIRED_BY_BIOME, tweaked later:
+    - initial values (see "Levels unlock things in game"), tweaked later:
+        - 🌱 Tundra 0
         - 🌾 Grassland 0
-        - 🌿 Savanna 0
-        - 🌳 Forest 2
-        - 🌴 Jungle 2
-        - 🌊 Marine 4
-        - 🌱 Tundra 6
-        - 🌲 Taiga 6
-        - 🏜 Desert 8
+        - 🌊 Marine 2
+        - 🌲 Taiga 3
+        - 🌿 Savanna 3
+        - 🌳 Forest 5
+        - 🌴 Jungle 5
+        - 🏜 Desert 7
 - sektor allowance: the third column of levels.md (see #2)
     - initial values raise it by one every level: level 1: 1 sektor, level 2: 2 sektors, ...
 - locked buildings & unclaimed sektors of locked biomes are hidden, so they need no message
@@ -197,9 +216,8 @@ Levels unlock things in game:
         - with initial values, the next level, as every level raises it
 - popups for unlocked buildings & biomes appear on reaching a level instead of on completing mandates
 
-#5 Remove mandates
+#6 Remove mandates
 - remove mandate creation, pool, claiming, abandoning, completion
 - remove mandate lists (list page & map), mandate dialog, mandate stats
 - remove mandate-based unlocking (mandatesNeeded property & from buildings.md, MANDATES_REQUIRED_BY_BIOME, MANDATES_PER_ALLOWED_SEKTOR)
 - purge no longer deletes mandates
-- delete or rewrite future plans built on mandates (plan_indicate_conflicting_mandates, plan_player_level)

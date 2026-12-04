@@ -1,6 +1,6 @@
 Player can construct research buildings (e.g. Laboratory).
 These export ScientificDiscovery resource (perhaps improve name).
-On certain levels of scientific discovery, a new set of buildings unlocks for all players which can see them (according to number of completed mandates).
+On certain levels of scientific discovery, a new set of buildings unlocks for all players which can see them (according to their level).
 These new buildings may:
 - be equivalents of old buildings but more efficient
     - consuming less/same & producing same/more

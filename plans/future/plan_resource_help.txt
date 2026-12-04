@@ -1,9 +1,9 @@
 Resources:
-Player can see a resource in mandates or in global imports exports, however they may not know what is it & what buildings consume & produce it.
+Player can see a resource in global imports exports or in score analysis, however they may not know what is it & what buildings consume & produce it.
 A "help" panel would be useful to display information about a resource.
 Points of entry:
 - list
-    - mandate details: on resource click
+    - score analysis popup: on resource click
     - imports/exports (global & my): on resource click
 - map
     - import/export panel: on resource click
