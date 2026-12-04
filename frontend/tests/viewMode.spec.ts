@@ -599,7 +599,7 @@ test("borders the count of incomplete mandates while the player can claim no mor
   await expect(page.locator("#mandate-button")).toHaveScreenshot("mandate-counts-at-cap.png", { maxDiffPixelRatio: 0 });
 });
 
-test("counts nothing beside the icon while the player has claimed no mandate", async ({ page }) => {
+test("counts zero incomplete and zero complete mandates beside the icon while the player has claimed no mandate", async ({ page }) => {
   await page.evaluate(() => localStorage.setItem("mandates", JSON.stringify([
     { number: 1, owner: null, completed: false, criteria: [] },
   ])));
@@ -607,7 +607,7 @@ test("counts nothing beside the icon while the player has claimed no mandate", a
 
   await page.goto("/sektor.html?id=Alpha");
 
-  expect(await page.locator("#mandate-counts").textContent()).toEqual("");
+  expect(await page.locator("#mandate-counts .mandate-count").allTextContents()).toEqual(["0", "0"]);
 });
 
 // Claiming a mandate from the list over the map counts it at once.
@@ -621,7 +621,7 @@ test("counts a mandate claimed from the list of mandates over the map", async ({
   await page.locator("#mandate-panel .mandate-item").click();
   await page.locator("#mandate-claim-button").click();
 
-  expect(await page.locator("#mandate-counts").textContent()).toEqual("2");
+  expect(await page.locator("#mandate-counts .mandate-count").allTextContents()).toEqual(["2", "0"]);
 });
 
 // Over the map the player is building towards their own mandates, so the list opens on those.

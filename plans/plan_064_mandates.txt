@@ -240,11 +240,11 @@ Examples:
         - number of incomplete mandates
             - white bold
             - dark red background
-            - hidden if 0
+            - displayed even if 0
         - number of complete mandates
             - white
             - dark green background
-            - hidden if 0
+            - displayed even if 0
         - number of claimed mandates
             - white
             - no background

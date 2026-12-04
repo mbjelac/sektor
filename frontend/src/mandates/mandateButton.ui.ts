@@ -85,9 +85,8 @@ function showMandatePanel(mandateButton: HTMLElement) {
 }
 
 // Beside the icon the player reads how many of their mandates are not completed yet, on red, and how
-// many are, on green. A count of nothing is left out, and a player who has claimed nothing is shown the
-// icon alone. A player who works on as many mandates as they may sees the red count bordered in bright
-// red, as they cannot claim any more.
+// many are, on green. Both counts are shown even when they are 0. A player who works on as many mandates
+// as they may sees the red count bordered in bright red, as they cannot claim any more.
 export function showMandateCounts() {
   const counts = document.getElementById("mandate-counts");
   if (!counts) return;
@@ -100,8 +99,8 @@ export function showMandateCounts() {
     : "mandate-count-incomplete mandate-count-at-cap";
 
   counts.replaceChildren(
-    ...(incomplete > 0 ? [createCount(incompleteClassName, incomplete, "Incomplete mandates")] : []),
-    ...(complete > 0 ? [createCount("mandate-count-complete", complete, "Complete mandates")] : []),
+    createCount(incompleteClassName, incomplete, "Incomplete mandates"),
+    createCount("mandate-count-complete", complete, "Complete mandates"),
   );
 }
 
