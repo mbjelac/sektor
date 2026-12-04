@@ -1,2 +1,14 @@
 Introduction for 1st time players: What is the player doing, in what context & why.
 
+Placeholders:
+- userDisplayName
+- planetName
+
+#1 When player opens list page, they are introduced to game basics
+- hide all components from list page
+    - except:
+        - planet
+            - hide sektor makrs
+            - hide ore deposit marks
+        - user display name
+        - log out button
