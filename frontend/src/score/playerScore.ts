@@ -23,10 +23,12 @@ export interface ScoredSektor {
 }
 
 // The resources the score weighs sent out and brought in: positive ones, doing good, and negative
-// ones, the waste, doing harm.
+// ones, the waste, doing harm. Some positive ones cost nothing brought in, as nobody can help bringing
+// them in, but are needed all the same, so whoever sends them out covers that need.
 export interface TradableResources {
   positiveResourceNames: string[];
   negativeResourceNames: string[];
+  freeImportResourceNames: string[];
 }
 
 // A player scores by what they give, less what they take. They give by sending out what others bring
@@ -46,7 +48,14 @@ export function playerScore(
   const traders = [player, ...otherTraders];
 
   const positiveResourcePoints = tradableResources.positiveResourceNames
-    .map(resourceName => positiveResourcePointsOf(resourceName, player, traders, otherTraders, scoreParameters))
+    .map(resourceName => positiveResourcePointsOf(
+      resourceName,
+      tradableResources.freeImportResourceNames.includes(resourceName),
+      player,
+      traders,
+      otherTraders,
+      scoreParameters,
+    ))
     .reduce(sum, 0);
   const negativeResourcePoints = tradableResources.negativeResourceNames
     .map(resourceName => negativeResourcePointsOf(resourceName, player, traders, otherTraders, scoreParameters))
@@ -80,16 +89,17 @@ function tradersOf(sektors: ScoredSektor[]): ImportsAndExports[] {
 // goes. Where all who send it out together send out more than others need, each covers a share of
 // the need as large as their share of what is sent out. The rest goes off the planet, earning less,
 // and less again for every unit more. What the player brings in costs them, and more for every unit
-// more.
+// more, unless it is free to bring in.
 function positiveResourcePointsOf(
   resourceName: string,
+  isFreeImport: boolean,
   player: ImportsAndExports,
   traders: ImportsAndExports[],
   otherTraders: ImportsAndExports[],
   scoreParameters: ScoreParameters,
 ): number {
   const playerExport = findThroughputValue(player.exports, resourceName);
-  const playerImport = findThroughputValue(player.imports, resourceName);
+  const playerImport = isFreeImport ? 0 : findThroughputValue(player.imports, resourceName);
   const othersNeed = totalOf(otherTraders, trader => trader.imports, resourceName);
   const allSent = totalOf(traders, trader => trader.exports, resourceName);
 

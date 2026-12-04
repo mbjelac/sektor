@@ -126,6 +126,12 @@ Levels unlock things in game:
         - use white color with star icon in front
         - both icon & value have tooltip "Score"
 - [done] leaderboard not displayed yet: not enough room
+- [done] Construction imports cost no points
+    - every built building takes in Construction as much as it is big, for as long as it stands
+    - no building produces Construction, so its import cannot be avoided
+        - penalised with increasing returns, it made every building added cost more than the one before, whatever it does
+    - Construction still counts as needed by the player who brings it in
+        - so a future building producing Construction earns covered export points for supplying others' buildings
 
 #2 [done] Player reaches levels by score
 - [done] levels & their thresholds are configuration, in assets/levels.md

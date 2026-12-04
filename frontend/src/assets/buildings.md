@@ -342,7 +342,7 @@ Water 10
 ## Properties
 
 mandatesNeeded=2
-levelNeeded=2
+levelNeeded=1
 
 ## Tags
 
@@ -446,7 +446,7 @@ Sewage 6
 ## Properties
 
 mandatesNeeded=4
-levelNeeded=3
+levelNeeded=1
 
 ## Tags
 
@@ -471,7 +471,7 @@ Sewage 2
 ## Properties
 
 mandatesNeeded=4
-levelNeeded=3
+levelNeeded=1
 
 ## Tags
 
@@ -521,7 +521,7 @@ OreUranium uranium
 ## Properties
 
 mandatesNeeded=7
-levelNeeded=5
+levelNeeded=1
 showFloor=false
 pollutionArea=3
 poolSize=4
@@ -548,7 +548,7 @@ Metals 10
 ## Properties
 
 mandatesNeeded=7
-levelNeeded=5
+levelNeeded=2
 pollutionArea=4
 
 ## Tags
@@ -608,7 +608,7 @@ Clay 2
 ## Properties
 
 mandatesNeeded=7
-levelNeeded=5
+levelNeeded=1
 poolSize=9
 pollutionArea=3
 
@@ -702,42 +702,40 @@ size=2
 
 ## Function
 
-Name: Social
-Pool: true
+Name: Basic operations
 
-WorkEducational 3
 EnergyElectric 4
 Water 2
 WorkMaintenance 1
 ->
-EducationSocial 10
 Sewage 1
+
+## Function
+
+Name: Social
+Pool: true
+
+WorkEducational 2
+->
+EducationSocial 10
 
 ## Function
 
 Name: Math
 Pool: true
 
-WorkEducational 3
-EnergyElectric 2
-Water 2
-WorkMaintenance 1
+WorkEducational 2
 ->
 EducationMathematical 10
-Sewage 1
 
 ## Function
 
 Name: Technical
 Pool: true
 
-EnergyElectric 2
-Water 2
-WorkEducational 3
-WorkMaintenance 1
+WorkEducational 2
 ->
 EducationTechnical 10
-Sewage 1
 
 ## Tags
 
@@ -746,7 +744,7 @@ education
 ## Properties
 
 mandatesNeeded=10
-levelNeeded=6
+levelNeeded=1
 poolSize=8
 
 # BioReactor
