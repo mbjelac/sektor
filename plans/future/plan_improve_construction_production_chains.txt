@@ -32,7 +32,7 @@ Materials and where they come from:
 - Robotics: new building RoboFab (level 7), from Electronics & Machinery
 - every Construction material comes by level 7, as every building needs Construction: its high end is no endgame only
     - each building comes after the buildings making its inputs
-    - levels 8-9 are left to late energy (see remaining imbalances), level 10 is the finish
+    - levels 8-9 are left to late energy (see production-chain-imbalances.txt), level 10 is the finish
 - OreMineral also from the quarry, on elevations (see plan "quarry")
 
 Pools are for forks, not for consecutive phases:
@@ -40,18 +40,6 @@ Pools are for forks, not for consecutive phases:
 - a step made from another step's output gets its own building
     - feeding one function of a building with another function of the same building is avoided
     - replacing the earlier step's output by all its inputs is no solution either
-
-Remaining imbalances, not covered by this plan (from studying buildings.md):
-- late energy buildings are worse than early ones
-    - WindLoop & SunCatcher: 1 WorkTechnical gives up to 12 EnergyElectric
-    - BioFurnace (level 7): 16 inputs give 20; CoreSplitter (level 9): 13 inputs give 20 & WasteNuclear, besides the whole uranium chain
-- FoodProcessed is needed from level 1 (Habitats, ChildKeep), but FoodProcessor is level 2: every beginner imports it
-- HealthPhysical only from Park (1 per Park) until Gymnasium (level 5): a habitat needs 3 for 1 Hapiness
-- education & work form a loop at level 1 (School, Academy & Habitats need each other's outputs): it can only be started by importing
-- steep conversions: Uranium Mill 31 inputs for 6, FoodProcessor 37 for 12 (& 8 WasteBio), WaterTreatment 30 for 10 Water (& 20 Sewage taken in)
-- WaterTreatment needs 20 Sewage at once: 3-4 habitats' worth, so a small player exports Sewage
-- until level 6 only Composter takes in WasteBio
-- Extractor outside areas rich in ore yields 1-2 for 8-11 inputs
 
 #1 Mineral Refinery makes Regolith
 - new resource Regolith 🧱 in resources.md (already listed, so only check icon & colour)

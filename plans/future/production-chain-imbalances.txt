@@ -1,0 +1,92 @@
+Imbalances in the production chains of buildings.md, sorted by severity, most severe first.
+Studied from buildings.md & resources.md, leaving out what future plans already solve.
+
+How it was judged:
+- every input unit counts the same, whatever the resource
+- outputs depending on location (wind, insolation, soil, groundwater, seawater, ore) give at most about 12
+- a building's level is its levelNeeded, 1 when it has none, or the level a future plan moves it to
+
+Solved by future plans, so left out:
+- Construction consumed by every building, produced by none: Construction Yard (plan "improve construction production chains")
+- Glass, Ceramics, StructuralAlloys & Polymers consumed by nothing: Construction Yard, Laminator, CircuitFab, MachineWorks (same plan)
+- Regolith, Composites, Electronics, Machinery & Robotics neither made nor taken in (same plan)
+- level 4 unlocking nothing: ChemWorks & BioReactor move there (same plan)
+- Metals waiting from level 2 to level 7 for a consumer: Metalurgy & CircuitFab come on level 5 (same plan)
+
+Critical: a chain turned upside down
+
+1. Late energy buildings are worse than early ones
+- WindLoop (level 1) & SunCatcher (level 2): 1 WorkTechnical gives up to 12 EnergyElectric
+- BioFurnace (level 7): 16 inputs give 20
+- CoreSplitter (level 9): 13 inputs give 20 & 2 WasteNuclear, besides the whole uranium chain behind it
+    - Extractor's Uranium pool, Uranium Mill (31 inputs give 6 Uranium), and Nuclear Waste Depot (13 inputs take away 6 WasteNuclear)
+- their only advantage is not depending on location: no wind or sun needed
+- plan "geothermal power" adds one more energy building, but does not say how it compares
+
+High: the start & the progression
+
+2. FoodProcessed is needed from level 1, but made only from level 2
+- Habitats need 3, ChildKeep 2; FoodProcessor is level 2
+- every beginner imports it, and the score charges for it
+
+3. Education & work form a loop at level 1
+- Habitats need EducationGeneral, from School, which needs WorkEducational
+- WorkEducational comes from Habitats' Educators pool, which needs EducationMathematical & EducationSocial, from Academy
+- Academy needs WorkEducational
+- all on level 1, but the loop can only be started by importing, which the score charges for
+
+4. HealthPhysical is scarce until level 5
+- only Park makes it, 1 each, until Gymnasium (level 5, 8 each)
+- a habitat needs 3 for 1 Hapiness: 3 parks per habitat
+
+5. WorkScientific is mostly left over
+- each Scientists pool of Habitats makes 6, but only ChemWorks (level 4) takes any in, 1 each
+    - plan "reforestation" adds a consumer (Treeplot), amount not chosen yet
+- until ChemWorks, it can only be sent off the planet
+
+6. Products wait many levels for their first consumer
+- Uranium: made from level 5 (Uranium Mill), first taken in on level 9 (CoreSplitter)
+- OreUranium: mined from level 1 (Extractor), first taken in on level 5 (Uranium Mill)
+- meanwhile they can only be sent off the planet, at the low uncovered rate
+
+7. Level 8 unlocks no building
+- level 3 unlocks only Arena & MineralFurnace
+
+Medium: costs out of line
+
+8. Steep conversions (inputs : outputs)
+- Uranium Mill: 31 : 6 (5.2)
+- MineralFurnace: Glass or Ceramics 3 : 1 per use of the pool, plus 8 for Basic operations; a full pool of 8 is 32 : 8 (4)
+- FoodProcessor: 37 : 12 FoodProcessed, besides 8 WasteBio (3.1)
+- WaterTreatment: 30 : 10 Water (3), though it also takes away 20 Sewage
+- Metalurgy: 17 : 5 (3.4)
+- Metal Smelter: 23 : 10 (2.3)
+- Mineral Refinery: 4 : 2 per use of the pool, plus 5 for Basic operations; a full pool of 9 is 41 : 18 (2.3)
+- ChildKeep: 19 : 10 Childcare (1.9), besides 6 Sewage
+- ChemWorks: 15 : 8 Chemicals (1.9), besides 2 Sewage
+
+9. Generous outliers, against comparable buildings
+- Arena (level 3): 12 inputs give 20 HealthSocial, where TownSquare (level 2) gives 8 for 5 and Park 3 for 5
+- Library (level 2): 3 inputs give 6 HealthMental, where Park gives 1 for 5
+- Aquaplot (level 2): 5 inputs give up to 12 FoodRaw, where Agriplot (level 1) takes 9 for up to 12
+- BrineWorks (level 6, marine): 8 inputs give up to 6 Chemicals & 3 Minerals, where ChemWorks takes 15 for 8 Chemicals
+- WaterWells: 4 inputs give up to 12 Water, where WaterTreatment takes 30 for 10
+
+10. WaterTreatment needs 20 Sewage at once
+- a habitat makes 6, so it takes 3-4 habitats before it runs
+- a small player sends Sewage out, which the score charges for
+
+11. Few takers for WasteBio early on
+- made by Agriplot (about soil/3), FoodProcessor (8) & Aquaplot
+- taken in only by Composter (5) until BioReactor (level 4, 3) & BioFurnace (level 7, 10)
+- an early food economy sends WasteBio out, which the score charges for
+
+12. Extractor outside areas rich in ore
+- its pools take 8-11 inputs, and ground not rich in ore holds 1-2
+- possibly meant: ore is worth mining only where the planet is rich in it
+- plan "quarry" gives OreMineral on elevations, but not OreMetal or OreUranium
+
+Low: probably as meant
+
+13. Resources made but taken in by no function
+- ElectricResonance (Resonator) & ImportExport (SkyTower): both are capacities, not consumed by functions
