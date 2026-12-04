@@ -1,0 +1,89 @@
+The supply chain model in buildings.md has imbalances: resources consumed but not produced, products nobody consumes, late buildings worse than early ones.
+Before tuning the score numbers, the chains themselves need to make sense.
+
+Construction:
+- every built building takes in Construction as much as it is big, for as long as it stands
+- no building produces Construction, so every sektor imports it, all game long
+    - the score lets it in for free (see plan "replace mandates with score"), but it is still a need nobody can cover
+- one Construction Yard produces Construction, from three levels of materials, each a pooled function
+    - Basic: Regolith, Clay, Silica
+    - Advanced: StructuralAlloys, Glass, Ceramics, Polymers
+    - High-tech: Composites, Electronics, Machinery, Robotics
+    - higher materials give more Construction per use of the pool
+        - moving the pool from basic to advanced to high-tech raises a yard's output without building more yards
+    - a pooled function is done no times until the player gives it part of the pool, so a level whose materials the player lacks stands idle, without starving
+    - the materials themselves come with levels, so they gate the functions: no level per function needed
+        - a player buying higher materials from others can use them early, which makes demand for them
+    - a beginner can supply Construction from the start, and climbing the chains pays
+- the yard gives a consumer to products which had none: Glass, Ceramics, StructuralAlloys, Polymers
+- a yard earns covered export points by supplying other players' buildings
+
+Materials and where they come from:
+- Regolith: hardened & processed rock, a new pool of Mineral Refinery (level 1)
+    - Mineral Refinery then makes all the materials of the yard's Basic function: Regolith, Clay, Silica
+    - Minerals are a low-grade resource, not a Construction material
+- Glass, Ceramics: MineralFurnace, moved from level 7 to level 3 [done]
+- StructuralAlloys: Metalurgy (level 7)
+- Polymers: BioReactor (level 6)
+- Composites: a new building, from Polymers, Glass & Chemicals
+- Machinery: a new building, from StructuralAlloys, Metals & Electronics
+- Electronics: a new building
+- Robotics: a new building, RoboFab, from Electronics & Machinery
+- OreMineral also from the quarry, on elevations (see plan "quarry")
+
+Pools are for forks, not for consecutive phases:
+- a pool lets a building make one of several alternatives from similar inputs (e.g. Mineral Refinery: Minerals, Silica, Clay)
+- a step made from another step's output gets its own building
+    - feeding one function of a building with another function of the same building is avoided
+    - replacing the earlier step's output by all its inputs is no solution either
+
+Remaining imbalances, not covered by this plan (from studying buildings.md):
+- late energy buildings are worse than early ones
+    - WindLoop & SunCatcher: 1 WorkTechnical gives up to 12 EnergyElectric
+    - BioFurnace (level 7): 16 inputs give 20; CoreSplitter (level 9): 13 inputs give 20 & WasteNuclear, besides the whole uranium chain
+- FoodProcessed is needed from level 1 (Habitats, ChildKeep), but FoodProcessor is level 2: every beginner imports it
+- HealthPhysical only from Park (1 per Park) until Gymnasium (level 5): a habitat needs 3 for 1 Hapiness
+- education & work form a loop at level 1 (School, Academy & Habitats need each other's outputs): it can only be started by importing
+- steep conversions: Uranium Mill 31 inputs for 6, FoodProcessor 37 for 12 (& 8 WasteBio), WaterTreatment 30 for 10 Water (& 20 Sewage taken in)
+- WaterTreatment needs 20 Sewage at once: 3-4 habitats' worth, so a small player exports Sewage
+- until level 6 only Composter takes in WasteBio
+- Extractor outside areas rich in ore yields 1-2 for 8-11 inputs
+
+#1 Mineral Refinery makes Regolith
+- new resource Regolith 🧱 in resources.md (already listed, so only check icon & colour)
+- Mineral Refinery gets a new pool function Regolith
+    - inputs: Minerals, EnergyElectric, WorkMaintenance (amounts to be chosen)
+    - output: Regolith
+- Minerals are no Construction material themselves
+
+#2 A new building makes Composites
+- name to be chosen
+- one function: Composites, from Polymers, Glass & Chemicals (amounts to be chosen)
+- BioReactor stays as it is: one function, Polymers
+- level to be chosen, after BioReactor (level 6)
+
+#3 A new building makes Machinery
+- name to be chosen
+- one function: Machinery, from StructuralAlloys, Metals & Electronics (amounts to be chosen)
+- Metalurgy stays as it is: one function, StructuralAlloys
+- level to be chosen, after Metalurgy (level 7) & the building making Electronics
+
+#4 A new building makes Electronics
+- name to be chosen
+- one function: Electronics, from Silica, Metals, Polymers, Chemicals & WorkEngineering (amounts to be chosen)
+- level to be chosen, around 8
+
+#5 RoboFab makes Robotics
+- new building RoboFab
+- one function: Robotics, from Electronics, Machinery & WorkScientific (amounts to be chosen)
+- level to be chosen, around 9: after the buildings making Electronics & Machinery
+
+#6 Construction Yard supplies Construction
+- new building Construction Yard, level 1
+- possibly a Basic operations function, not pooled, like Mineral Refinery & MineralFurnace have
+- three pooled functions, each outputting Construction:
+    - Basic: Regolith, Clay, Silica
+    - Advanced: StructuralAlloys, Glass, Ceramics, Polymers
+    - High-tech: Composites, Electronics, Machinery, Robotics
+- the higher the function, the more Construction per use of the pool
+- pool size, amounts, size & graphics to be chosen
