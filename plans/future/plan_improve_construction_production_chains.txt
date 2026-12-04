@@ -19,16 +19,20 @@ Construction:
 - a yard earns covered export points by supplying other players' buildings
 
 Materials and where they come from:
-- Regolith: hardened & processed rock, a new pool of Mineral Refinery (level 1)
+- Regolith: hardened & processed rock, a new pool of Mineral Refinery (level 1), from OreMineral
     - Mineral Refinery then makes all the materials of the yard's Basic function: Regolith, Clay, Silica
     - Minerals are a low-grade resource, not a Construction material
 - Glass, Ceramics: MineralFurnace, moved from level 7 to level 3 [done]
-- StructuralAlloys: Metalurgy (level 7)
-- Polymers: BioReactor (level 6)
-- Composites: a new building, from Polymers, Glass & Chemicals
-- Machinery: a new building, from StructuralAlloys, Metals & Electronics
-- Electronics: a new building
-- Robotics: a new building, RoboFab, from Electronics & Machinery
+- Chemicals: ChemWorks, moved from level 5 to level 4
+- Polymers: BioReactor, moved from level 6 to level 4
+- StructuralAlloys: Metalurgy, moved from level 7 to level 5
+- Composites: new building Laminator (level 5), from Polymers, Glass & Chemicals
+- Electronics: new building CircuitFab (level 5), from Silica, Metals, Polymers & Chemicals
+- Machinery: new building MachineWorks (level 6), from StructuralAlloys, Metals & Electronics
+- Robotics: new building RoboFab (level 7), from Electronics & Machinery
+- every Construction material comes by level 7, as every building needs Construction: its high end is no endgame only
+    - each building comes after the buildings making its inputs
+    - levels 8-9 are left to late energy (see remaining imbalances), level 10 is the finish
 - OreMineral also from the quarry, on elevations (see plan "quarry")
 
 Pools are for forks, not for consecutive phases:
@@ -52,33 +56,89 @@ Remaining imbalances, not covered by this plan (from studying buildings.md):
 #1 Mineral Refinery makes Regolith
 - new resource Regolith 🧱 in resources.md (already listed, so only check icon & colour)
 - Mineral Refinery gets a new pool function Regolith
-    - inputs: Minerals, EnergyElectric, WorkMaintenance (amounts to be chosen)
+    - inputs: OreMineral, EnergyElectric, Water, WorkMaintenance (amounts to be chosen)
+        - like the Minerals, Silica & Clay pools: Regolith is one more fork of the same ore, not made of Minerals
     - output: Regolith
 - Minerals are no Construction material themselves
 
-#2 A new building makes Composites
-- name to be chosen
-- one function: Composites, from Polymers, Glass & Chemicals (amounts to be chosen)
-- BioReactor stays as it is: one function, Polymers
-- level to be chosen, after BioReactor (level 6)
+#2 The materials chain unlocks earlier
+- ChemWorks: levelNeeded 5 becomes 4
+- BioReactor: levelNeeded 6 becomes 4
+- Metalurgy: levelNeeded 7 becomes 5
+- BrineWorks & Fertilizatron stay on level 6
+- fills level 4, which unlocks nothing now
 
-#3 A new building makes Machinery
-- name to be chosen
-- one function: Machinery, from StructuralAlloys, Metals & Electronics (amounts to be chosen)
-- Metalurgy stays as it is: one function, StructuralAlloys
-- level to be chosen, after Metalurgy (level 7) & the building making Electronics
+#3 Laminator makes Composites
+- new building:
+    # Laminator
+    ## Construction
+    size=2
+    ## Function
+    Polymers 3
+    Glass 2
+    Chemicals 1
+    EnergyElectric 4
+    WorkTechnical 2
+    ->
+    Composites 4
+    ## Properties
+    levelNeeded=5
+    pollutionArea=1
+    ## Tags
+    industry
+- fibreglass: polymer resin, glass fibre, chemicals to bond them
+- 12 inputs give 4
 
-#4 A new building makes Electronics
-- name to be chosen
-- one function: Electronics, from Silica, Metals, Polymers, Chemicals & WorkEngineering (amounts to be chosen)
-- level to be chosen, around 8
+#4 CircuitFab makes Electronics
+- new building:
+    # CircuitFab
+    ## Construction
+    size=2
+    ## Function
+    Silica 3
+    Metals 1
+    Polymers 1
+    Chemicals 2
+    EnergyElectric 6
+    WorkEngineering 2
+    WorkTechnical 1
+    ->
+    Electronics 4
+    ## Properties
+    levelNeeded=5
+    pollutionArea=1
+    ## Tags
+    industry
+- silicon chips, metal wiring, polymer casings, chemicals for etching
+- 16 inputs give 4
 
-#5 RoboFab makes Robotics
-- new building RoboFab
+#5 MachineWorks makes Machinery
+- new building:
+    # MachineWorks
+    ## Construction
+    size=3
+    ## Function
+    StructuralAlloys 3
+    Metals 2
+    Electronics 1
+    EnergyElectric 6
+    WorkTechnical 2
+    WorkEngineering 2
+    ->
+    Machinery 3
+    ## Properties
+    levelNeeded=6
+    pollutionArea=2
+    ## Tags
+    industry
+- heavy industry, so big & polluting far, like Metal Smelter
+- 16 inputs give 3
+
+#6 RoboFab makes Robotics
+- new building RoboFab, level 7
 - one function: Robotics, from Electronics, Machinery & WorkScientific (amounts to be chosen)
-- level to be chosen, around 9: after the buildings making Electronics & Machinery
 
-#6 Construction Yard supplies Construction
+#7 Construction Yard supplies Construction
 - new building Construction Yard, level 1
 - possibly a Basic operations function, not pooled, like Mineral Refinery & MineralFurnace have
 - three pooled functions, each outputting Construction:
@@ -86,4 +146,5 @@ Remaining imbalances, not covered by this plan (from studying buildings.md):
     - Advanced: StructuralAlloys, Glass, Ceramics, Polymers
     - High-tech: Composites, Electronics, Machinery, Robotics
 - the higher the function, the more Construction per use of the pool
+    - enough more that climbing the chains pays: the higher materials take ever more inputs per unit (Laminator 3, CircuitFab 4, MachineWorks about 5)
 - pool size, amounts, size & graphics to be chosen
