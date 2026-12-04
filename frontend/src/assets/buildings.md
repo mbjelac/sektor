@@ -889,7 +889,7 @@ Ceramics 1
 ## Properties
 
 mandatesNeeded=14
-levelNeeded=7
+levelNeeded=3
 poolSize=8
 
 ## Tags
