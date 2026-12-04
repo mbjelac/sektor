@@ -13,98 +13,48 @@ test("renders empty grid of floors", async ({ page }) => {
   await expectMapScreenshot(page, "empty-grid");
 });
 
-// A building needing more mandates completed than the player has completed stands in their toolbar
-// as unavailable, while every building needing none stands in it as available. TestTower needs 5.
-test("shows a building needing more mandates than the player has completed as unavailable", async ({ page }) => {
+// A building needing more mandates completed than the player has completed is not shown in their
+// toolbar, while every building needing none is. TestTower needs 5.
+test("hides a building needing more mandates than the player has completed", async ({ page }) => {
   await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
 
-  expect(await getBuildingAvailability(page, ["TestTower", "TestHouse"]))
-    .toEqual([{ name: "TestTower", isUnavailable: true }, { name: "TestHouse", isUnavailable: false }]);
+  expect(await getBuildingVisibility(page, ["TestTower", "TestHouse"]))
+    .toEqual([{ name: "TestTower", isShown: false }, { name: "TestHouse", isShown: true }]);
 });
 
-// Once the player has completed the 5 mandates TestTower needs, it stands in their toolbar as available.
-test("shows a building as available once the player has completed as many mandates as it needs", async ({ page }) => {
-  await page.evaluate(() => localStorage.setItem("mandates", JSON.stringify(
-    Array.from({ length: 5 }, (_, index) => ({ number: index + 1, owner: "Tester", completed: true, criteria: [] }))
-  )));
+// Once the player has completed the 5 mandates TestTower needs, it is shown in their toolbar.
+test("shows a building once the player has completed as many mandates as it needs", async ({ page }) => {
+  await storeCompletedMandates(page, 5);
   await page.reload();
   await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
 
-  expect(await getBuildingAvailability(page, ["TestTower"])).toEqual([{ name: "TestTower", isUnavailable: false }]);
+  expect(await getBuildingVisibility(page, ["TestTower"])).toEqual([{ name: "TestTower", isShown: true }]);
 });
 
-// An unavailable building carries a small white padlock, outlined in black, in the bottom right corner
-// of its picture, followed by how many more mandates it needs, its name clear beneath.
-test("puts a padlock on an unavailable building in the toolbar", async ({ page }) => {
-  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
-  await page.locator('.building-item[data-building-name="TestTower"]').scrollIntoViewIfNeeded();
-
-  await expectScreenshot(page, "building-unavailable", '.building-item[data-building-name="TestTower"]');
-});
-
-// An unavailable building can be picked, but clicking the map with it puts nothing up: the sektor
-// still has no building, and the tool stays in hand.
-test("puts nothing up when the map is clicked with an unavailable building picked", async ({ page }) => {
+// Giving up one of the 5 completed mandates TestTower needs, with TestTower picked, takes it out of the
+// toolbar and out of the player's hand.
+test("hides and lets go of a picked building once the player no longer has completed the mandates it needs", async ({ page }) => {
+  await storeCompletedMandates(page, 5);
+  await page.reload();
   await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
   await page.locator('.building-item[data-building-name="TestTower"]').click();
-  const canvas = page.locator("#canvas-container > canvas");
-  const box = await canvas.boundingBox();
 
-  await canvas.click({ position: { x: box!.width / 2, y: box!.height / 2 } });
-  await page.waitForTimeout(200);
+  await page.locator("#mandate-button").click();
+  await page.locator('#mandate-panel .mandate-filter-button[data-mandate-filter="own"]').click();
+  await page.locator('#mandate-panel .mandate-item[data-mandate-number="1"]').click();
+  await page.locator("#mandate-abandon-button").click();
 
   expect({
+    visibility: await getBuildingVisibility(page, ["TestTower"]),
     selectedTools: await getSelectedToolNames(page),
-    buildings: await page.locator('#sektor-stats .sektor-stat:has([data-title="Buildings"]) .sektor-stat-value').textContent(),
-  }).toEqual({ selectedTools: ["TestTower"], buildings: "0 %" });
+  }).toEqual({ visibility: [{ name: "TestTower", isShown: false }], selectedTools: [] });
 });
 
-// An unavailable building picked shows its panel as any other, with a word under its name of how many
-// more mandates it needs: TestTower needs 5, and the player has completed 2.
-test("tells under the name in the panel of an unavailable building how many more mandates it needs", async ({ page }) => {
-  await page.evaluate(() => localStorage.setItem("mandates", JSON.stringify(
-    Array.from({ length: 2 }, (_, index) => ({ number: index + 1, owner: "Tester", completed: true, criteria: [] }))
-  )));
-  await page.reload();
-  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
-
-  await page.locator('.building-item[data-building-name="TestTower"]').click();
-
-  expect(await page.locator("#toolbar-function-panel").evaluate(panel => ({
-    afterTitle: panel.querySelector(".fp-title")!.nextElementSibling!.id,
-    message: panel.querySelector("#toolbar-unavailable-message")!.textContent,
-    boldCount: panel.querySelector("#toolbar-unavailable-message b")!.textContent,
-    title: panel.querySelector(".fp-title")!.textContent,
-  }))).toEqual({
-    afterTitle: "toolbar-unavailable-message",
-    message: "Unavailable. 3 more mandates needed.",
-    boldCount: "3",
-    title: "TestTower",
-  });
-});
-
-test("shows the panel of an unavailable building with the word of how many more mandates it needs", async ({ page }) => {
-  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
-
-  await page.locator('.building-item[data-building-name="TestTower"]').click();
-
-  await expectScreenshot(page, "unavailable-building-panel", "#toolbar-function-panel");
-});
-
-// TestTower needs 5 mandates and the player has completed 2, so 3 more stand beside its padlock.
-test("tells beside the padlock of an unavailable building how many more mandates it needs", async ({ page }) => {
-  await page.evaluate(() => localStorage.setItem("mandates", JSON.stringify(
-    Array.from({ length: 2 }, (_, index) => ({ number: index + 1, owner: "Tester", completed: true, criteria: [] }))
-  )));
-  await page.reload();
-  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
-
-  expect(await page.locator('.building-item[data-building-name="TestTower"] .building-lock-count').evaluate(count => ({
-    text: count.textContent,
-    color: getComputedStyle(count).color,
-    weight: getComputedStyle(count).fontWeight,
-  }))).toEqual({ text: "3", color: "rgb(255, 255, 255)", weight: "700" });
-});
+async function storeCompletedMandates(page: Page, completedMandateCount: number) {
+  await page.evaluate(count => localStorage.setItem("mandates", JSON.stringify(
+    Array.from({ length: count }, (_, index) => ({ number: index + 1, owner: "Tester", completed: true, criteria: [] }))
+  )), completedMandateCount);
+}
 
 // Alpha is the player's, who has completed some mandates already and holds some asking for Wood sent
 // out, at least 3 by the first and at least 1 by any other, which the processor's 3 Wood complete once
@@ -138,11 +88,11 @@ test("tells of a building unlocked by a mandate completed on the map in a notifi
   expect({
     notifications: await page.locator(".notification-text").allTextContents(),
     dialogCount: await page.locator("#functions-unlocked-dialog").count(),
-    towerUnavailable: await page.locator('.building-item[data-building-name="TestTower"]').evaluate(item => item.classList.contains("building-unavailable")),
+    towerShown: await page.locator('.building-item[data-building-name="TestTower"]').isVisible(),
   }).toEqual({
     notifications: ["functionsUnlocked"],
     dialogCount: 0,
-    towerUnavailable: false,
+    towerShown: true,
   });
 });
 
@@ -331,10 +281,10 @@ test("tells of a building unlocked by a mandate completed by claiming it on the 
 
   expect({
     notifications: await page.locator(".notification-text").allTextContents(),
-    towerUnavailable: await page.locator('.building-item[data-building-name="TestTower"]').evaluate(item => item.classList.contains("building-unavailable")),
+    towerShown: await page.locator('.building-item[data-building-name="TestTower"]').isVisible(),
   }).toEqual({
     notifications: ["functionsUnlocked"],
-    towerUnavailable: false,
+    towerShown: true,
   });
 });
 
@@ -342,11 +292,11 @@ async function showUnlockedFunctions(page: Page) {
   await page.locator(".notification-details-button").click();
 }
 
-// Whether each building named stands in the toolbar as unavailable.
-function getBuildingAvailability(page: Page, buildingNames: string[]) {
+// Whether each building named is shown in the toolbar. All of them have the tag the toolbar opens on.
+function getBuildingVisibility(page: Page, buildingNames: string[]) {
   return page.evaluate(names => names.map(name => ({
     name,
-    isUnavailable: document.querySelector(`.building-item[data-building-name="${name}"]`)!.classList.contains("building-unavailable"),
+    isShown: !document.querySelector<HTMLElement>(`.building-item[data-building-name="${name}"]`)!.hidden,
   })), buildingNames);
 }
 
@@ -418,6 +368,7 @@ test("displays the destruction tool above the buildings having a selected buildi
   await expectScreenshot(page, "building-tag-filtered", "#construction-panel");
 });
 
+// TestTower has the tag too, but needs mandates the player has not completed.
 test("selects the first building tag at the start, displaying only buildings having it", async ({ page }) => {
   await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
 
@@ -430,7 +381,7 @@ test("selects the first building tag at the start, displaying only buildings hav
 
   expect({ selectedBuildingTags, shownBuildingNames }).toEqual({
     selectedBuildingTags: ["food"],
-    shownBuildingNames: ["Destroy", "TestFactory", "TestMine", "TestHouse", "TestProcessor", "TestRefinery", "TestWorkshop", "TestClinic", "TestCarer", "TestReactor", "TestTower", "TestHabitat", "TestHub", "TestKiln"],
+    shownBuildingNames: ["Destroy", "TestFactory", "TestMine", "TestHouse", "TestProcessor", "TestRefinery", "TestWorkshop", "TestClinic", "TestCarer", "TestReactor", "TestHabitat", "TestHub", "TestKiln"],
   });
 });
 

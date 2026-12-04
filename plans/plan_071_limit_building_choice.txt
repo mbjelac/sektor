@@ -52,29 +52,20 @@ Leaderboard:
     - e.g. a building becomes locked again because the score dropped: its mandates stay claimed, the player may abandon them
 - [done] consequence: as buildings are unlocked, mandates for their outputs appear, so unlocking widens the mandates a player can attempt
 
-#2 [done] Construction toolbar shows unavailable buildings as locked
+#2 [done] Construction toolbar shows only available buildings
 - [done] buildings.md building Properties section has optional variable mandatesNeeded with an integer value
     - e.g. mandatesNeeded=7
     - if absent, assume 0
-- [done] a building is normally visible in the construction toolbar only if the player's number of completed mandates is equal to or greater than the building's mandatesNeeded
-- [done] if number of completed mandates is less than a building's mandagtesNeeded, toolbar displays building as unavailable
-    - with overlay
-        - padlock icon: heroicons lock-closed, solid, white with black outline, small, in bottom right corner of building image
-        - building name clearly visible
-- [done] when unavailable building selected, clicking on map square does nothing
+- [done] a building is visible in the construction toolbar only if the player's number of completed mandates is equal to or greater than the building's mandatesNeeded
+- [done] if number of completed mandates is less than a building's mandatesNeeded, the building is not shown in the toolbar
+    - also when the number drops while the player is on the map: the building disappears from the toolbar
+        - if it was selected, it is deselected
 
-#3 [done] Player informed of needed mandates for an unavailable building
-- [done] if player clicks unavailable building
-    - display building function panel normally
-    - below building title in function panel display message
-        - white text
-        - thin red border
-        - text: "Unavailable. <X> more mandates needed."
-        - X = mandatesNeeded - current player completed mandates
-        - X is bold
-- [done] building overlay in toolbar also displays X
-    - next to padlock icon
-    - white, bold
+#3 [done] No locked buildings displayed
+- [done] unavailable buildings are never shown, so there is nothing to display for them
+    - no padlock icon or mandates-needed count in toolbar
+    - no "Unavailable. <X> more mandates needed." message in function panel
+    - padlock icon is not used anywhere, remove it
 
 #4 [done] Player is notified when a building is unlocked by change in map
 - [done] when a player constructs a building, destroys a buildings, modifies building multipliers or performs any change to sektor state

@@ -6,7 +6,7 @@ import {parseCommands} from "../../../shared/parseCommands";
 import {BakedBodies, bakeCommands, drawBakedBodies} from "../../../shared/bakeCommands";
 import {withoutDepthWrites} from "../../../shared/applyCommands";
 import {BLOCK_SIZE} from "../../../shared/constants";
-import {initToolbar, updateToolbarAvailability, getSelectedBuilding, isSelectedBuildingUnavailable, onBuildingSelected, deselectBuilding, getBuildingCode, getBuildingVariantNumber, DESTRUCTION_TOOL} from "./buildingToolbar.ui";
+import {initToolbar, updateToolbarAvailability, getSelectedBuilding, onBuildingSelected, deselectBuilding, getBuildingCode, getBuildingVariantNumber, DESTRUCTION_TOOL} from "./buildingToolbar.ui";
 import { BuildingLocation, BuildingResourceAmounts, Location, Sektor, SektorState } from "./Sektor";
 import { buildingDefinitions, everyBuildingDefinition } from "./buildings/buildings";
 import {showBuildingPanel, hideBuildingPanel} from "./buildings/buildingPanel.ui";
@@ -1504,10 +1504,6 @@ const sektorUi = (p: p5) => {
       }
       return;
     }
-
-    // A building the player has not completed enough mandates for can be picked to be looked at, but
-    // does not go up.
-    if (isSelectedBuildingUnavailable()) return;
 
     // The buildings of a sektor belonging to somebody else are there to be looked at, so a
     // player without the sektor is told why the one they picked does not go up.
