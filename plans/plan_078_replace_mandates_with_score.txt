@@ -124,10 +124,11 @@ Levels unlock things in game:
     - list page & map
     - in upper right corner next to username (after mandates)
         - use white color with star icon in front
+        - both icon & value have tooltip "Score"
 - [done] leaderboard not displayed yet: not enough room
 
 #2 Player reaches levels by score
-- levels & their thresholds are configuration, in assets/levels.md
+- [done] levels & their thresholds are configuration, in assets/levels.md
     - reuse the existing levels.md, levels.test.md, parseLevels.ts & playerLevel.ts
     - line format: <level> <threshold> <sektor allowance>
         - sektor allowance is used from #4 on
@@ -139,14 +140,16 @@ Levels unlock things in game:
         - 10 900 10
     - a score below the first threshold, also a negative one, is level 1
     - tweaked later, like H, L, P, D & I
-- player reaches levels by score (see "Levels")
+- [done] player reaches levels by score (see "Levels")
     - level thresholds are compared to the rounded score, so the score the player sees is the one that counts
     - highest reached level stored on the player
     - level never drops, even if the score drops
-- display the player's level
+- [done] display the player's level
     - in upper right corner next to username (after score)
         - use gold color, heavy bold text
-- levels unlock nothing yet: mandates keep unlocking as now
+        - put trophy heroicon infront of level value, also gold
+            - both icon & value have tooltip "Level"
+- [done] levels unlock nothing yet: mandates keep unlocking as now
 
 #3 Polar biomes are worth settling
 - tundra & taiga have as much groundwater as their temperate counterparts
