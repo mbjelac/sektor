@@ -20,12 +20,12 @@ How a player progresses:
 Diminishing returns:
 - marked below as D(x)
 - D grows with x, but each next unit is worth less than the previous one
-- e.g. square root, logarithm, or a capped curve: the function is to be chosen & tuned
+- e.g. square root, logarithm, or a capped curve: the function is a configuration parameter
 
 Increasing returns:
 - marked below as I(x), the opposite of D(x)
 - I grows with x, and each next unit costs more than the previous one
-- e.g. square, or a curve steepening past some amount: the function is to be chosen & tuned
+- e.g. x × (1 + x / K): close to linear for small amounts, steepening as the amount grows: the function is a configuration parameter
 
 Score formula:
 - score = plus - minus
@@ -50,6 +50,7 @@ Score formula:
         - already computed: each forest outputs EcosystemSupport, reduced by pollution of its ground
         - a forest sektor becomes an asset: keep it intact for points, or clear it for space & lose them
         - D limits land banking: claiming forest sektors & building nothing
+        - forests planted later (see plan "reforestation") count the same way, through their EcosystemSupport
 - minus:
     - positive resources, per resource: I(net imports) × P
         - small imports cost little: a beginner, or a player's newly claimed sektor, is barely penalised
@@ -100,19 +101,16 @@ Levels unlock things in game:
     - a new sektor at first adds imports before it pays off, but small imports cost little (see I in "Score formula")
     - imports of the new sektor covered by the player's other sektors net out & cost nothing
 
-Open questions:
-- the diminishing returns function D
-- the increasing returns function I, and at what amount of imports a further import costs more than H
-- values of H, L & P
-- number of levels & their thresholds
-- what each level unlocks
-- whether forests can be planted again (see plan "reforestation")
-- existing players: their first level is computed from their score, so they may lose things unlocked by mandates
-    - acceptable, or purge before switching
-
 #1 Player has a score calculated by formula
 - implement the score formula (see "Score formula"), next to working mandates
     - mandates keep working & keep unlocking as now
+- H, L, P, D & I are configuration parameters
+    - implemented with initial values: H = 1, L = 0.2, P = 0.5, D = square root, I(x) = x × (1 + x / 50)
+        - with these, a further import costs 0.5 + x / 50 points: below H up to 25 units of a resource, above it beyond
+        - not I = square: a further import would cost x points, more than H from the first unit, so trade would never pay
+    - tuned later, independently of these features: the game is not deployed yet
+- score is rounded to an integer
+    - only the final score is rounded: all its parts are summed unrounded
 - score of every player is recalculated whenever any sektor changes, not only the player's own
     - covered exports depend on other players' imports
 - display the player's score
@@ -122,7 +120,20 @@ Open questions:
 - leaderboard not displayed yet: not enough room
 
 #2 Player reaches levels by score
+- levels & their thresholds are configuration, in assets/levels.md
+    - reuse the existing levels.md, levels.test.md, parseLevels.ts & playerLevel.ts
+    - line format: <level> <threshold> <sektor allowance>
+        - sektor allowance is used from #4 on
+    - initial values: 10 levels, 100 points apart
+        - 1 0 1
+        - 2 100 2
+        - 3 200 3
+        - ...
+        - 10 900 10
+    - a score below the first threshold, also a negative one, is level 1
+    - tweaked later, like H, L, P, D & I
 - player reaches levels by score (see "Levels")
+    - level thresholds are compared to the rounded score, so the score the player sees is the one that counts
     - highest reached level stored on the player
     - level never drops, even if the score drops
 - display the player's level
@@ -143,12 +154,37 @@ Open questions:
 - popup shows the player's totals for each impact & the points they bring
     - the score is not a sum of sektor scores: imports & exports are netted across the player's sektors, and D & I are applied to the totals
     - so per sektor, the popup shows amounts of each impact; points are shown for the totals
-- needed to tune H, L, P, D & I, and to let the player see what to improve
+- player sees which impacts bring or cost the most points, and so what to improve
 
 #4 Levels unlock things in game instead of mandates
 - buildings, biomes & sektor allowance unlocked by level instead of completed mandates (see "Levels unlock things in game")
-- every level raises sektor allowance by one
-    - level 1: 1 sektor, level 2: 2 sektors, ...
+- buildings: buildings.md building Properties section has optional variable levelNeeded with an integer value
+    - e.g. levelNeeded=3
+    - if absent, assume 0: available from the start
+    - a building is offered in the toolbar only if the player's level is equal to or greater than its levelNeeded
+    - initial values guessed from current mandatesNeeded, tweaked later:
+        - mandatesNeeded 2: levelNeeded 2
+        - mandatesNeeded 4: levelNeeded 3
+        - mandatesNeeded 7: levelNeeded 5
+        - mandatesNeeded 10: levelNeeded 6
+        - mandatesNeeded 14: levelNeeded 7
+        - mandatesNeeded 18: levelNeeded 9
+    - mandatesNeeded stays until #5
+- biomes: new assets/biomes.md lists all biomes, one per line
+    - line format: <icon> <name> <minLevel>
+    - also biomes.test.md for test mode, like other asset files
+    - a biome is open to the player only if the player's level is equal to or greater than its minLevel
+    - initial values, same order as current MANDATES_REQUIRED_BY_BIOME, tweaked later:
+        - 🌾 Grassland 0
+        - 🌿 Savanna 0
+        - 🌳 Forest 2
+        - 🌴 Jungle 2
+        - 🌊 Marine 4
+        - 🌱 Tundra 6
+        - 🌲 Taiga 6
+        - 🏜 Desert 8
+- sektor allowance: the third column of levels.md (see #2)
+    - initial values raise it by one every level: level 1: 1 sektor, level 2: 2 sektors, ...
 - locked buildings & unclaimed sektors of locked biomes are hidden, so they need no message
     - unclaimed sektors of locked biomes stay off the list & unmarked on the planet, as now, but by level
     - remove the locked biome notice in map ("<biome> biome not available.<br><X> more mandates needed.")
@@ -157,12 +193,13 @@ Open questions:
 - the sektor allowance message in list page refers to points instead of mandates
     - "No more sektors allowed.<br>Complete <X> more mandates to increase allowance."
     - becomes: "No more sektors allowed.<br>Score <X> more points to increase allowance."
-    - X is the points needed for the next level, as every level raises allowance
+    - X is the points needed for the next level which raises sektor allowance
+        - with initial values, the next level, as every level raises it
 - popups for unlocked buildings & biomes appear on reaching a level instead of on completing mandates
 
 #5 Remove mandates
 - remove mandate creation, pool, claiming, abandoning, completion
 - remove mandate lists (list page & map), mandate dialog, mandate stats
-- remove mandate-based unlocking (mandatesNeeded, MANDATES_REQUIRED_BY_BIOME, MANDATES_PER_ALLOWED_SEKTOR)
+- remove mandate-based unlocking (mandatesNeeded property & from buildings.md, MANDATES_REQUIRED_BY_BIOME, MANDATES_PER_ALLOWED_SEKTOR)
 - purge no longer deletes mandates
 - delete or rewrite future plans built on mandates (plan_indicate_conflicting_mandates, plan_player_level)
