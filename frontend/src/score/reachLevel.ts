@@ -1,4 +1,4 @@
-import { playerLevel } from "../playerLevel";
+import { firstLevel, playerLevel } from "../playerLevel";
 import { getReachedLevel, saveReachedLevel } from "./reachedLevels.api";
 import { highestLevel } from "./highestLevel";
 
@@ -11,4 +11,11 @@ export function reachLevel(playerName: string | null, score: number | null): num
   const level = highestLevel(getReachedLevel(playerName), playerLevel(score));
   saveReachedLevel(playerName, level);
   return level;
+}
+
+// What a player has unlocked goes by the level they are on: the highest they ever reached, or the first
+// level for a player who never reached one, as one new to the planet, or somebody not logged in.
+export function levelOf(playerName: string | null): number {
+  const reachedLevel = playerName ? getReachedLevel(playerName) : null;
+  return reachedLevel ?? firstLevel();
 }

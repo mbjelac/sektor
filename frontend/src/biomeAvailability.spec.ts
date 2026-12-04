@@ -1,40 +1,30 @@
 import { describe, it, expect } from "vitest";
-import { biomesUnlockedBetween, mandatesMissingForBiome } from "./biomeAvailability";
-import { Mandate } from "./mandates/mandates.api";
+import { biomesUnlockedBetween, isBiomeOpen } from "./biomeAvailability";
+import { BiomeDefinition } from "./parseBiomes";
 
-function mandateOf(owner: string | null, completed: boolean): Mandate {
-  return { number: 1, owner, criteria: [], completed };
-}
+const biomeDefinitions: BiomeDefinition[] = [
+  { biome: "🌵 Dunes", minLevel: 1 },
+  { biome: "🍄 Woods", minLevel: 2 },
+  { biome: "🧊 Ice", minLevel: 2 },
+  { biome: "🌋 Lava", minLevel: 4 },
+];
 
-function completedMandatesOf(owner: string, count: number): Mandate[] {
-  return Array.from({ length: count }, () => mandateOf(owner, true));
-}
-
-describe("mandatesMissingForBiome", () => {
-  // Ada completed 3 mandates.
-  it("counts the mandates still to complete before a sektor of the biome type can be claimed", () => {
-    expect(["🌾 Grassland", "🌳 Forest", "🌊 Marine", "🏜 Desert"].map(biome =>
-      mandatesMissingForBiome(biome, completedMandatesOf("Ada", 3), "Ada"),
-    )).toEqual([0, 0, 1, 5]);
-  });
-
-  it("counts only the player's completed mandates", () => {
-    expect(mandatesMissingForBiome("🌊 Marine", [
-      ...completedMandatesOf("Bea", 4),
-      mandateOf("Ada", false),
-      mandateOf("Ada", true),
-    ], "Ada")).toEqual(3);
+describe("isBiomeOpen", () => {
+  // Ada is on level 2.
+  it("opens a biome type to a player on the level it needs or higher, and one not defined from the start", () => {
+    expect(["🌵 Dunes", "🍄 Woods", "🌋 Lava", "🐚 Shore"].map(biome => isBiomeOpen(biomeDefinitions, biome, 2)))
+      .toEqual([true, true, false, true]);
   });
 });
 
 describe("biomesUnlockedBetween", () => {
-  // From 1 to 4 completed mandates, then from 5 to 6, from 6 to 7, and from 8 down to 1.
-  it("names the biome types opened by the mandates completed, easiest first", () => {
-    expect([[1, 4], [5, 6], [6, 7], [8, 1]].map(([previousCompletedMandateCount, completedMandateCount]) =>
-      biomesUnlockedBetween(previousCompletedMandateCount, completedMandateCount),
+  // From level 1 to 2, then from 2 to 4, from 2 to 3, and from 4 down to 1.
+  it("names the biome types opened by the levels reached, in the order they are defined", () => {
+    expect([[1, 2], [2, 4], [2, 3], [4, 1]].map(([previousLevel, level]) =>
+      biomesUnlockedBetween(biomeDefinitions, previousLevel, level),
     )).toEqual([
-      ["🌳 Forest", "🌴 Jungle", "🌊 Marine"],
-      ["🌱 Tundra", "🌲 Taiga"],
+      ["🍄 Woods", "🧊 Ice"],
+      ["🌋 Lava"],
       [],
       [],
     ]);

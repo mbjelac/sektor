@@ -199,6 +199,16 @@ describe("parseBuildingDefinitions", () => {
     expect(result[0].properties).toEqual({ mandatesNeeded: 7 });
   });
 
+  it("parses levelNeeded property", () => {
+    const result = parseBuildingDefinitions([
+      "# Mine",
+      "## Properties",
+      "levelNeeded=3",
+    ], { "Mine/0.sgl": "box s(10,10,10)" });
+
+    expect(result[0].properties).toEqual({ levelNeeded: 3 });
+  });
+
   it("parses an output marked as affected by pollution", () => {
     const result = parseBuildingDefinitions([
       "# Purifier",

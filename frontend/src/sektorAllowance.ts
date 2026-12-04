@@ -1,31 +1,30 @@
-import { Mandate } from "./mandates/mandates.api";
-import { mandateCounts } from "./mandates/mandateCounts";
+import { LevelDefinition } from "./parseLevels";
 
-// Every so many mandates completed let the player own one sektor more.
-export const MANDATES_PER_ALLOWED_SEKTOR = 5;
-
-export interface SektorAllowance {
-  canClaimSektors: boolean;
-  mandatesToNextAllowance: number;
-}
-
-// A player may claim another sektor only while they own fewer than their completed mandates allow.
-// A player whose completed mandate is no longer completed keeps the sektors they own, but claims no
-// more until they are back within the allowance.
-export function sektorAllowance(sektorOwnerNames: (string | null)[], mandates: Mandate[], playerName: string | null): SektorAllowance {
+// A player may claim another sektor only while they own fewer than the level they are on allows. A
+// level once reached is never lost, so neither is what it allows.
+export function canClaimSektors(
+  levelDefinitions: LevelDefinition[],
+  sektorOwnerNames: (string | null)[],
+  playerName: string | null,
+  playerLevel: number,
+): boolean {
   const ownedSektorCount = sektorOwnerNames.filter(sektorOwnerName => sektorOwnerName !== null && sektorOwnerName === playerName).length;
-  const completedMandateCount = mandateCounts(mandates, playerName).complete;
-  return {
-    canClaimSektors: ownedSektorCount < allowedSektorCount(completedMandateCount),
-    mandatesToNextAllowance: mandatesToNextAllowance(completedMandateCount),
-  };
+  return ownedSektorCount < allowedSektorCount(levelDefinitions, playerLevel);
 }
 
-// A new player, having completed nothing, may own one sektor, enough to complete their first mandates.
-export function allowedSektorCount(completedMandateCount: number): number {
-  return Math.floor(completedMandateCount / MANDATES_PER_ALLOWED_SEKTOR) + 1;
+// A level the table does not name allows what the highest level below it does, and a player below
+// every level, one sektor, enough to make a start.
+export function allowedSektorCount(levelDefinitions: LevelDefinition[], playerLevel: number): number {
+  const reachedLevels = levelDefinitions.filter(levelDefinition => levelDefinition.level <= playerLevel);
+  return reachedLevels.length === 0 ? 1 : reachedLevels[reachedLevels.length - 1].sektorAllowance;
 }
 
-export function mandatesToNextAllowance(completedMandateCount: number): number {
-  return MANDATES_PER_ALLOWED_SEKTOR - completedMandateCount % MANDATES_PER_ALLOWED_SEKTOR;
+// What the player still has to score to reach the next level allowing them more sektors than they are
+// allowed now. A player on a level no higher one allows more than has nothing to score towards.
+export function pointsToNextAllowance(levelDefinitions: LevelDefinition[], playerLevel: number, playerScore: number): number | null {
+  const allowedNow = allowedSektorCount(levelDefinitions, playerLevel);
+  const nextAllowanceLevel = levelDefinitions.find(levelDefinition =>
+    levelDefinition.level > playerLevel && levelDefinition.sektorAllowance > allowedNow);
+  if (!nextAllowanceLevel) return null;
+  return nextAllowanceLevel.minimumScore - playerScore;
 }

@@ -13,74 +13,56 @@ test("renders empty grid of floors", async ({ page }) => {
   await expectMapScreenshot(page, "empty-grid");
 });
 
-// A building needing more mandates completed than the player has completed is not shown in their
-// toolbar, while every building needing none is. TestTower needs 5.
-test("hides a building needing more mandates than the player has completed", async ({ page }) => {
+// A building needing a higher level than the player is on is not shown in their toolbar, while every
+// building needing none is. TestTower needs level 3.
+test("hides a building needing a higher level than the player is on", async ({ page }) => {
   await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
 
   expect(await getBuildingVisibility(page, ["TestTower", "TestHouse"]))
     .toEqual([{ name: "TestTower", isShown: false }, { name: "TestHouse", isShown: true }]);
 });
 
-// Once the player has completed the 5 mandates TestTower needs, it is shown in their toolbar.
-test("shows a building once the player has completed as many mandates as it needs", async ({ page }) => {
-  await storeCompletedMandates(page, 5);
+// Once the player has reached level 3, which TestTower needs, it is shown in their toolbar.
+test("shows a building once the player is on the level it needs", async ({ page }) => {
+  await storeReachedLevel(page, 3);
   await page.reload();
   await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
 
   expect(await getBuildingVisibility(page, ["TestTower"])).toEqual([{ name: "TestTower", isShown: true }]);
 });
 
-// Giving up one of the 5 completed mandates TestTower needs, with TestTower picked, takes it out of the
-// toolbar and out of the player's hand.
-test("hides and lets go of a picked building once the player no longer has completed the mandates it needs", async ({ page }) => {
-  await storeCompletedMandates(page, 5);
-  await page.reload();
-  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
-  await page.locator('.building-item[data-building-name="TestTower"]').click();
-
-  await page.locator("#mandate-button").click();
-  await page.locator('#mandate-panel .mandate-filter-button[data-mandate-filter="own"]').click();
-  await page.locator('#mandate-panel .mandate-item[data-mandate-number="1"]').click();
-  await page.locator("#mandate-abandon-button").click();
-
-  expect({
-    visibility: await getBuildingVisibility(page, ["TestTower"]),
-    selectedTools: await getSelectedToolNames(page),
-  }).toEqual({ visibility: [{ name: "TestTower", isShown: false }], selectedTools: [] });
-});
-
-async function storeCompletedMandates(page: Page, completedMandateCount: number) {
-  await page.evaluate(count => localStorage.setItem("mandates", JSON.stringify(
-    Array.from({ length: count }, (_, index) => ({ number: index + 1, owner: "Tester", completed: true, criteria: [] }))
-  )), completedMandateCount);
+// The player's level is the highest they ever reached, so a level stored for them is the one they are
+// on, whatever they score.
+async function storeReachedLevel(page: Page, level: number) {
+  await page.evaluate(reachedLevel => localStorage.setItem("reachedLevels", JSON.stringify({ Tester: reachedLevel })), level);
 }
 
-// Alpha is the player's, who has completed some mandates already and holds some asking for Wood sent
-// out, at least 3 by the first and at least 1 by any other, which the processor's 3 Wood complete once
-// it is put up beside a hub.
-async function storeMandatesCompletedByProcessor(page: Page, alreadyCompletedCount: number, woodMandateCount = 1) {
-  await page.evaluate(([alreadyCompleted, woodMandates]) => {
-    localStorage.setItem("sektors", JSON.stringify([{ id: "Alpha", name: "Alpha", owner: "Tester" }]));
-    localStorage.setItem("mandates", JSON.stringify([
-      ...Array.from({ length: alreadyCompleted }, (_, index) => ({ number: index + 1, owner: "Tester", completed: true, criteria: [] })),
-      ...Array.from({ length: woodMandates }, (_, index) => ({
-        number: 90 + index,
-        owner: "Tester",
-        completed: false,
-        criteria: [{ type: "minimumExport", resourceName: "Wood", amount: index === 0 ? 3 : 1, completed: false }],
-      })),
-    ]));
-  }, [alreadyCompletedCount, woodMandateCount]);
+// Alpha is the player's, who has reached a level already, and Bob's Beta brings in 2 Wood for every
+// refinery in it. The processor's 3 Wood, sent out once it is put up beside a hub, cover what Bob
+// brings in, less the 2 Food it brings in itself: 1 point with one refinery, which reaches level 2 of
+// the test levels, and 2 points with two, which reaches level 3.
+async function storeWoodNeededByOtherPlayer(page: Page, reachedLevel: number, refineryCount: number) {
+  await page.evaluate(([level, count]) => {
+    const emptyGrid = Array.from({ length: 10 }, () => Array.from({ length: 10 }, () => 0));
+    localStorage.setItem("sektors", JSON.stringify([{ id: "Alpha", name: "Alpha", owner: "Tester" }, { id: "Beta", name: "Beta", owner: "Bob" }]));
+    localStorage.setItem("sektor_Beta", JSON.stringify({
+      locationProperties: { soil: emptyGrid, groundwater: emptyGrid, ore: emptyGrid, insolation: emptyGrid, wind: emptyGrid },
+      buildings: [
+        { type: "TestHub", location: { x: 0, y: 0 } },
+        ...Array.from({ length: count }, (_, index) => ({ type: "TestRefinery", location: { x: 3 + 2 * index, y: 5 } })),
+      ],
+    }));
+    localStorage.setItem("reachedLevels", JSON.stringify({ Tester: level }));
+  }, [reachedLevel, refineryCount]);
   await page.goto("/sektor.html?id=Alpha&test=true");
   await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
 }
 
-// With 4 mandates completed, the processor completes the 5th, which TestTower needs: the toolbar shows
-// it as available at once, and the player is told of it in a notification rather than stopped by a
-// panel.
-test("tells of a building unlocked by a mandate completed on the map in a notification", async ({ page }) => {
-  await storeMandatesCompletedByProcessor(page, 4);
+// On level 2, the processor's points take the player to level 3, which TestTower needs: the toolbar
+// shows it as available at once, and the player is told of it in a notification rather than stopped by
+// a panel.
+test("tells of a building unlocked by a level reached on the map in a notification", async ({ page }) => {
+  await storeWoodNeededByOtherPlayer(page, 2, 2);
   await placeHub(page);
 
   await placeBuilding(page, "TestProcessor");
@@ -97,7 +79,7 @@ test("tells of a building unlocked by a mandate completed on the map in a notifi
 });
 
 test("tells of buildings unlocked in lime, with an eye in front of the arc", async ({ page }) => {
-  await storeMandatesCompletedByProcessor(page, 4);
+  await storeWoodNeededByOtherPlayer(page, 2, 2);
   await placeHub(page);
 
   await placeBuilding(page, "TestProcessor");
@@ -107,8 +89,9 @@ test("tells of buildings unlocked in lime, with an eye in front of the arc", asy
 
 // The eye shows the buildings unlocked, and a player looking at them is reading at leisure, so the
 // notification stops going away on its own.
+// TestTower is the first of the buildings level 3 unlocks.
 test("shows the buildings unlocked when the eye of their notification is clicked", async ({ page }) => {
-  await storeMandatesCompletedByProcessor(page, 4);
+  await storeWoodNeededByOtherPlayer(page, 2, 2);
   await placeHub(page);
   await placeBuilding(page, "TestProcessor");
 
@@ -116,23 +99,23 @@ test("shows the buildings unlocked when the eye of their notification is clicked
 
   expect({
     title: await page.locator("#functions-unlocked-dialog .dialog-title").textContent(),
-    buildings: await page.locator("#functions-unlocked-dialog .functions-unlocked-item").evaluateAll(items => items.map(item => ({
+    firstBuilding: await page.locator("#functions-unlocked-dialog .functions-unlocked-item").first().evaluate(item => ({
       type: item.querySelector(".functions-unlocked-type")!.textContent,
       name: item.querySelector(".functions-unlocked-name")!.textContent,
       tags: [...item.querySelectorAll(".functions-unlocked-tag-name")].map(tagName => tagName.textContent),
       outputLabel: item.querySelector(".functions-unlocked-outputs-label")!.textContent,
       outputs: [...item.querySelectorAll(".functions-unlocked-output")].map(output => output.textContent),
-    }))),
+    })),
     notificationKept: await page.locator(".notification-close-button").isVisible(),
   }).toEqual({
     title: "✨ Functions unlocked! ✨",
-    buildings: [{ type: "Building", name: "TestTower", tags: ["Food"], outputLabel: "Produces:", outputs: ["🛠️ Work"] }],
+    firstBuilding: { type: "Building", name: "TestTower", tags: ["Food"], outputLabel: "Produces:", outputs: ["🛠️ Work"] },
     notificationKept: true,
   });
 });
 
-test("shows the buildings unlocked by a mandate completed on the map", async ({ page }) => {
-  await storeMandatesCompletedByProcessor(page, 4);
+test("shows the buildings unlocked by a level reached on the map", async ({ page }) => {
+  await storeWoodNeededByOtherPlayer(page, 2, 2);
   await placeHub(page);
   await placeBuilding(page, "TestProcessor");
 
@@ -144,24 +127,24 @@ test("shows the buildings unlocked by a mandate completed on the map", async ({ 
 // The resources a building unlocked makes are set 20 px apart and wrap onto the next line, each picture
 // staying with its name.
 test("spaces the resources a building unlocked makes apart, wrapping each whole", async ({ page }) => {
-  await storeMandatesCompletedByProcessor(page, 4);
+  await storeWoodNeededByOtherPlayer(page, 2, 2);
   await placeHub(page);
   await placeBuilding(page, "TestProcessor");
 
   await showUnlockedFunctions(page);
 
-  expect(await page.locator("#functions-unlocked-dialog .functions-unlocked-outputs").evaluate(outputs => ({
+  expect(await page.locator("#functions-unlocked-dialog .functions-unlocked-outputs").first().evaluate(outputs => ({
     gap: getComputedStyle(outputs).columnGap,
     wrap: getComputedStyle(outputs).flexWrap,
     outputWhiteSpace: getComputedStyle(outputs.firstElementChild!).whiteSpace,
   }))).toEqual({ gap: "20px", wrap: "wrap", outputWhiteSpace: "nowrap" });
 });
 
-// Two mandates completed at once take the player from 4 to 6, unlocking TestTower, which needs 5 and
-// makes 1 resource, and TestPress and TestFoundry, which need 6 and make 3 and 5. TestFoundry has two
-// tags, each with its icon, set apart. The tundra and taiga biome types come after them.
+// Level 3 unlocks TestTower, which makes 1 resource, and TestPress and TestFoundry, which make 3 and 5.
+// TestFoundry has two tags, each with its icon, set apart. The tundra and taiga biome types come after
+// them.
 test("shows several buildings unlocked at once, each with all the resources it makes", async ({ page }) => {
-  await storeMandatesCompletedByProcessor(page, 4, 2);
+  await storeWoodNeededByOtherPlayer(page, 2, 2);
   await placeHub(page);
   await placeBuilding(page, "TestProcessor");
 
@@ -170,10 +153,10 @@ test("shows several buildings unlocked at once, each with all the resources it m
   await expectScreenshot(page, "functions-unlocked-dialog-several", "#functions-unlocked-dialog");
 });
 
-// With 1 mandate completed, the 2nd completed on the map unlocks no building, but opens the forest and
-// jungle biome types.
-test("shows the biome types unlocked by a mandate completed on the map", async ({ page }) => {
-  await storeMandatesCompletedByProcessor(page, 1);
+// On level 1, the processor's point takes the player to level 2, which unlocks no building, but opens
+// the forest and jungle biome types.
+test("shows the biome types unlocked by a level reached on the map", async ({ page }) => {
+  await storeWoodNeededByOtherPlayer(page, 1, 1);
   await placeHub(page);
   await placeBuilding(page, "TestProcessor");
 
@@ -196,7 +179,7 @@ test("shows the biome types unlocked by a mandate completed on the map", async (
 });
 
 test("shows a biome type unlocked by its picture where a building's would be, and its name", async ({ page }) => {
-  await storeMandatesCompletedByProcessor(page, 1);
+  await storeWoodNeededByOtherPlayer(page, 1, 1);
   await placeHub(page);
   await placeBuilding(page, "TestProcessor");
 
@@ -205,10 +188,10 @@ test("shows a biome type unlocked by its picture where a building's would be, an
   await expectScreenshot(page, "functions-unlocked-dialog-biomes", "#functions-unlocked-dialog");
 });
 
-// Two mandates completed at once take the player from 4 to 6, unlocking TestTower, TestPress and
-// TestFoundry, and after them the tundra and taiga biome types.
+// Level 3 unlocks TestTower, TestPress and TestFoundry, and after them the tundra and taiga biome
+// types.
 test("shows the biome types unlocked after the buildings unlocked", async ({ page }) => {
-  await storeMandatesCompletedByProcessor(page, 4, 2);
+  await storeWoodNeededByOtherPlayer(page, 2, 2);
   await placeHub(page);
   await placeBuilding(page, "TestProcessor");
 
@@ -220,7 +203,7 @@ test("shows the biome types unlocked after the buildings unlocked", async ({ pag
 
 // Close puts the buildings away, and the notification stays to show them again.
 test("hides the buildings unlocked and keeps their notification when Close is clicked", async ({ page }) => {
-  await storeMandatesCompletedByProcessor(page, 4);
+  await storeWoodNeededByOtherPlayer(page, 2, 2);
   await placeHub(page);
   await placeBuilding(page, "TestProcessor");
   await showUnlockedFunctions(page);
@@ -236,7 +219,7 @@ test("hides the buildings unlocked and keeps their notification when Close is cl
 // Dismiss is for a player done with the buildings unlocked: it puts them away and closes the
 // notification too.
 test("hides the buildings unlocked and closes their notification when Dismiss is clicked", async ({ page }) => {
-  await storeMandatesCompletedByProcessor(page, 4);
+  await storeWoodNeededByOtherPlayer(page, 2, 2);
   await placeHub(page);
   await placeBuilding(page, "TestProcessor");
   await showUnlockedFunctions(page);
@@ -249,43 +232,14 @@ test("hides the buildings unlocked and closes their notification when Dismiss is
   }).toEqual({ dialogCount: 0, notificationCount: 0 });
 });
 
-// With only 2 mandates completed, the 3rd completed on the map unlocks no building and no biome type, so
-// nothing is told.
-test("tells of nothing unlocked when a mandate completed on the map unlocks no building", async ({ page }) => {
-  await storeMandatesCompletedByProcessor(page, 2);
+// On level 3 already, the processor's points reach no higher level, so nothing is told.
+test("tells of nothing unlocked when the score changed on the map reaches no higher level", async ({ page }) => {
+  await storeWoodNeededByOtherPlayer(page, 3, 2);
   await placeHub(page);
 
   await placeBuilding(page, "TestProcessor");
 
   expect(await page.locator(".notification").count()).toEqual(0);
-});
-
-// Alpha brings in no Water, so a mandate nobody holds asking for at most 7 Water brought in is
-// completed the moment it is claimed from the list over the map: the 5th, which unlocks TestTower just
-// as building would.
-test("tells of a building unlocked by a mandate completed by claiming it on the map", async ({ page }) => {
-  await page.evaluate(() => {
-    localStorage.setItem("sektors", JSON.stringify([{ id: "Alpha", name: "Alpha", owner: "Tester" }]));
-    localStorage.setItem("mandates", JSON.stringify([
-      ...Array.from({ length: 4 }, (_, index) => ({ number: index + 1, owner: "Tester", completed: true, criteria: [] })),
-      { number: 90, owner: null, completed: false, criteria: [{ type: "maximumImport", resourceName: "Water", amount: 7, completed: false }] },
-    ]));
-  });
-  await page.goto("/sektor.html?id=Alpha&test=true");
-  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
-
-  await page.locator("#mandate-button").click();
-  await page.locator('#mandate-panel .mandate-filter-button[data-mandate-filter="unclaimed"]').click();
-  await page.locator('#mandate-panel .mandate-item[data-mandate-number="90"]').click();
-  await page.locator("#mandate-claim-button").click();
-
-  expect({
-    notifications: await page.locator(".notification-text").allTextContents(),
-    towerShown: await page.locator('.building-item[data-building-name="TestTower"]').isVisible(),
-  }).toEqual({
-    notifications: ["functionsUnlocked"],
-    towerShown: true,
-  });
 });
 
 async function showUnlockedFunctions(page: Page) {

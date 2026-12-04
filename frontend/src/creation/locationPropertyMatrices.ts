@@ -126,13 +126,13 @@ function createInsolationMatrix(randomNumber: RandomNumber, ground: SektorGround
 // Wind flows through the map rather than settling in it: it runs in tracks, each a whole row or a
 // whole column clear across from one edge to the other, all of them running the same way. A track
 // blows as hard as the wind blows there, and the rows beside it less the further from it they lie.
-// Nothing stands in the way of the wind over the desert and the sea; trees break it, forest more
-// than grassland, and the temperate lands are the calmest.
+// Nothing stands in the way of the wind over the desert, the sea and the open tundra, the windiest
+// of all; trees break it, forest more than grassland, and the temperate lands are the calmest.
 export const WIND_BY_BIOME: { [cover in GroundCover]: { [biome: string]: number } } = {
   desert: { tropical: 12, temperate: 12, polar: 12 },
   sea: { tropical: 12, temperate: 12, polar: 12 },
   forest: { tropical: 8, temperate: 6, polar: 8 },
-  grassland: { tropical: 10, temperate: 8, polar: 10 },
+  grassland: { tropical: 8, temperate: 8, polar: 12 },
 };
 
 export const FEWEST_WIND_TRACKS = 1;
@@ -170,7 +170,8 @@ function createUnpollutedMatrix(): number[][] {
 
 // Groundwater gathers in pockets, as full as ground ever is at the middle of one and drying up
 // square by square away from it. How many pockets there are goes by the biome: the desert mostly
-// has none, the sea a few, and wet lands and forests more than dry lands and grassland.
+// has none, the sea a few, and wet lands and forests more than dry lands and grassland. The cold
+// lands hold as much as the temperate ones, tundra as grassland and taiga as forest.
 export const GROUNDWATER_FALL_OFF_PER_SQUARE = 4;
 
 // How likely the desert is to have no pocket, one, or two.
@@ -178,8 +179,8 @@ export const DESERT_GROUNDWATER_POCKET_CHANCES = [0.5, 0.3, 0.2];
 
 export const GROUNDWATER_POCKETS: { [cover in "sea" | "forest" | "grassland"]: { [biome: string]: { fewest: number; most: number } } } = {
   sea: { tropical: { fewest: 1, most: 3 }, temperate: { fewest: 1, most: 3 }, polar: { fewest: 1, most: 3 } },
-  forest: { tropical: { fewest: 8, most: 15 }, temperate: { fewest: 5, most: 10 }, polar: { fewest: 3, most: 8 } },
-  grassland: { tropical: { fewest: 6, most: 12 }, temperate: { fewest: 4, most: 8 }, polar: { fewest: 0, most: 5 } },
+  forest: { tropical: { fewest: 8, most: 15 }, temperate: { fewest: 5, most: 10 }, polar: { fewest: 5, most: 10 } },
+  grassland: { tropical: { fewest: 6, most: 12 }, temperate: { fewest: 4, most: 8 }, polar: { fewest: 4, most: 8 } },
 };
 
 function createGroundwaterMatrix(randomNumber: RandomNumber, ground: SektorGround): number[][] {

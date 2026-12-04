@@ -1,5 +1,5 @@
 import p5 from "p5";
-import { isUnlockedFor } from "./buildings/mandatesNeeded";
+import { isUnlockedFor } from "./buildings/levelNeeded";
 import { buildingDefinitions } from "./buildings/buildings";
 import { createColumnHeaders, createConstructionDisplay, createFunctionDisplay } from "./buildingFunctionDisplay.ui";
 import { parseCommands } from "../../../shared/parseCommands";
@@ -22,7 +22,7 @@ const THUMBNAIL_HEIGHT = 70;
 export const DESTRUCTION_TOOL = "Destroy";
 
 let selectedBuilding: string | null = null;
-// The buildings the player has not completed enough mandates for, which the toolbar does not show.
+// The buildings the level the player is on does not unlock, which the toolbar does not show.
 let unavailableBuildingNames = new Set<string>();
 // The code of a building's variants is needed to draw it on the map, also when the map is shown
 // without the toolbar, so it is looked up straight from the definitions.
@@ -123,15 +123,15 @@ function hideToolbarFunctionPanel() {
   }
 }
 
-// The player is shown only the buildings they have completed enough mandates for. The others are in
-// the toolbar but hidden, to be shown as soon as the player completes enough mandates.
-export function initToolbar(completedMandateCount: number, isViewMode = false) {
+// The player is shown only the buildings the level they are on unlocks. The others are in the toolbar
+// but hidden, to be shown as soon as the player reaches the level they need.
+export function initToolbar(playerLevel: number, isViewMode = false) {
   const toolbar = document.getElementById("toolbar")!;
   // Claiming a sektor while looking at it builds the toolbar a second time, now with the
   // buildings selectable, so whatever it held before is taken out of it first.
   toolbar.innerHTML = "";
   selectedBuilding = null;
-  unavailableBuildingNames = findUnavailableBuildingNames(completedMandateCount);
+  unavailableBuildingNames = findUnavailableBuildingNames(playerLevel);
   hideToolbarFunctionPanel();
   showConstructionTitleIcon();
   showBuildingTagFilter();
@@ -187,12 +187,12 @@ export function initToolbar(completedMandateCount: number, isViewMode = false) {
   showBuildingThumbnails(thumbnails);
 }
 
-// Completing or no longer completing mandates while building on the map shows or hides buildings in
-// the toolbar at once, keeping whatever the player has picked, unless what they picked is hidden, which
-// they can no longer hold. Returns the buildings which have just become available.
-export function updateToolbarAvailability(completedMandateCount: number): BuildingDefinition[] {
+// Reaching a level while building on the map shows the buildings it unlocks in the toolbar at once,
+// keeping whatever the player has picked, unless what they picked is hidden, which they can no longer
+// hold. Returns the buildings which have just become available.
+export function updateToolbarAvailability(playerLevel: number): BuildingDefinition[] {
   const previouslyUnavailableBuildingNames = unavailableBuildingNames;
-  unavailableBuildingNames = findUnavailableBuildingNames(completedMandateCount);
+  unavailableBuildingNames = findUnavailableBuildingNames(playerLevel);
 
   showBuildingsHavingSelectedTag();
   if (selectedBuilding !== null && unavailableBuildingNames.has(selectedBuilding)) deselectBuilding();
@@ -206,9 +206,9 @@ export function getBuildingThumbnailSource(buildingName: string): string | null 
   return document.querySelector<HTMLImageElement>(`.building-item[data-building-name="${buildingName}"] img.building-thumbnail`)?.src ?? null;
 }
 
-function findUnavailableBuildingNames(completedMandateCount: number): Set<string> {
+function findUnavailableBuildingNames(playerLevel: number): Set<string> {
   return new Set(buildingDefinitions
-    .filter(building => !isAvailable(building, completedMandateCount))
+    .filter(building => !isAvailable(building, playerLevel))
     .map(building => building.name));
 }
 
@@ -279,10 +279,10 @@ export function capitalized(text: string): string {
 }
 
 // Every building the player has unlocked is theirs to place in any sektor. The destruction tool is
-// no building and needs no mandates, so it is always available — without it the player could not
-// take back a building they misplaced.
-function isAvailable(building: BuildingDefinition, completedMandateCount: number): boolean {
-  return building.name === DESTRUCTION_TOOL || isUnlockedFor(building, completedMandateCount);
+// no building and needs no level, so it is always available — without it the player could not take
+// back a building they misplaced.
+function isAvailable(building: BuildingDefinition, playerLevel: number): boolean {
+  return building.name === DESTRUCTION_TOOL || isUnlockedFor(building, playerLevel);
 }
 
 interface Thumbnail {

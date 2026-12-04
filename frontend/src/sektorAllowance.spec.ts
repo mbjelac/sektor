@@ -1,48 +1,38 @@
 import { describe, it, expect } from "vitest";
-import { allowedSektorCount, mandatesToNextAllowance, sektorAllowance } from "./sektorAllowance";
-import { Mandate } from "./mandates/mandates.api";
+import { allowedSektorCount, canClaimSektors, pointsToNextAllowance } from "./sektorAllowance";
+import { LevelDefinition } from "./parseLevels";
 
-function mandateOf(owner: string | null, completed: boolean): Mandate {
-  return { number: 1, owner, criteria: [], completed };
-}
+// Level 2 allows no more sektors than level 1.
+const levelDefinitions: LevelDefinition[] = [
+  { level: 1, minimumScore: 0, sektorAllowance: 1 },
+  { level: 2, minimumScore: 10, sektorAllowance: 1 },
+  { level: 3, minimumScore: 30, sektorAllowance: 2 },
+  { level: 4, minimumScore: 60, sektorAllowance: 3 },
+];
 
-function completedMandatesOf(owner: string, count: number): Mandate[] {
-  return Array.from({ length: count }, () => mandateOf(owner, true));
-}
-
-describe("sektorAllowance", () => {
-  // Ada owns 1 sektor and completed 4 mandates, then 2 sektors and completed 5, then 2 sektors and 4.
-  it("lets the player claim only while they own fewer sektors than their completed mandates allow", () => {
+describe("canClaimSektors", () => {
+  // Ada owns 1 sektor on level 2, then 1 on level 3, then 2 on level 3, and Bea's sektors are not hers.
+  it("lets the player claim only while they own fewer sektors than their level allows", () => {
     expect([
-      sektorAllowance(["Ada"], completedMandatesOf("Ada", 4), "Ada"),
-      sektorAllowance(["Ada", "Bea"], completedMandatesOf("Ada", 5), "Ada"),
-      sektorAllowance(["Ada", "Ada"], completedMandatesOf("Ada", 5), "Ada"),
-      sektorAllowance(["Ada", "Ada"], completedMandatesOf("Ada", 4), "Ada"),
-    ]).toEqual([
-      { canClaimSektors: false, mandatesToNextAllowance: 1 },
-      { canClaimSektors: true, mandatesToNextAllowance: 5 },
-      { canClaimSektors: false, mandatesToNextAllowance: 5 },
-      { canClaimSektors: false, mandatesToNextAllowance: 1 },
-    ]);
-  });
-
-  it("counts only the player's completed mandates", () => {
-    expect(sektorAllowance([null], [
-      ...completedMandatesOf("Bea", 5),
-      mandateOf("Ada", false),
-      mandateOf("Ada", true),
-    ], "Ada")).toEqual({ canClaimSektors: true, mandatesToNextAllowance: 4 });
+      canClaimSektors(levelDefinitions, ["Ada", "Bea"], "Ada", 2),
+      canClaimSektors(levelDefinitions, ["Ada", null], "Ada", 3),
+      canClaimSektors(levelDefinitions, ["Ada", "Ada"], "Ada", 3),
+    ]).toEqual([false, true, false]);
   });
 });
 
 describe("allowedSektorCount", () => {
-  it("allows one sektor more for every 5 completed mandates", () => {
-    expect([0, 4, 5, 9, 10, 14].map(allowedSektorCount)).toEqual([1, 1, 2, 2, 3, 3]);
+  it("allows what the level allows, what the highest level below allows for one not named, and one below every level", () => {
+    expect([1, 2, 3, 4, 7, 0].map(playerLevel => allowedSektorCount(levelDefinitions, playerLevel)))
+      .toEqual([1, 1, 2, 3, 3, 1]);
   });
 });
 
-describe("mandatesToNextAllowance", () => {
-  it("counts the mandates still to complete until one sektor more is allowed", () => {
-    expect([0, 14, 23].map(mandatesToNextAllowance)).toEqual([5, 1, 2]);
+describe("pointsToNextAllowance", () => {
+  // On level 1 scoring 4, on level 2 scoring 12, on level 3 scoring 25, and on level 4 scoring 70.
+  it("counts the points to the next level allowing more sektors, skipping levels allowing no more", () => {
+    expect([[1, 4], [2, 12], [3, 25], [4, 70]].map(([playerLevel, playerScore]) =>
+      pointsToNextAllowance(levelDefinitions, playerLevel, playerScore),
+    )).toEqual([26, 18, 35, null]);
   });
 });

@@ -16,7 +16,6 @@ import { onResourceHover, ResourcePointing } from "../resourceHover.ui";
 import { getSektorData, saveSektorData } from "./sektor.api";
 import { getPlanetImportsAndExportsWhileBuilding, getPlayerImportsAndExportsWhileBuilding } from "../planetImportsAndExports";
 import { showMandateMessages, updateMessages } from "../messages.ui";
-import { mandateCounts } from "../mandates/mandateCounts";
 import { recalculateMandates } from "../mandates/recalculateMandates";
 import { getMandates, onMandatesSaved } from "../mandates/mandates.api";
 import { getGivenSektorName, getSektorList, getSektorLocation, getSektorOwner, getTakenSektorNames, removeSektorOwner, setGivenSektorName, setSektorOwner } from "../list/sektorList.api";
@@ -28,8 +27,8 @@ import { getLocalResources, getResourceIcon } from "../resources";
 import { arrowLeftIcon, buildingOfficeIcon, ecosystemDamage as deforestationIcon, eyeIcon, faceSmileIcon, pencilSquareIcon, xMarkIcon } from "../icons";
 import { sektorDeforestation } from "./deforestation";
 import { createClaimButton } from "../claimButton.ui";
-import { sektorAllowance } from "../sektorAllowance";
-import { biomesUnlockedBetween, mandatesMissingForBiome } from "../biomeAvailability";
+import { canClaimMoreSektors } from "../playerLevel";
+import { biomesUnlockedBetweenLevels, isBiomeOpenOnLevel } from "../biomes";
 import { regionCover } from "../list/regionLabels";
 import { formatNumber } from "../formatNumber";
 import { MODIFIER_MIN, MODIFIER_MAX } from "../../../shared/modifierLimits";
@@ -55,7 +54,7 @@ import { hideMandatePanel, showMandateButton, showMandateCounts } from "../manda
 import { renderMandateList } from "../mandates/mandateList.ui";
 import { currentPlayerScore } from "../score/currentPlayerScore";
 import { showPlayerScore } from "../score/playerScore.ui";
-import { reachLevel } from "../score/reachLevel";
+import { levelOf, reachLevel } from "../score/reachLevel";
 import { showPlayerLevel } from "../score/playerLevel.ui";
 
 installTooltips();
@@ -112,9 +111,6 @@ function showSektorName() {
   const claimOrAbandonButton = createClaimOrAbandonButton();
   if (claimOrAbandonButton) title.appendChild(claimOrAbandonButton);
 
-  const biomeNotice = createBiomeNotice();
-  if (biomeNotice) header.appendChild(biomeNotice);
-
   document.getElementById("left-panels")!.prepend(header);
 
   showSektorStats(sektor.getSektorState());
@@ -143,13 +139,13 @@ function renameSektor() {
 }
 
 // Taking a sektor up and giving it up stand beside its name: a sektor nobody holds is offered to the
-// player looking at it, unless they already own as many sektors as their completed mandates allow,
-// or have not yet completed enough mandates for its biome type, and the player's own sektor can be
+// player looking at it, unless they already own as many sektors as their level allows,
+// or are not yet on the level its biome type needs, and the player's own sektor can be
 // given up. A sektor somebody else holds offers neither.
 function createClaimOrAbandonButton(): HTMLElement | null {
   const owner = getSektorOwnerName();
   if (!owner) {
-    if (!canCurrentPlayerClaimSektors() || getMandatesMissingForSektorBiome() > 0) return null;
+    if (!canCurrentPlayerClaimSektors() || !isSektorBiomeOpen()) return null;
     const claimButton = createClaimButton(claimSektor);
     claimButton.id = "map-claim-button";
     return claimButton;
@@ -160,26 +156,13 @@ function createClaimOrAbandonButton(): HTMLElement | null {
 
 function canCurrentPlayerClaimSektors(): boolean {
   const sektorOwnerNames = getSektorList().map(sektorListItem => sektorListItem.owner);
-  return sektorAllowance(sektorOwnerNames, getMandates(), getUsername()).canClaimSektors;
-}
-
-// A sektor nobody holds, of a biome type the player has not completed enough mandates for, is told to
-// be closed to them, in a red frame below its name, along with how many more mandates open it.
-function createBiomeNotice(): HTMLElement | null {
-  if (getSektorOwnerName() || !sektorRegion) return null;
-  const mandatesMissing = getMandatesMissingForSektorBiome();
-  if (mandatesMissing === 0) return null;
-
-  const notice = document.createElement("div");
-  notice.id = "sektor-biome-notice";
-  notice.innerHTML = `${regionCover(sektorRegion)} biome not available.<br><b>${mandatesMissing}</b> more mandates needed.`;
-  return notice;
+  return canClaimMoreSektors(sektorOwnerNames, getUsername(), levelOf(getUsername()));
 }
 
 // A sektor lying nowhere on the planet has no biome type, and is closed to nobody.
-function getMandatesMissingForSektorBiome(): number {
-  if (!sektorRegion) return 0;
-  return mandatesMissingForBiome(regionCover(sektorRegion), getMandates(), getUsername());
+function isSektorBiomeOpen(): boolean {
+  if (!sektorRegion) return true;
+  return isBiomeOpenOnLevel(regionCover(sektorRegion), levelOf(getUsername()));
 }
 
 // A sektor carries the name it was made with, so the player is only asked whether they want it.
@@ -195,6 +178,7 @@ function claimSektor() {
       enterEditMode();
       recalculateMandates(getUsername());
       showScore();
+      showFunctionsUnlocked();
       showSektorName();
       showSektorOwner();
     },
@@ -213,7 +197,7 @@ function enterEditMode() {
 function showToolbarToOwner() {
   const constructionPanel = document.getElementById("construction-panel")!;
   constructionPanel.hidden = !isSektorOwnedByCurrentPlayer();
-  if (!constructionPanel.hidden) initToolbar(getBuilderCompletedMandateCount(), isViewMode);
+  if (!constructionPanel.hidden) initToolbar(getBuilderLevel(), isViewMode);
 }
 
 // What the messages tell is advice to whoever builds on the sektor, so nobody else is shown them: not
@@ -413,8 +397,10 @@ function saveState() {
   });
   // A sektor changed is a change to what its owner's sektors do between them.
   recalculateMandates(getSektorOwnerName());
-  // Whoever's sektor it is, it may change what the player looking at it earns by their trade.
+  // Whoever's sektor it is, it may change what the player looking at it earns by their trade, and
+  // so the level they reach, and what it unlocks.
   showScore();
+  showFunctionsUnlocked();
 }
 
 // The score of the player looking at the map, whoever's sektor it is, and the level it reaches them.
@@ -425,18 +411,20 @@ function showScore() {
   showPlayerLevel(level);
 }
 
-// How many mandates the player building here had completed when last told what their mandates unlock.
-let notifiedCompletedMandateCount = getBuilderCompletedMandateCount();
+// The level the player building here was on when last told what their level unlocks: the level they
+// open the map on, the first for a player new to the planet, so nothing they already had is told of
+// as unlocked.
+let notifiedLevel = getBuilderLevel();
 
-// Mandates completed, however they came to be, may unlock buildings, which the toolbar shows at once, and
-// biome types, whose sektors the player may then claim, and the player is told of both. Only the player
-// building here has a toolbar to show them in.
+// A level reached may unlock buildings, which the toolbar shows at once, and biome types, whose
+// sektors the player may then claim, and the player is told of both. Only the player building here
+// has a toolbar to show them in.
 function showFunctionsUnlocked() {
   if (document.getElementById("construction-panel")!.hidden) return;
-  const completedMandateCount = getBuilderCompletedMandateCount();
-  const unlockedBuildings = updateToolbarAvailability(completedMandateCount);
-  const unlockedBiomes = biomesUnlockedBetween(notifiedCompletedMandateCount, completedMandateCount);
-  notifiedCompletedMandateCount = completedMandateCount;
+  const level = getBuilderLevel();
+  const unlockedBuildings = updateToolbarAvailability(level);
+  const unlockedBiomes = biomesUnlockedBetweenLevels(notifiedLevel, level);
+  notifiedLevel = level;
   if (unlockedBuildings.length > 0 || unlockedBiomes.length > 0) {
     showNotification("functionsUnlocked", "lime", dismissNotification =>
       showFunctionsUnlockedDialog(unlockedBuildings, unlockedBiomes, dismissNotification));
@@ -456,11 +444,11 @@ function showPlayerMandates() {
   );
 }
 
-// Which buildings a toolbar offers depends on how many mandates the player building on this sektor
-// has completed. A sektor nobody has claimed is there for whoever is looking at it to claim, so
-// until somebody does, it is the player looking at it whose mandates say what its toolbar holds.
-function getBuilderCompletedMandateCount(): number {
-  return mandateCounts(getMandates(), getSektorOwnerName() ?? getUsername()).complete;
+// Which buildings a toolbar offers depends on the level of the player building on this sektor. A
+// sektor nobody has claimed is there for whoever is looking at it to claim, so until somebody does,
+// it is the level of the player looking at it which says what its toolbar holds.
+function getBuilderLevel(): number {
+  return levelOf(getSektorOwnerName() ?? getUsername());
 }
 
 // How much the ecosystem was supported when the sektor was made is settled then and never changes,
@@ -1703,11 +1691,8 @@ updateMessages(
 );
 showPlayerMandates();
 // However the mandates change — a sektor changed, a mandate or a sektor claimed or given up — what is
-// told of them on the map is told anew, and so are the buildings their completion unlocks.
-onMandatesSaved(() => {
-  showPlayerMandates();
-  showFunctionsUnlocked();
-});
+// told of them on the map is told anew.
+onMandatesSaved(showPlayerMandates);
 if (isTestMode) {
   (window as any).updateSektorStatePanel = updateSektorStatePanel;
   (window as any).showBuildingPanel = showBuildingPanel;

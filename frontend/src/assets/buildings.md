@@ -103,7 +103,7 @@ WorkAdministrative 6
 Name: Engineers
 Pool: true
 
-EducationTechnical 4
+EducationTechnical 3
 EducationMathematical 2
 -> 
 WorkEngineering 6
@@ -114,7 +114,7 @@ Name: Educators
 Pool: true
 
 EducationMathematical 2
-EducationSocial 4
+EducationSocial 3
 ->
 WorkEducational 6
 
@@ -123,7 +123,7 @@ WorkEducational 6
 Name: Scientists
 Pool: true
 
-EducationMathematical 4
+EducationMathematical 3
 EducationTechnical 3
 ->
 WorkScientific 6
@@ -275,6 +275,7 @@ HealthMental 6
 ## Properties
 
 mandatesNeeded=2
+levelNeeded=2
 
 ## Tags
 
@@ -295,6 +296,7 @@ EnergyElectric insolation
 ## Properties
 
 mandatesNeeded=2
+levelNeeded=2
 
 ## Tags
 
@@ -317,6 +319,7 @@ HealthSocial 8 pollution
 ## Properties
 
 mandatesNeeded=2
+levelNeeded=2
 
 ## Tags
 
@@ -339,6 +342,7 @@ Water 10
 ## Properties
 
 mandatesNeeded=2
+levelNeeded=2
 
 ## Tags
 
@@ -369,6 +373,7 @@ food
 ## Properties
 
 mandatesNeeded=2
+levelNeeded=2
 pollutionArea=1
 
 # Aquaplot
@@ -395,6 +400,7 @@ food
 
 marine=true
 mandatesNeeded=4
+levelNeeded=2
 
 # Arena
 
@@ -412,6 +418,7 @@ HealthSocial 20
 ## Properties
 
 mandatesNeeded=4
+levelNeeded=3
 
 ## Tags
 
@@ -439,6 +446,7 @@ Sewage 6
 ## Properties
 
 mandatesNeeded=4
+levelNeeded=3
 
 ## Tags
 
@@ -463,6 +471,7 @@ Sewage 2
 ## Properties
 
 mandatesNeeded=4
+levelNeeded=3
 
 ## Tags
 
@@ -512,6 +521,7 @@ OreUranium uranium
 ## Properties
 
 mandatesNeeded=7
+levelNeeded=5
 showFloor=false
 pollutionArea=3
 poolSize=4
@@ -538,6 +548,7 @@ Metals 10
 ## Properties
 
 mandatesNeeded=7
+levelNeeded=5
 pollutionArea=4
 
 ## Tags
@@ -597,6 +608,7 @@ Clay 2
 ## Properties
 
 mandatesNeeded=7
+levelNeeded=5
 poolSize=9
 pollutionArea=3
 
@@ -622,6 +634,7 @@ Uranium 6
 ## Properties
 
 mandatesNeeded=7
+levelNeeded=5
 
 ## Tags
 
@@ -647,6 +660,7 @@ HealthPhysical 8
 ## Properties
 
 mandatesNeeded=7
+levelNeeded=5
 
 ## Tags
 
@@ -671,6 +685,7 @@ Fertilizer 12
 ## Properties
 
 mandatesNeeded=10
+levelNeeded=6
 pollutionArea=1
 
 ## Tags
@@ -731,6 +746,7 @@ education
 ## Properties
 
 mandatesNeeded=10
+levelNeeded=6
 poolSize=8
 
 # BioReactor
@@ -751,6 +767,7 @@ Polymers 5
 ## Properties
 
 mandatesNeeded=10
+levelNeeded=6
 
 ## Tags
 
@@ -774,6 +791,7 @@ EnergyElectric 20
 ## Properties
 
 mandatesNeeded=14
+levelNeeded=7
 pollutionArea=3
 
 ## Tags
@@ -822,6 +840,7 @@ Ceramics 1
 ## Properties
 
 mandatesNeeded=14
+levelNeeded=7
 poolSize=8
 
 ## Tags
@@ -846,6 +865,7 @@ size=2
 ## Properties
 
 mandatesNeeded=14
+levelNeeded=7
 
 ## Tags
 
@@ -871,6 +891,7 @@ WasteNuclear 2
 ## Properties
 
 mandatesNeeded=18
+levelNeeded=9
 
 ## Tags
 
@@ -893,6 +914,7 @@ EnergyElectric 1
 ## Properties
 
 mandatesNeeded=18
+levelNeeded=9
 
 ## Tags
 

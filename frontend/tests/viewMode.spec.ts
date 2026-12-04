@@ -307,33 +307,45 @@ test("leaves the sektor unclaimed when claiming from the map is cancelled", asyn
   expect(sektors).toEqual([{ id: "Gamma", name: "Sunset Flats", owner: null }]);
 });
 
-// The player owns Alpha already and has completed no mandate, which allows them no sektor more.
+// The player owns Alpha already and is on level 1, which allows them no sektor more.
 test("offers no Claim button on a sektor nobody holds while the player owns as many sektors as they are allowed", async ({ page }) => {
-  await storeSektorsOwnedByPlayerAndNobody(page, 0);
+  await storeSektorsOwnedByPlayerAndNobody(page, 1);
 
   await page.goto("/sektor.html?id=Gamma");
 
   await expect(page.locator("#map-claim-button")).toHaveCount(0);
 });
 
-// The player owns Alpha already and has completed 5 mandates, which allows them one sektor more.
-test("offers the Claim button on a sektor nobody holds once the player's completed mandates allow one more", async ({ page }) => {
-  await storeSektorsOwnedByPlayerAndNobody(page, 5);
+// The player owns Alpha already and is on level 2, which allows them one sektor more.
+test("offers the Claim button on a sektor nobody holds once the player's level allows one more", async ({ page }) => {
+  await storeSektorsOwnedByPlayerAndNobody(page, 2);
 
   await page.goto("/sektor.html?id=Gamma");
 
   await expect(page.locator("#map-claim-button")).toHaveCount(1);
 });
 
-async function storeSektorsOwnedByPlayerAndNobody(page: Page, completedMandateCount: number) {
+// Ring 21, place 64 is forest, which biomes.md opens on level 5; the player is on level 2, owning
+// nothing, so only the biome type keeps them from claiming it.
+test("offers no Claim button on a sektor nobody holds of a biome type the player's level does not open", async ({ page }) => {
   await storeSektor(page, "Gamma", null);
-  await page.evaluate(([currentPlayer, completedMandateCount]) => {
+  await page.evaluate(currentPlayer => {
+    localStorage.setItem("sektors", JSON.stringify([{ id: "Gamma", name: null, owner: null, location: { ring: 21, index: 64 } }]));
+    localStorage.setItem("reachedLevels", JSON.stringify({ [currentPlayer]: 2 }));
+  }, CURRENT_PLAYER);
+
+  await page.goto("/sektor.html?id=Gamma");
+
+  await expect(page.locator("#map-claim-button")).toHaveCount(0);
+});
+
+async function storeSektorsOwnedByPlayerAndNobody(page: Page, level: number) {
+  await storeSektor(page, "Gamma", null);
+  await page.evaluate(([currentPlayer, level]) => {
     const sektors = JSON.parse(localStorage.getItem("sektors")!);
     localStorage.setItem("sektors", JSON.stringify([{ id: "Alpha", name: "Alpha", owner: currentPlayer }, ...sektors]));
-    localStorage.setItem("mandates", JSON.stringify(Array.from({ length: completedMandateCount as number }, (_, mandateIndex) => (
-      { number: mandateIndex + 1, owner: currentPlayer, completed: true, criteria: [] }
-    ))));
-  }, [CURRENT_PLAYER, completedMandateCount] as [string, number]);
+    localStorage.setItem("reachedLevels", JSON.stringify({ [currentPlayer]: level }));
+  }, [CURRENT_PLAYER, level] as [string, number]);
 }
 
 test("offers the whole toolbar for building once the sektor is claimed", async ({ page }) => {

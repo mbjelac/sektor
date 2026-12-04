@@ -29,16 +29,14 @@ test("shows the owner of every sektor", async ({ page }) => {
   await expect(page.locator("#sektor-list")).toHaveScreenshot("sektor-list-owners.png", { maxDiffPixelRatio: 0 });
 });
 
-// The player owns Alpha and has completed no mandate, which allows them no sektor more, and 5 more
-// mandates completed would allow them one.
-test("tells the player below the name of the list that they can claim no more, and how many mandates would allow one more", async ({ page }) => {
+// The player owns Alpha and is on level 1, which allows them no sektor more, and scores nothing, 100
+// points short of level 2, which would allow them one.
+test("tells the player below the name of the list that they can claim no more, and how many points would allow one more", async ({ page }) => {
   await expect(page.locator("#sektor-allowance-notice")).toHaveScreenshot("sektor-allowance-notice.png", { maxDiffPixelRatio: 0 });
 });
 
-test("tells nothing of the allowance once the player's completed mandates allow one sektor more", async ({ page }) => {
-  await page.evaluate(currentPlayer => localStorage.setItem("mandates", JSON.stringify(Array.from({ length: 5 }, (_, mandateIndex) => (
-    { number: mandateIndex + 1, owner: currentPlayer, completed: true, criteria: [] }
-  )))), CURRENT_PLAYER);
+test("tells nothing of the allowance once the player's level allows one sektor more", async ({ page }) => {
+  await page.evaluate(currentPlayer => localStorage.setItem("reachedLevels", JSON.stringify({ [currentPlayer]: 2 })), CURRENT_PLAYER);
 
   await page.reload();
 
@@ -110,24 +108,22 @@ test("shows the biome type of every sektor", async ({ page }) => {
   });
 });
 
-// The player completed 2 mandates, enough for the forest but 2 short of the marine biome type. A
-// marine sektor somebody owns stays on the list, and so does a sektor lying nowhere on the planet.
+// The player is on level 2, enough for the marine biome type but 3 short of the forest one, as
+// biomes.md has them. A forest sektor somebody owns stays on the list, and so does a sektor lying
+// nowhere on the planet.
 test("leaves off the list every sektor nobody owns of a biome type closed to the player", async ({ page }) => {
   await page.evaluate(([currentPlayer, otherPlayer]) => {
-    localStorage.setItem("mandates", JSON.stringify([
-      { number: 1, owner: currentPlayer, completed: true, criteria: [] },
-      { number: 2, owner: currentPlayer, completed: true, criteria: [] },
-    ]));
+    localStorage.setItem("reachedLevels", JSON.stringify({ [currentPlayer]: 2 }));
     localStorage.setItem("sektors", JSON.stringify([
       { id: "Alpha", name: "Alpha", owner: null, location: { ring: 21, index: 64 } },
       { id: "Beta", name: "Beta", owner: null, location: { ring: 41, index: 11 } },
       { id: "Gamma", name: "Gamma", owner: null },
-      { id: "Delta", name: "Delta", owner: otherPlayer, location: { ring: 41, index: 11 } },
+      { id: "Delta", name: "Delta", owner: otherPlayer, location: { ring: 21, index: 64 } },
     ]));
   }, [CURRENT_PLAYER, OTHER_PLAYER]);
   await page.reload();
 
-  expect(await page.locator(".sektor-list-item .sektor-list-name").allTextContents()).toEqual(["Alpha", "Gamma", "Delta"]);
+  expect(await page.locator(".sektor-list-item .sektor-list-name").allTextContents()).toEqual(["Beta", "Gamma", "Delta"]);
 });
 
 // The locations are areas rich in metals, minerals and uranium, and one rich in none, as planet.md
@@ -640,15 +636,16 @@ async function storeSektorInMiddleOfPlanet(page: Page) {
   await page.reload();
 }
 
-// Ring 47, place 223 is marine, 2 mandates short of the player's none, and place 230 near it is
-// savanna, open from the start.
+// The player is on level 3. Ring 21, place 64 is forest, opened on level 5, and ring 47, place 230
+// is savanna, opened on level 3, as biomes.md has them.
 test("leaves unmarked on the planet every sektor nobody owns of a biome type closed to the player", async ({ page }) => {
-  await page.evaluate(() => {
+  await page.evaluate(currentPlayer => {
+    localStorage.setItem("reachedLevels", JSON.stringify({ [currentPlayer]: 3 }));
     localStorage.setItem("sektors", JSON.stringify([
-      { id: "Delta", name: "Delta", owner: null, location: { ring: 47, index: 223 } },
+      { id: "Delta", name: "Delta", owner: null, location: { ring: 21, index: 64 } },
       { id: "Echo", name: "Echo", owner: null, location: { ring: 47, index: 230 } },
     ]));
-  });
+  }, CURRENT_PLAYER);
   await page.reload();
 
   expect(await page.locator(".sektor-marker-name").allTextContents()).toEqual(["Echo"]);
@@ -694,6 +691,8 @@ async function storeSektorOnFarSideOfPlanet(page: Page) {
   await page.evaluate(() => {
     const sektors = JSON.parse(localStorage.getItem("sektors")!);
     localStorage.setItem("sektors", JSON.stringify([...sektors, { id: "Echo", name: "Echo", owner: null, location: { ring: 30, index: 79 } }]));
+    // A player on the highest level biomes.md names sees sektors of every biome type.
+    localStorage.setItem("reachedLevels", JSON.stringify({ Tester: 7 }));
   });
   await page.reload();
 }
@@ -722,6 +721,8 @@ test("brings a sektor clicked on the planet into view on the list, flashing", as
       id: `sektor${sektorIndex}`, name: `sektor-${sektorIndex}`, owner: null,
       ...(sektorIndex === 39 ? { location: { ring: 47, index: 239 } } : {}),
     }))));
+    // A player on the highest level biomes.md names sees sektors of every biome type.
+    localStorage.setItem("reachedLevels", JSON.stringify({ Tester: 7 }));
   });
   await page.reload();
 

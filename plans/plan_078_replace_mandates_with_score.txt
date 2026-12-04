@@ -151,7 +151,7 @@ Levels unlock things in game:
             - both icon & value have tooltip "Level"
 - [done] levels unlock nothing yet: mandates keep unlocking as now
 
-#3 Polar biomes are worth settling
+#3 [done] Polar biomes are worth settling
 - [done] tundra & taiga have as much groundwater as their temperate counterparts
     - currently cold land is treated as dry: tundra 0-5 pockets, taiga 3-8
     - becomes: tundra 4-8 pockets (as grassland), taiga 5-10 pockets (as forest)
@@ -162,11 +162,11 @@ Levels unlock things in game:
     - desert & sea stay 12
 - [done] applies to sektors created from now on; existing sektors are purged anyway
 
-#4 Levels unlock things in game instead of mandates
-- buildings, biomes & sektor allowance unlocked by level instead of completed mandates (see "Levels unlock things in game")
+#4 [done] Levels unlock things in game instead of mandates
+- [done] buildings, biomes & sektor allowance unlocked by level instead of completed mandates (see "Levels unlock things in game")
     - the first level is 1, not 0 as the first number of completed mandates: a player is never on level 0
     - so 1 means "from the start" everywhere, never 0
-- buildings: buildings.md building Properties section has optional variable levelNeeded with an integer value
+- [done] buildings: buildings.md building Properties section has optional variable levelNeeded with an integer value
     - e.g. levelNeeded=3
     - if absent, assume 1: available from the start
     - a building is offered in the toolbar only if the player's level is equal to or greater than its levelNeeded
@@ -179,7 +179,7 @@ Levels unlock things in game:
         - mandatesNeeded 18: levelNeeded 9
         - except sea buildings (Aquaplot): levelNeeded same as marine minLevel, 2
     - mandatesNeeded stays until #5
-- biomes: new assets/biomes.md lists all biomes, one per line
+- [done] biomes: new assets/biomes.md lists all biomes, one per line
     - line format: <icon> <name> <minLevel>
     - also biomes.test.md for test mode, like other asset files
     - a biome is open to the player only if the player's level is equal to or greater than its minLevel
@@ -192,19 +192,19 @@ Levels unlock things in game:
         - 🌳 Forest 5
         - 🌴 Jungle 5
         - 🏜 Desert 7
-- sektor allowance: the third column of levels.md (see #2)
+- [done] sektor allowance: the third column of levels.md (see #2)
     - initial values raise it by one every level: level 1: 1 sektor, level 2: 2 sektors, ...
-- locked buildings & unclaimed sektors of locked biomes are hidden, so they need no message
+- [done] locked buildings & unclaimed sektors of locked biomes are hidden, so they need no message
     - unclaimed sektors of locked biomes stay off the list & unmarked on the planet, as now, but by level
     - remove the locked biome notice in map ("<biome> biome not available.<br><X> more mandates needed.")
         - only reachable by opening such a sektor's URL directly
         - Claim button still not shown for such a sektor
-- the sektor allowance message in list page refers to points instead of mandates
+- [done] the sektor allowance message in list page refers to points instead of mandates
     - "No more sektors allowed.<br>Complete <X> more mandates to increase allowance."
     - becomes: "No more sektors allowed.<br>Score <X> more points to increase allowance."
     - X is the points needed for the next level which raises sektor allowance
         - with initial values, the next level, as every level raises it
-- popups for unlocked buildings & biomes appear on reaching a level instead of on completing mandates
+- [done] popups for unlocked buildings & biomes appear on reaching a level instead of on completing mandates
     - the level a player was last told about starts at 1, so nothing available from the start is announced as unlocked
 
 #5 Remove mandates

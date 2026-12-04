@@ -2,7 +2,7 @@ import { BuildingDefinition } from "./buildings/parseBuildingDefinitions";
 import { buildingTagIcon, capitalized, getBuildingThumbnailSource } from "./buildingToolbar.ui";
 import { getResourceIcon } from "../resources";
 
-// A player told that completing mandates on the map unlocked buildings and biome types may ask to see
+// A player told that reaching a level on the map unlocked buildings and biome types may ask to see
 // them: every building just unlocked, as it stands in the toolbar, by name, by what it is about and by
 // what it makes, and after them every biome type just unlocked. The list scrolls between the title and
 // the buttons, which stay where they are.

@@ -1,11 +1,10 @@
 import { BuildingDefinition } from "./parseBuildingDefinitions";
 import { buildingDefinitions } from "./buildings";
-import { isUnlockedFor } from "./mandatesNeeded";
-import { getMandates } from "../../mandates/mandates.api";
-import { mandateCounts } from "../../mandates/mandateCounts";
+import { isUnlockedFor } from "./levelNeeded";
+import { levelOf } from "../../score/reachLevel";
 
-// The buildings a player can put up: those they have completed enough mandates for.
+// The buildings a player can put up: those the level they are on unlocks.
 export function getAvailableBuildings(playerName: string | null): BuildingDefinition[] {
-  const completedMandateCount = mandateCounts(getMandates(), playerName).complete;
-  return buildingDefinitions.filter(building => isUnlockedFor(building, completedMandateCount));
+  const playerLevel = levelOf(playerName);
+  return buildingDefinitions.filter(building => isUnlockedFor(building, playerLevel));
 }

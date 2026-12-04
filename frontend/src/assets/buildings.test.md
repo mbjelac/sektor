@@ -149,6 +149,7 @@ Work 1
 ## Properties
 
 mandatesNeeded=5
+levelNeeded=3
 
 ## Tags
 
@@ -167,6 +168,7 @@ Wood 1
 ## Properties
 
 mandatesNeeded=6
+levelNeeded=3
 
 ## Tags
 
@@ -187,6 +189,7 @@ Metal 1
 ## Properties
 
 mandatesNeeded=6
+levelNeeded=3
 
 ## Tags
 

@@ -46,6 +46,9 @@ export interface BuildingProperties {
   // How many mandates a player has to have completed before the building is offered to them. A
   // building whose definition names none needs none, so is offered to every player from the start.
   mandatesNeeded?: number;
+  // The level a player has to be on before the building is offered to them. A building whose
+  // definition names none is offered to every player from the start, on the first level.
+  levelNeeded?: number;
   // What the building is about, so the player can find it among the others in the toolbar. They
   // come from the Tags section of the definition, not from its Properties section.
   tags?: string[];
@@ -225,6 +228,9 @@ function parseProperties(lines: string[]): BuildingProperties {
     }
     if (match[1] === "mandatesNeeded" && isAmount(match[2])) {
       props.mandatesNeeded = parseInt(match[2]);
+    }
+    if (match[1] === "levelNeeded" && isAmount(match[2])) {
+      props.levelNeeded = parseInt(match[2]);
     }
     if (match[1] === "pollutionArea" && isAmount(match[2])) {
       const pollutionArea = parseInt(match[2]);

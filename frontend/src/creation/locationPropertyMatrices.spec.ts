@@ -185,8 +185,8 @@ describe("createLocationPropertyMatrix", () => {
       desert: groundwaterPocketCountsByBiome({ isOnLand: true, isDesert: true, isForest: false, coastalEdges: [], richOre: null }),
     }).toEqual({
       sea: { tropical: [1, 2, 3], temperate: [1, 2, 3], polar: [1, 2, 3] },
-      forest: { tropical: [8, 9, 10, 11, 12, 13, 14, 15], temperate: [5, 6, 7, 8, 9, 10], polar: [3, 4, 5, 6, 7, 8] },
-      grassland: { tropical: [6, 7, 8, 9, 10, 11, 12], temperate: [4, 5, 6, 7, 8], polar: [0, 1, 2, 3, 4, 5] },
+      forest: { tropical: [8, 9, 10, 11, 12, 13, 14, 15], temperate: [5, 6, 7, 8, 9, 10], polar: [5, 6, 7, 8, 9, 10] },
+      grassland: { tropical: [6, 7, 8, 9, 10, 11, 12], temperate: [4, 5, 6, 7, 8], polar: [4, 5, 6, 7, 8] },
       desert: { tropical: [0, 1, 2], temperate: [0, 1, 2], polar: [0, 1, 2] },
     });
   });
@@ -257,9 +257,9 @@ describe("createLocationPropertyMatrix", () => {
     expect(pollutedLocations).toEqual([]);
   });
 
-  // Nothing stands in the way of the wind over the desert and the sea; trees break it, forest more
-  // than grassland.
-  it("blows the wind of its tracks 12 over the desert and the sea, 8/6/8 over forest and 10/8/10 over grassland", () => {
+  // Nothing stands in the way of the wind over the desert, the sea and the open tundra; trees break
+  // it, forest more than grassland.
+  it("blows the wind of its tracks 12 over the desert, the sea and the tundra, 8/6/8 over forest and 8/8 over other grassland", () => {
     expect({
       desert: highestByBiome("wind", { isOnLand: true, isDesert: true, isForest: false, coastalEdges: [], richOre: null }),
       sea: highestByBiome("wind", { isOnLand: false, isDesert: false, isForest: false, coastalEdges: [], richOre: null }),
@@ -269,7 +269,7 @@ describe("createLocationPropertyMatrix", () => {
       desert: { tropical: [12], temperate: [12], polar: [12] },
       sea: { tropical: [12], temperate: [12], polar: [12] },
       forest: { tropical: [8], temperate: [6], polar: [8] },
-      grassland: { tropical: [10], temperate: [8], polar: [10] },
+      grassland: { tropical: [8], temperate: [8], polar: [12] },
     });
   });
 

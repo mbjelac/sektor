@@ -18,12 +18,12 @@ import { showPlanetBackground } from "./planetBackground.ui";
 import { getPlanet } from "./planet";
 import { regionCover } from "./regionLabels";
 import { oreColor } from "./oreMarks.ui";
-import { getMandates, onMandatesSaved } from "../mandates/mandates.api";
-import { sektorAllowance } from "../sektorAllowance";
-import { mandatesMissingForBiome } from "../biomeAvailability";
+import { onMandatesSaved } from "../mandates/mandates.api";
+import { canClaimMoreSektors, pointsToNextAllowance } from "../playerLevel";
+import { isBiomeOpenOnLevel } from "../biomes";
 import { scoreOfPlayer } from "../score/currentPlayerScore";
 import { showPlayerScore } from "../score/playerScore.ui";
-import { reachLevel } from "../score/reachLevel";
+import { levelOf, reachLevel } from "../score/reachLevel";
 import { showPlayerLevel } from "../score/playerLevel.ui";
 
 const LIST_ROW_GAP_PIXELS = 8;
@@ -42,28 +42,29 @@ function renderList() {
   const playerImportsAndExports = globalImportsAndExports(
     summaries.filter((summary, sektorIndex) => sektors[sektorIndex].owner === getUsername()),
   );
+  // Any sektor appearing or changing may change what the player's trade is worth, and so the level
+  // they reach, which is worked out first, as it says which sektors they may claim.
+  const score = scoreOfPlayer(getUsername(), sektors, summaries);
+  const level = reachLevel(getUsername(), score);
+  showPlayerScore(score);
+  showPlayerLevel(level);
 
-  container.appendChild(createHeader(sektors));
+  container.appendChild(createHeader(sektors, level, score));
 
   for (const sektor of sektors.filter(isShownToPlayer)) {
     container.appendChild(createListItem(sektor));
   }
 
   updateGlobalStatePanel({ globalImportsAndExports: planetImportsAndExports, playerImportsAndExports });
-  // Any sektor appearing or changing may change what the player's trade is worth.
-  const score = scoreOfPlayer(getUsername(), sektors, summaries);
-  const level = reachLevel(getUsername(), score);
-  showPlayerScore(score);
-  showPlayerLevel(level);
 }
 
-function createHeader(sektors: SektorListItem[]): HTMLElement {
+function createHeader(sektors: SektorListItem[], level: number | null, score: number | null): HTMLElement {
   const header = document.createElement("div");
   header.className = "sektor-list-header";
 
   header.appendChild(createListTitle("Sektors"));
 
-  const allowanceNotice = createAllowanceNotice(sektors);
+  const allowanceNotice = createAllowanceNotice(sektors, level, score);
   if (allowanceNotice) header.appendChild(allowanceNotice);
 
   const name = document.createElement("span");
@@ -92,27 +93,32 @@ function createHeader(sektors: SektorListItem[]): HTMLElement {
   return header;
 }
 
-// A player owning as many sektors as their completed mandates allow is told, below the name of the
-// list, that they can claim no more, and how many more mandates to complete before they can.
-function createAllowanceNotice(sektors: SektorListItem[]): HTMLElement | null {
-  const allowance = sektorAllowance(sektors.map(sektor => sektor.owner), getMandates(), getUsername());
-  if (allowance.canClaimSektors) return null;
+// A player owning as many sektors as their level allows is told, below the name of the list, that they
+// can claim no more, and how many more points to score before they can. A player on a level no
+// higher one allows more than is told only that they can claim no more. Somebody not logged in is
+// told nothing.
+function createAllowanceNotice(sektors: SektorListItem[], level: number | null, score: number | null): HTMLElement | null {
+  if (level === null || score === null) return null;
+  if (canClaimMoreSektors(sektors.map(sektor => sektor.owner), getUsername(), level)) return null;
 
   const notice = document.createElement("div");
   notice.id = "sektor-allowance-notice";
-  notice.innerHTML = `No more sektors allowed.<br>Complete <b>${allowance.mandatesToNextAllowance}</b> more mandates to increase allowance.`;
+  const pointsMissing = pointsToNextAllowance(level, score);
+  notice.innerHTML = pointsMissing === null
+    ? "No more sektors allowed."
+    : `No more sektors allowed.<br>Score <b>${pointsMissing}</b> more points to increase allowance.`;
   return notice;
 }
 
-// A sektor nobody owns of a biome type the player has not completed enough mandates for is left off
-// the list and unmarked on the planet, as they cannot claim it. A sektor somebody owns is shown,
-// whatever its biome type, and so is a sektor lying nowhere on the planet, which has no biome type.
+// A sektor nobody owns of a biome type the level the player is on does not open is left off the list
+// and unmarked on the planet, as they cannot claim it. A sektor somebody owns is shown, whatever its
+// biome type, and so is a sektor lying nowhere on the planet, which has no biome type.
 function isShownToPlayer(sektorListItem: SektorListItem): boolean {
   if (sektorListItem.owner) return true;
   const location = sektorListItem.location;
   const region = location && getPlanet().regionRings[location.ring]?.[location.index];
   if (!region) return true;
-  return mandatesMissingForBiome(regionCover(region), getMandates(), getUsername()) === 0;
+  return isBiomeOpenOnLevel(regionCover(region), levelOf(getUsername()));
 }
 
 function createListItem(sektorListItem: SektorListItem): HTMLElement {
