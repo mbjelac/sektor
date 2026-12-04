@@ -7,7 +7,9 @@
 #
 # Also accepts "plan_foo", "plan_foo.txt" or a path to the file.
 # The name is converted to snake_case, so "Limit number of sektors" finds plan_limit_number_of_sektors.txt.
-# Exits non-zero with a message on stderr if the name is missing, the source file does not exist
+# Without an exact match, the one future plan whose name contains every word of the given name, in any
+# order, is taken, so "replace mandates" finds plan_replace_mandates_with_score.txt.
+# Exits non-zero with a message on stderr if the name is missing, no plan or several plans resemble it,
 # or the target already exists.
 
 set -euo pipefail
@@ -29,10 +31,41 @@ else
   planName="${planName#plan_}"
   planName="$(printf '%s' "$planName" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/_/g; s/^_+//; s/_+$//')"
   sourcePlanFile="$plansDirectory/future/plan_${planName}.txt"
+
+  # Without an exact match, a plan resembling the name will do: one whose name contains every word
+  # of it, in any order, so "replace mandates" finds plan_replace_mandates_with_score.txt.
+  if [[ ! -f "$sourcePlanFile" ]]; then
+    matchingPlanFiles=()
+    for futurePlanFile in "$plansDirectory"/future/plan_*.txt; do
+      [[ -f "$futurePlanFile" ]] || continue
+      futurePlanName="$(basename "$futurePlanFile" .txt)"
+      futurePlanName="${futurePlanName#plan_}"
+      containsEveryWord=true
+      for planWord in ${planName//_/ }; do
+        if [[ "$futurePlanName" != *"$planWord"* ]]; then
+          containsEveryWord=false
+          break
+        fi
+      done
+      if [[ "$containsEveryWord" == true ]]; then
+        matchingPlanFiles+=("$futurePlanFile")
+      fi
+    done
+
+    if [[ ${#matchingPlanFiles[@]} -eq 1 ]]; then
+      sourcePlanFile="${matchingPlanFiles[0]}"
+    elif [[ ${#matchingPlanFiles[@]} -gt 1 ]]; then
+      echo "several plans resemble \"$planArgument\":" >&2
+      for matchingPlanFile in "${matchingPlanFiles[@]}"; do
+        echo "  ${matchingPlanFile#"$projectRoot"/}" >&2
+      done
+      exit 1
+    fi
+  fi
 fi
 
 if [[ ! -f "$sourcePlanFile" ]]; then
-  echo "no such plan file: $sourcePlanFile" >&2
+  echo "no plan resembling \"$planArgument\" in plans/future" >&2
   exit 1
 fi
 

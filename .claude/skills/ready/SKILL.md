@@ -1,6 +1,6 @@
 ---
 name: ready
-description: Make a drafted plan ready — move plan_<name>.txt from plans/future/ into plans/ as plan_<NNN>_<name>.txt, numbered one higher than the highest existing plan. Use when the user says a plan is ready or invokes /ready with a plan name.
+description: Make a drafted plan ready — move plan_<name>.txt from plans/future/ into plans/ as plan_<NNN>_<name>.txt, numbered one higher than the highest existing plan. The name need not be exact — the one future plan containing all its words is taken. Use when the user says a plan is ready or invokes /ready with a plan name.
 ---
 
 # ready
