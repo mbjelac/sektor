@@ -69,6 +69,41 @@ describe("playerScore", () => {
     ])).toEqual(-18);
   });
 
+  it("costs nothing for imports another player's exports supply", () => {
+    expect(scoreOfAda([
+      sektorOf("Ada", { imports: [{ name: "Gold", value: 3 }] }),
+      sektorOf("Bob", { exports: [{ name: "Gold", value: 3 }] }),
+    ])).toEqual(0);
+  });
+
+  // Bob supplies 1 of the 4 Gold Ada imports, so the 3 left come from off the planet: 9 times 2.
+  it("costs only for the part of imports nobody on the planet supplies", () => {
+    expect(scoreOfAda([
+      sektorOf("Ada", { imports: [{ name: "Gold", value: 4 }] }),
+      sektorOf("Bob", { exports: [{ name: "Gold", value: 1 }] }),
+    ])).toEqual(-18);
+  });
+
+  // Bob's 6 Gold supply half of the 12 Ada and Cy import between them: Ada's 8 are covered by 4, and
+  // the 4 left cost 16 times 2.
+  it("shares other players' exports out among importers by how much each imports", () => {
+    expect(scoreOfAda([
+      sektorOf("Ada", { imports: [{ name: "Gold", value: 8 }] }),
+      sektorOf("Cy", { imports: [{ name: "Gold", value: 4 }] }),
+      sektorOf("Bob", { exports: [{ name: "Gold", value: 6 }] }),
+    ])).toEqual(-32);
+  });
+
+  // Ada's Alpha imports 5 Gold, which her Beta's 5 supply: she earns nothing for covering herself,
+  // and pays nothing either.
+  it("earns nothing and costs nothing for the player covering their own imports", () => {
+    expect(scoreOfAda([
+      sektorOf("Ada", { imports: [{ name: "Gold", value: 5 }] }),
+      sektorOf("Ada", { exports: [{ name: "Gold", value: 5 }] }),
+      sektorOf("Bob", { imports: [{ name: "Gold", value: 5 }] }),
+    ])).toEqual(0);
+  });
+
   it("costs nothing for imports free to bring in", () => {
     expect(scoreOfAda([
       sektorOf("Ada", { imports: [{ name: "Bricks", value: 3 }] }),

@@ -52,7 +52,11 @@ Score formula:
         - D limits land banking: claiming forest sektors & building nothing
         - forests planted later (see plan "reforestation") count the same way, through their EcosystemSupport
 - minus:
-    - positive resources, per resource: I(net imports) × P
+    - positive resources, per resource: I(uncovered imports) × P
+        - covered imports cost nothing: what another player sends out is a trade, not a loss for the planet
+            - covered: the part of the player's net import which other players' net exports supply
+            - if several players import the same resource & together import more than others supply, covered amounts are split in proportion to each player's net import
+        - uncovered imports come from off the planet, and cost
         - small imports cost little: a beginner, or a player's newly claimed sektor, is barely penalised
         - large imports cost a lot: depending heavily on others is expensive
         - per resource: importing a little of many resources costs less than a lot of one
@@ -63,6 +67,7 @@ Score formula:
     - negative resources, per resource: I(net exports) × P
         - e.g. Sewage from habitats costs points instead of earning them
 - net imports & exports are the player's: all the player's sektors set against each other, as for current player totals
+    - so a player covering their own imports with exports from another of their sektors earns no covered points for it, and pays nothing for the import either
 - no separate deforestation or pollution penalty
     - deforestation & pollution count only through lost EcosystemSupport
     - pollution away from forests costs no points
@@ -132,6 +137,11 @@ Levels unlock things in game:
         - penalised with increasing returns, it made every building added cost more than the one before, whatever it does
     - Construction still counts as needed by the player who brings it in
         - so a future building producing Construction earns covered export points for supplying others' buildings
+- [done] covered imports cost no points
+    - like exports, an import is covered as far as other players' net exports supply it, shared in proportion to net imports
+    - only uncovered imports, coming from off the planet, cost I(uncovered imports) × P
+    - imports go on costing where nobody on the planet supplies them, so building more still costs until other players supply the player
+    - only other players cover: a player's own sektors are set against each other before scoring, so no covered points for covering one's own imports
 
 #2 [done] Player reaches levels by score
 - [done] levels & their thresholds are configuration, in assets/levels.md

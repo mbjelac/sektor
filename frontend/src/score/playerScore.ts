@@ -88,8 +88,9 @@ function tradersOf(sektors: ScoredSektor[]): ImportsAndExports[] {
 // What the player sends out of a positive resource covers what others bring in of it, as far as it
 // goes. Where all who send it out together send out more than others need, each covers a share of
 // the need as large as their share of what is sent out. The rest goes off the planet, earning less,
-// and less again for every unit more. What the player brings in costs them, and more for every unit
-// more, unless it is free to bring in.
+// and less again for every unit more. What the player brings in is covered the same way, as far as
+// others send it out, and costs nothing: it is a trade between players. Only the rest, brought in from
+// off the planet, costs them, and more for every unit more, unless it is free to bring in.
 function positiveResourcePointsOf(
   resourceName: string,
   isFreeImport: boolean,
@@ -99,16 +100,19 @@ function positiveResourcePointsOf(
   scoreParameters: ScoreParameters,
 ): number {
   const playerExport = findThroughputValue(player.exports, resourceName);
-  const playerImport = isFreeImport ? 0 : findThroughputValue(player.imports, resourceName);
+  const playerImport = findThroughputValue(player.imports, resourceName);
   const othersNeed = totalOf(otherTraders, trader => trader.imports, resourceName);
+  const othersSent = totalOf(otherTraders, trader => trader.exports, resourceName);
   const allSent = totalOf(traders, trader => trader.exports, resourceName);
+  const allNeed = totalOf(traders, trader => trader.imports, resourceName);
 
   const coveredExport = coveredShare(playerExport, othersNeed, allSent);
   const uncoveredExport = playerExport - coveredExport;
+  const uncoveredImport = isFreeImport ? 0 : playerImport - coveredShare(playerImport, othersSent, allNeed);
 
   return coveredExport * scoreParameters.coveredExportPoints
     + scoreParameters.diminishingReturns(uncoveredExport) * scoreParameters.uncoveredExportPoints
-    - scoreParameters.increasingReturns(playerImport) * scoreParameters.importPenaltyPoints;
+    - scoreParameters.increasingReturns(uncoveredImport) * scoreParameters.importPenaltyPoints;
 }
 
 // What the player takes in of a waste covers what others send out of it, as far as it goes, shared
