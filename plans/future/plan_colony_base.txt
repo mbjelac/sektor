@@ -1,0 +1,52 @@
+Construction is the most needed resource: every built building takes in Construction as much as it is big, for as long as it stands.
+Its supply is a problem only for the first players: making it takes buildings a beginner cannot build yet (see construction-production-chains.md).
+Construction imports are therefore free in the score now (see plan "replace mandates with score"), a special rule.
+
+A colony base solves this:
+- a sektor already built up when the planet is made, representing where the colony landed
+- nobody owns it, nobody can claim it
+- it has buildings not available to beginning players, but needed to make Construction
+    - e.g. Refinery, ChemWorks, BioReactor, the building making Robotics, Construction Yards
+- it runs the real chains like any sektor: no special supply rules, it makes as much as its buildings make
+- it sends Construction out, so players' Construction imports are covered, and cost nothing by the normal rule
+    - Construction goes back to normal pricing: only Construction nobody on the planet supplies costs points
+- it takes in what its buildings need and it does not make itself: Metals, Minerals, Chemicals, energy, water, work
+    - these imports are demand beginners can cover for points: their first exports are worth something
+- players can look at it in view mode: a preview of buildings they will unlock later
+- its capacity is fixed: as the planet grows, it covers less of the demand, and players' own Construction Yards take over
+    - the Construction Yard & the buildings making its materials need not be level 1 any more: they can be mid-game goals
+
+Players cover first:
+- exporters share covered demand in proportion to what they send out
+- a large base would take most covered points from players' Construction Yards, so nobody would build one
+- so players' exports cover demand first, the base covers only what is left, as far as its buildings make
+- the base itself earns no points & pays none: it is no player
+
+Open points:
+- where on the planet it stands, & how it is marked on the planet
+- which buildings & how many: enough Construction for a handful of beginners, not so much that players' Construction Yards are never needed
+- made when the planet is made, as sektors are, or kept as a fixed file
+- whether it ever changes, e.g. grows with the number of players
+- what it does with what it makes beyond Construction, e.g. waste
+
+#1 Colony base stands on the planet
+- a sektor nobody owns & nobody can claim
+    - no Claim button, on the list or on the map
+    - shown on the list & marked on the planet, standing out from other sektors
+- made with buildings already built, from the start
+    - buildings to be chosen: enough to make Construction from ores, chemicals & waste
+- counts towards the planet's imports & exports like any sektor
+- purge leaves it standing, or makes it anew
+
+#2 Players cover before the colony base
+- a player's exports cover others' needs before the colony base's do
+    - the colony base covers only what players leave uncovered
+- the colony base earns no points & pays none
+
+#3 Construction is priced like any resource
+- remove Construction from the imports free to bring in (see plan "replace mandates with score", #1)
+- Construction imports cost points only where nobody on the planet, the colony base included, supplies them
+
+#4 Construction chain unlocks later
+- with the colony base supplying Construction, the Construction Yard & the buildings making its materials move to later levels
+- levels to be chosen, together with plan "improve construction production chains"
