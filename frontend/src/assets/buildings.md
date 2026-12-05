@@ -581,30 +581,6 @@ WorkMaintenance 1
 ->
 Minerals 2
 
-## Function
-
-Name: Silica
-Pool: true
-
-EnergyElectric 1
-Water 1
-OreMineral 1
-WorkMaintenance 1
-->
-Silica 2
-
-## Function
-
-Name: Clay
-Pool: true
-
-EnergyElectric 1
-Water 1
-OreMineral 1
-WorkMaintenance 1
-->
-Clay 2
-
 ## Properties
 
 mandatesNeeded=7
@@ -847,54 +823,6 @@ pollutionArea=3
 
 energy
 
-
-# MineralFurnace
-
-## Construction
-
-duration=3200
-size=3
-
-## Function
-
-Name: Basic operations
-
-EnergyElectric 4
-WorkTechnical 3
-WorkEngineering 1
-->
-
-## Function
-
-Name: Glass
-Pool: true
-
-Silica 1
-EnergyElectric 1
-WorkMaintenance 1
-->
-Glass 1
-
-## Function
-
-Name: Ceramics
-Pool: true
-
-Clay 1
-EnergyElectric 1 
-WorkMaintenance 1
-->
-Ceramics 1
-
-## Properties
-
-mandatesNeeded=14
-levelNeeded=3
-poolSize=8
-
-## Tags
-
-industry
 
 # Metalurgy
 
