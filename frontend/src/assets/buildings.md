@@ -530,32 +530,7 @@ poolSize=4
 
 mining
 
-# Metal Smelter
-
-## Construction
-
-size=3
-
-## Function
-
-WorkTechnical 3
-EnergyElectric 10
-Water 5
-OreMetal 5
-->
-Metals 10
-
-## Properties
-
-mandatesNeeded=7
-levelNeeded=2
-pollutionArea=4
-
-## Tags
-
-mining
-
-# Mineral Refinery
+# Refinery
 
 ## Construction
 
@@ -571,46 +546,45 @@ EnergyElectric 3
 
 ## Function
 
+Name: Metals
+Pool: true
+
+EnergyElectric 2
+Water 2
+OreMetal 1
+->
+Metals 2
+
+## Function
+
 Name: Minerals
 Pool: true
 
 EnergyElectric 1
 Water 1
 OreMineral 1
-WorkMaintenance 1
 ->
 Minerals 2
 
-## Properties
-
-mandatesNeeded=7
-levelNeeded=1
-poolSize=9
-pollutionArea=3
-
-## Tags
-
-mining
-
-# Uranium Mill
-
-## Construction
-
-size=2
-
 ## Function
 
-WorkTechnical 6
+Name: Uranium
+Pool: true
+
+WorkTechnical 1
+WorkEngineering 1
 EnergyElectric 5
-Water 15
-OreUranium 5
+Water 4
+OreUranium 1
 ->
-Uranium 6
+Uranium 2
 
 ## Properties
 
 mandatesNeeded=7
-levelNeeded=5
+levelNeeded=2
+pollutionArea=4
+poolSize=6
 
 ## Tags
 
