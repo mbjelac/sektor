@@ -15,7 +15,6 @@ Construction is made of three kinds of material:
 Refining is one building, the Refinery:
 - a pooled function for each ore: OreMetal into Metals, OreMineral into Minerals, OreUranium into Uranium
 - replaces Metal Smelter, Mineral Refinery & Uranium Mill
-- level 1, the same as Extractor, which mines the ores it refines
 - OreMineral also from the quarry, on elevations (see plan "quarry")
 
 The Construction Yard has one function, taking in Structurals, Composites & Robotics together, besides energy & work.
@@ -27,52 +26,26 @@ Pools are for forks, not for consecutive phases:
     - feeding one function of a building with another function of the same building is avoided
     - replacing the earlier step's output by all its inputs is no solution either
 
+Buildings & their graphics are made by hand, outside this plan: Refinery (done), RoboFab, Construction Yard, & the graphics of ChemWorks, BrineWorks, BioReactor & Metalurgy.
+
 Done already:
 - Silica & Clay removed from resources.md, & Mineral Refinery's Silica & Clay pools
 - MineralFurnace removed from buildings.md, its SGLs kept in building-sketches.md
+- Refinery made, replacing Metal Smelter, Mineral Refinery & Uranium Mill; Mineral Refinery's & Uranium Mill's SGLs kept in building-sketches.md
 
-#1 Refinery refines every ore
-- new building Refinery, level 1, drawn with Metal Smelter's SGLs
-    - size 3, pollutionArea 4, tag mining, like Metal Smelter
-- three pooled functions, amounts per use of the pool taken from the buildings it replaces:
-    - Metals: OreMetal 1, EnergyElectric 2, Water 1, WorkTechnical 1 -> Metals 2 (as Metal Smelter: 23 inputs give 10)
-    - Minerals: OreMineral 1, EnergyElectric 1, Water 1, WorkMaintenance 1 -> Minerals 2 (as Mineral Refinery's Minerals pool)
-    - Uranium: OreUranium 1, EnergyElectric 1, Water 3, WorkTechnical 1 -> Uranium 1 (as Uranium Mill: 31 inputs give 6)
-- pool size to be chosen
-- its pooled functions cannot have levels of their own, so all three ores can be refined from level 1 on
-    - Uranium is taken in only by CoreSplitter (level 9), so until then refined Uranium can only be sent off the planet
-
-#2 Metal Smelter, Mineral Refinery & Uranium Mill retired
-- removed from buildings.md
-- Mineral Refinery's & Uranium Mill's SGLs kept in building-sketches.md, as MineralFurnace's were
-- Metal Smelter's SGLs stay, as the Refinery's
-
-#3 Metalurgy makes Structurals
+#1 Metalurgy makes Structurals
 - new resource Structurals in resources.md, icon 🏛️
 - Metalurgy makes Structurals instead of StructuralAlloys, taking in Chemicals besides:
     - Metals 5, Minerals 2, Chemicals 1, EnergyElectric 9, WorkTechnical 1 -> Structurals 5
-- level to be chosen, after ChemWorks
+- Metalurgy keeps its level
 
-#4 BioReactor makes Composites
-- Composites get icon 🧵, until now Polymers' (removed, see #7)
+#2 BioReactor makes Composites
+- Polymers removed from resources.md
+- Composites get icon 🧵, until now Polymers'
 - BioReactor makes Composites instead of Polymers, taking in Minerals besides:
-    - WasteBio 3, Minerals 1, Chemicals 1, Water 3, EnergyElectric 1, WorkTechnical 1 -> Composites 5 (amounts to be chosen)
-- level to be chosen, after ChemWorks
+    - WasteBio 3, Minerals 1, Chemicals 1, Water 3, EnergyElectric 1, WorkTechnical 1 -> Composites 5
+- BioReactor keeps its level
 
-#5 RoboFab makes Robotics
-- new building RoboFab
-- one function: Composites, Chemicals, Structurals 1, EnergyElectric, WorkEngineering, WorkScientific -> Robotics
-    - amounts to be chosen, Structurals 1
-- level to be chosen, after Metalurgy & BioReactor
-- size & graphics to be chosen
-
-#6 Construction Yard makes Construction
-- new building Construction Yard
-- one function: Structurals, Composites, Robotics, EnergyElectric & work -> Construction
-    - no pool
-- amounts, kinds of work, level, size & graphics to be chosen
-    - level: later than the start, as the colony base supplies Construction early (see plan "colony base")
-
-#7 Unused resources removed
-- removed from resources.md: Glass, Ceramics, StructuralAlloys, Polymers, Regolith, Electronics, Machinery
+#3 Unused resources removed
+- removed from resources.md: Glass, Ceramics, StructuralAlloys, Regolith, Electronics, Machinery
 - kept: Composites, Robotics, Construction, which the chains now make
