@@ -289,6 +289,10 @@ asked separately:
    (`nvm use` first; `npm run test:unit` in `frontend/`) — they parse `buildings.md` and every
    construction file.
 
+   Other keys may already stand under `## Construction` (e.g. `size=2`). They have **nothing to do
+   with graphics** — not a tile footprint, not the scale of `0.sgl` — so leave them as they are and
+   never draw conclusions from them about the drawing.
+
 Conventions used by the existing constructions (WaterWells, Gymnasium, FoodProcessor, Fissionaire):
 
 - **Scaffolding**: `#b64d07` bars, `pri4 s(2,2,h)` posts standing at `t z −1`, and
