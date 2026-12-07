@@ -16,11 +16,21 @@ A colony base solves this:
 - its capacity is fixed: as the planet grows, it covers less of the demand, and players' own Construction Yards take over
     - the Construction Yard & the buildings making its materials need not be level 1 any more: they can be mid-game goals
 
-Players cover first:
-- exporters share covered demand in proportion to what they send out
-- a large base would take most covered points from players' Construction Yards, so nobody would build one
-- so players' exports cover demand first, the base covers only what is left, as far as its buildings make
-- the base itself earns no points & pays none: it is no player
+Root player:
+- the owner of the colony base: the planet's resource allocation & management system, not a person playing
+- its name is a global variable, initial value "Ynndris"
+    - the same name stands for placeholder <rootPlayerName> in texts/greetings/0.md (see plan "greetings")
+- shown as the colony base's owner on the list & on the map
+- the root player is no player:
+    - has no score & no level, earns & pays no points
+    - stands on no leaderboard
+
+The colony base is in the model like any other sektor:
+- the root player owns it, but has no score, so nobody earns or pays points for it
+- it trades for itself, as any other player's sektors do
+- while it alone covers all Construction needed, a player's Construction Yard shares the covered demand with it: a full market, as for any resource
+- once the planet needs more than it makes, every export is covered, the base's & the players' alike
+- so its size decides how long it carries the planet: enough Construction for a handful of beginners, not more
 
 Open points:
 - where on the planet it stands, & how it is marked on the planet
@@ -29,19 +39,19 @@ Open points:
 - whether it ever changes, e.g. grows with the number of players
 - what it does with what it makes beyond Construction, e.g. waste
 
-#1 Colony base stands on the planet
-- a sektor nobody owns & nobody can claim
+#1 Root player
+- global variable with the root player's name, initial value "Ynndris"
+- the root player has no score & no level, earns & pays no points, & stands on no leaderboard
+
+#2 Colony base stands on the planet
+- a sektor owned by the root player, which nobody can claim
     - no Claim button, on the list or on the map
+    - the root player's name shown as its owner, on the list & on the map
     - shown on the list & marked on the planet, standing out from other sektors
 - made with buildings already built, from the start
     - buildings to be chosen: enough to make Construction from ores, chemicals & waste
 - counts towards the planet's imports & exports like any sektor
 - purge leaves it standing, or makes it anew
-
-#2 Players cover before the colony base
-- a player's exports cover others' needs before the colony base's do
-    - the colony base covers only what players leave uncovered
-- the colony base earns no points & pays none
 
 #3 Construction is priced like any resource
 - remove Construction from the imports free to bring in (see plan "replace mandates with score", #1)
