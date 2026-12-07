@@ -798,7 +798,7 @@ pollutionArea=3
 energy
 
 
-# Metalurgy
+# StructFab
 
 ## Function
 

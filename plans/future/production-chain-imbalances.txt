@@ -15,7 +15,7 @@ Solved by future plans, so left out:
 - Regolith, Composites, Electronics, Machinery & Robotics neither made nor taken in
     - Composites & Robotics made & taken in (same plan)
     - Regolith, Electronics & Machinery removed (same plan)
-- OreUranium waiting from level 1 to level 5 for a consumer: the Refinery refines it from level 1 (same plan)
+- OreUranium waiting from level 1 to level 5 for a consumer: the Refinery (level 2, done) refines it
 
 Critical: a chain turned upside down
 
@@ -23,7 +23,7 @@ Critical: a chain turned upside down
 - WindLoop (level 1) & SunCatcher (level 2): 1 WorkTechnical gives up to 12 EnergyElectric
 - BioFurnace (level 7): 16 inputs give 20
 - CoreSplitter (level 9): 13 inputs give 20 & 2 WasteNuclear, besides the whole uranium chain behind it
-    - Extractor's Uranium pool, the Refinery's Uranium pool (6 inputs give 1 Uranium), and Nuclear Waste Depot (13 inputs take away 6 WasteNuclear)
+    - Extractor's Uranium pool, the Refinery's Uranium pool (12 inputs give 2 Uranium), and Nuclear Waste Depot (13 inputs take away 6 WasteNuclear)
 - their only advantage is not depending on location: no wind or sun needed
 - plan "geothermal power" adds one more energy building, but does not say how it compares
 
@@ -49,8 +49,8 @@ High: the start & the progression
 - until ChemWorks, it can only be sent off the planet
 
 6. Products wait many levels for their first consumer
-- Uranium: refined from level 1 (Refinery), first taken in on level 9 (CoreSplitter)
-- Metals & Minerals: refined from level 1 (Refinery); Metalurgy, taking in both, is level 7 now, its new level not chosen yet
+- Uranium: refined from level 2 (Refinery), first taken in on level 9 (CoreSplitter)
+- Metals & Minerals: refined from level 2 (Refinery); StructFab, taking in both, is level 7 now, its new level not chosen yet
     - Minerals are also taken in by Aquaplot (level 2) & ChemWorks (level 5)
 - meanwhile they can only be sent off the planet, at the low uncovered rate, unless the colony base takes them in
 
@@ -61,12 +61,12 @@ High: the start & the progression
 Medium: costs out of line
 
 8. Steep conversions (inputs : outputs)
-- Refinery's Uranium pool: 6 : 1 (as Uranium Mill, 31 : 6)
+- Refinery's Uranium pool: 12 : 2 (6), besides 5 for Basic operations
 - FoodProcessor: 37 : 12 FoodProcessed, besides 8 WasteBio (3.1)
 - WaterTreatment: 30 : 10 Water (3), though it also takes away 20 Sewage
-- Metalurgy: 18 : 5 Structurals (3.6), Chemicals added by plan "improve construction production chains"
-- Refinery's Metals pool: 5 : 2 (2.5)
-- Refinery's Minerals pool: 4 : 2 (2)
+- StructFab: 18 : 5 Structurals (3.6), Chemicals added by plan "improve construction production chains"
+- Refinery's Metals pool: 5 : 2 (2.5), besides 5 for Basic operations
+- Refinery's Minerals pool: 3 : 2 (1.5), besides 5 for Basic operations
 - ChildKeep: 19 : 10 Childcare (1.9), besides 6 Sewage
 - ChemWorks: 15 : 8 Chemicals (1.9), besides 2 Sewage
 

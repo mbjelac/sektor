@@ -7,7 +7,7 @@ Left out to keep the chains readable: the inputs nearly every building takes in,
 
 Construction is made of three kinds of material:
 - Structurals: simple materials with simple physical properties, like supporting weight
-    - made of Metals, Minerals & Chemicals, by Metalurgy
+    - made of Metals, Minerals & Chemicals, by StructFab
     - stand for metals, regolith, clay, alloys & the like
 - Composites: complex materials with complex physical & chemical properties, like thermal insulation or elasticity
     - made of Minerals & Chemicals, by BioReactor, which also takes in WasteBio
@@ -46,7 +46,7 @@ graph LR
     B_FoodProcessor["FoodProcessor"]
     B_Composter["Composter"]
     B_Fertilizatron["Fertilizatron"]
-    B_Metalurgy["Metalurgy"]
+    B_StructFab["StructFab"]
     B_BioReactor["BioReactor"]
     B_RoboFab["RoboFab"]:::planned
     B_ConstructionYard["Construction Yard"]:::planned
@@ -82,10 +82,10 @@ graph LR
     B_BrineWorks --> R_Chemicals
     B_BrineWorks --> R_Minerals
 
-    R_Metals --> B_Metalurgy
-    R_Minerals --> B_Metalurgy
-    R_Chemicals --> B_Metalurgy
-    B_Metalurgy --> R_Structurals
+    R_Metals --> B_StructFab
+    R_Minerals --> B_StructFab
+    R_Chemicals --> B_StructFab
+    B_StructFab --> R_Structurals
 
     G_soil --> B_Agriplot
     R_Fertilizer --> B_Agriplot
@@ -119,9 +119,9 @@ graph LR
 ```
 
 Open points:
-- levels of Metalurgy, BioReactor & RoboFab
+- levels of StructFab, BioReactor & RoboFab
     - Structurals & Composites once Chemicals come, Robotics last
-- Metalurgy makes Structurals instead of StructuralAlloys
+- StructFab makes Structurals instead of StructuralAlloys
 - BioReactor makes Composites instead of Polymers
 - materials no longer needed: Glass, Ceramics, StructuralAlloys, Polymers, Regolith, Electronics, Machinery
     - to be removed from resources.md

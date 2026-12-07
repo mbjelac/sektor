@@ -5,7 +5,7 @@ Early on, the colony base supplies Construction (see plan "colony base"), so the
 Construction is made of three kinds of material:
 - Structurals: simple materials with simple physical properties, like supporting weight
     - stand for metals, regolith, clay, alloys & the like
-    - made of Metals, Minerals & Chemicals, by Metalurgy
+    - made of Metals, Minerals & Chemicals, by StructFab
 - Composites: complex materials with complex physical & chemical properties, like thermal insulation or elasticity
     - made of Minerals & Chemicals, by BioReactor, which also takes in WasteBio
         - so BioReactor stays one of the few early takers of WasteBio
@@ -26,18 +26,18 @@ Pools are for forks, not for consecutive phases:
     - feeding one function of a building with another function of the same building is avoided
     - replacing the earlier step's output by all its inputs is no solution either
 
-Buildings & their graphics are made by hand, outside this plan: Refinery (done), RoboFab, Construction Yard, & the graphics of ChemWorks, BrineWorks, BioReactor & Metalurgy.
+Buildings & their graphics are made by hand, outside this plan: Refinery (done), RoboFab, Construction Yard, & the graphics of ChemWorks, BrineWorks, BioReactor & StructFab.
 
 Done already:
 - Silica & Clay removed from resources.md, & Mineral Refinery's Silica & Clay pools
 - MineralFurnace removed from buildings.md, its SGLs kept in building-sketches.md
 - Refinery made, replacing Metal Smelter, Mineral Refinery & Uranium Mill; Mineral Refinery's & Uranium Mill's SGLs kept in building-sketches.md
 
-#1 Metalurgy makes Structurals
+#1 StructFab makes Structurals
 - new resource Structurals in resources.md, icon 🏛️
-- Metalurgy makes Structurals instead of StructuralAlloys, taking in Chemicals besides:
+- StructFab makes Structurals instead of StructuralAlloys, taking in Chemicals besides:
     - Metals 5, Minerals 2, Chemicals 1, EnergyElectric 9, WorkTechnical 1 -> Structurals 5
-- Metalurgy keeps its level
+- StructFab keeps its level
 
 #2 BioReactor makes Composites
 - Polymers removed from resources.md
