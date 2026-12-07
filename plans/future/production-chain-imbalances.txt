@@ -4,14 +4,18 @@ Studied from buildings.md & resources.md, leaving out what future plans already 
 How it was judged:
 - every input unit counts the same, whatever the resource
 - outputs depending on location (wind, insolation, soil, groundwater, seawater, ore) give at most about 12
-- a building's level is its levelNeeded, 1 when it has none, or the level a future plan moves it to
+- a building's level is its levelNeeded, 1 when it has none, or the level a future plan sets
+- buildings a future plan retires are judged by what replaces them
 
 Solved by future plans, so left out:
-- Construction consumed by every building, produced by none: Construction Yard (plan "improve construction production chains")
-- Glass, Ceramics, StructuralAlloys & Polymers consumed by nothing: Construction Yard, Laminator, CircuitFab, MachineWorks (same plan)
-- Regolith, Composites, Electronics, Machinery & Robotics neither made nor taken in (same plan)
-- level 4 unlocking nothing: ChemWorks & BioReactor move there (same plan)
-- Metals waiting from level 2 to level 7 for a consumer: Metalurgy & CircuitFab come on level 5 (same plan)
+- Construction consumed by every building, produced by none: Construction Yard (plan "improve construction production chains"), and early on the colony base (plan "colony base")
+- Glass, Ceramics, StructuralAlloys & Polymers consumed by nothing
+    - StructuralAlloys become Structurals, Polymers become Composites, both taken in by the Construction Yard & RoboFab (plan "improve construction production chains")
+    - Glass & Ceramics removed, with MineralFurnace (done) & from resources.md (same plan)
+- Regolith, Composites, Electronics, Machinery & Robotics neither made nor taken in
+    - Composites & Robotics made & taken in (same plan)
+    - Regolith, Electronics & Machinery removed (same plan)
+- OreUranium waiting from level 1 to level 5 for a consumer: the Refinery refines it from level 1 (same plan)
 
 Critical: a chain turned upside down
 
@@ -19,7 +23,7 @@ Critical: a chain turned upside down
 - WindLoop (level 1) & SunCatcher (level 2): 1 WorkTechnical gives up to 12 EnergyElectric
 - BioFurnace (level 7): 16 inputs give 20
 - CoreSplitter (level 9): 13 inputs give 20 & 2 WasteNuclear, besides the whole uranium chain behind it
-    - Extractor's Uranium pool, Uranium Mill (31 inputs give 6 Uranium), and Nuclear Waste Depot (13 inputs take away 6 WasteNuclear)
+    - Extractor's Uranium pool, the Refinery's Uranium pool (6 inputs give 1 Uranium), and Nuclear Waste Depot (13 inputs take away 6 WasteNuclear)
 - their only advantage is not depending on location: no wind or sun needed
 - plan "geothermal power" adds one more energy building, but does not say how it compares
 
@@ -40,28 +44,29 @@ High: the start & the progression
 - a habitat needs 3 for 1 Hapiness: 3 parks per habitat
 
 5. WorkScientific is mostly left over
-- each Scientists pool of Habitats makes 6, but only ChemWorks (level 4) takes any in, 1 each
-    - plan "reforestation" adds a consumer (Treeplot), amount not chosen yet
+- each Scientists pool of Habitats makes 6, but only ChemWorks (level 5) takes any in, 1 each
+    - RoboFab (plan "improve construction production chains") & Treeplot (plan "reforestation") add consumers, amounts not chosen yet
 - until ChemWorks, it can only be sent off the planet
 
 6. Products wait many levels for their first consumer
-- Uranium: made from level 5 (Uranium Mill), first taken in on level 9 (CoreSplitter)
-- OreUranium: mined from level 1 (Extractor), first taken in on level 5 (Uranium Mill)
-- meanwhile they can only be sent off the planet, at the low uncovered rate
+- Uranium: refined from level 1 (Refinery), first taken in on level 9 (CoreSplitter)
+- Metals & Minerals: refined from level 1 (Refinery); Metalurgy, taking in both, is level 7 now, its new level not chosen yet
+    - Minerals are also taken in by Aquaplot (level 2) & ChemWorks (level 5)
+- meanwhile they can only be sent off the planet, at the low uncovered rate, unless the colony base takes them in
 
-7. Level 8 unlocks no building
-- level 3 unlocks only Arena & MineralFurnace
+7. Levels unlocking nothing
+- levels 4 & 8 unlock no building (level 10 is the finish)
+- level 3 unlocks only Arena
 
 Medium: costs out of line
 
 8. Steep conversions (inputs : outputs)
-- Uranium Mill: 31 : 6 (5.2)
-- MineralFurnace: Glass or Ceramics 3 : 1 per use of the pool, plus 8 for Basic operations; a full pool of 8 is 32 : 8 (4)
+- Refinery's Uranium pool: 6 : 1 (as Uranium Mill, 31 : 6)
 - FoodProcessor: 37 : 12 FoodProcessed, besides 8 WasteBio (3.1)
 - WaterTreatment: 30 : 10 Water (3), though it also takes away 20 Sewage
-- Metalurgy: 17 : 5 (3.4)
-- Metal Smelter: 23 : 10 (2.3)
-- Mineral Refinery: 4 : 2 per use of the pool, plus 5 for Basic operations; a full pool of 9 is 41 : 18 (2.3)
+- Metalurgy: 18 : 5 Structurals (3.6), Chemicals added by plan "improve construction production chains"
+- Refinery's Metals pool: 5 : 2 (2.5)
+- Refinery's Minerals pool: 4 : 2 (2)
 - ChildKeep: 19 : 10 Childcare (1.9), besides 6 Sewage
 - ChemWorks: 15 : 8 Chemicals (1.9), besides 2 Sewage
 
@@ -78,7 +83,8 @@ Medium: costs out of line
 
 11. Few takers for WasteBio early on
 - made by Agriplot (about soil/3), FoodProcessor (8) & Aquaplot
-- taken in only by Composter (5) until BioReactor (level 4, 3) & BioFurnace (level 7, 10)
+- taken in only by Composter (5) until BioReactor (level 6, 3) & BioFurnace (level 7, 10)
+    - BioReactor's new level, making Composites, not chosen yet
 - an early food economy sends WasteBio out, which the score charges for
 
 12. Extractor outside areas rich in ore

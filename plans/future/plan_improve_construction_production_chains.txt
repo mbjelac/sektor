@@ -48,12 +48,13 @@ Done already:
 - Metal Smelter's SGLs stay, as the Refinery's
 
 #3 Metalurgy makes Structurals
-- new resource Structurals in resources.md
+- new resource Structurals in resources.md, icon 🏛️
 - Metalurgy makes Structurals instead of StructuralAlloys, taking in Chemicals besides:
     - Metals 5, Minerals 2, Chemicals 1, EnergyElectric 9, WorkTechnical 1 -> Structurals 5
 - level to be chosen, after ChemWorks
 
 #4 BioReactor makes Composites
+- Composites get icon 🧵, until now Polymers' (removed, see #7)
 - BioReactor makes Composites instead of Polymers, taking in Minerals besides:
     - WasteBio 3, Minerals 1, Chemicals 1, Water 3, EnergyElectric 1, WorkTechnical 1 -> Composites 5 (amounts to be chosen)
 - level to be chosen, after ChemWorks
