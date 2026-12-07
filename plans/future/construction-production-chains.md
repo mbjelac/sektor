@@ -7,13 +7,13 @@ Left out to keep the chains readable: the inputs nearly every building takes in,
 
 Construction is made of three kinds of material:
 - Structurals: simple materials with simple physical properties, like supporting weight
-    - made of Metals & Minerals
+    - made of Metals, Minerals & Chemicals, by Metalurgy
     - stand for metals, regolith, clay, alloys & the like
 - Composites: complex materials with complex physical & chemical properties, like thermal insulation or elasticity
     - made of Minerals & Chemicals, by BioReactor, which also takes in WasteBio
         - so BioReactor stays one of the few early takers of WasteBio
 - Robotics: every machine is an automated robot, with its electronics built in
-    - made of Composites, Chemicals & very few Structurals (1)
+    - made of Composites, Chemicals & very few Structurals (1), by RoboFab
 
 Refining is one building, the Refinery, with a pooled function for each ore: OreMetal into Metals, OreMineral into Minerals, OreUranium into Uranium.
 It replaces Metal Smelter, Mineral Refinery & Uranium Mill. Uranium is not part of the Construction chains, so it is not drawn.
@@ -46,9 +46,9 @@ graph LR
     B_FoodProcessor["FoodProcessor"]
     B_Composter["Composter"]
     B_Fertilizatron["Fertilizatron"]
-    B_StructuralsMaker["Structurals maker"]:::planned
+    B_Metalurgy["Metalurgy"]
     B_BioReactor["BioReactor"]
-    B_RoboticsMaker["Robotics maker"]:::planned
+    B_RoboFab["RoboFab"]:::planned
     B_ConstructionYard["Construction Yard"]:::planned
 
     R_OreMetal("OreMetal")
@@ -82,9 +82,10 @@ graph LR
     B_BrineWorks --> R_Chemicals
     B_BrineWorks --> R_Minerals
 
-    R_Metals --> B_StructuralsMaker
-    R_Minerals --> B_StructuralsMaker
-    B_StructuralsMaker --> R_Structurals
+    R_Metals --> B_Metalurgy
+    R_Minerals --> B_Metalurgy
+    R_Chemicals --> B_Metalurgy
+    B_Metalurgy --> R_Structurals
 
     G_soil --> B_Agriplot
     R_Fertilizer --> B_Agriplot
@@ -106,10 +107,10 @@ graph LR
     R_Chemicals --> B_BioReactor
     B_BioReactor --> R_Composites
 
-    R_Composites --> B_RoboticsMaker
-    R_Chemicals --> B_RoboticsMaker
-    R_Structurals --> B_RoboticsMaker
-    B_RoboticsMaker --> R_Robotics
+    R_Composites --> B_RoboFab
+    R_Chemicals --> B_RoboFab
+    R_Structurals --> B_RoboFab
+    B_RoboFab --> R_Robotics
 
     R_Structurals --> B_ConstructionYard
     R_Composites --> B_ConstructionYard
@@ -118,9 +119,9 @@ graph LR
 ```
 
 Open points:
-- which buildings make Structurals & Robotics: existing ones (e.g. Metalurgy for Structurals) or new ones, & their levels
-    - Structurals early: Metals from level 2, Minerals from level 1
-    - Composites once Chemicals come, Robotics last
+- levels of Metalurgy, BioReactor & RoboFab
+    - Structurals & Composites once Chemicals come, Robotics last
+- Metalurgy makes Structurals instead of StructuralAlloys
 - BioReactor makes Composites instead of Polymers
 - materials no longer needed: Glass, Ceramics, StructuralAlloys, Polymers, Regolith, Electronics, Machinery
     - to be removed from resources.md

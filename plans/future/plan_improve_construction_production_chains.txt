@@ -1,138 +1,80 @@
-The supply chain model in buildings.md has imbalances: resources consumed but not produced, products nobody consumes, late buildings worse than early ones.
-Before tuning the score numbers, the chains themselves need to make sense.
+Every built building takes in Construction as much as it is big, for as long as it stands, but no building produces Construction.
+The chains making it are kept simple: three kinds of material, each from few inputs, all the way back to ores (see construction-production-chains.md).
+Early on, the colony base supplies Construction (see plan "colony base"), so these chains need not be there from the start.
 
-Construction:
-- every built building takes in Construction as much as it is big, for as long as it stands
-- no building produces Construction, so every sektor imports it, all game long
-    - the score lets it in for free (see plan "replace mandates with score"), but it is still a need nobody can cover
-- one Construction Yard produces Construction, from three levels of materials, each a pooled function
-    - Basic: Regolith, Clay, Silica
-    - Advanced: StructuralAlloys, Glass, Ceramics, Polymers
-    - High-tech: Composites, Electronics, Machinery, Robotics
-    - higher materials give more Construction per use of the pool
-        - moving the pool from basic to advanced to high-tech raises a yard's output without building more yards
-    - a pooled function is done no times until the player gives it part of the pool, so a level whose materials the player lacks stands idle, without starving
-    - the materials themselves come with levels, so they gate the functions: no level per function needed
-        - a player buying higher materials from others can use them early, which makes demand for them
-    - a beginner can supply Construction from the start, and climbing the chains pays
-- the yard gives a consumer to products which had none: Glass, Ceramics, StructuralAlloys, Polymers
-- a yard earns covered export points by supplying other players' buildings
+Construction is made of three kinds of material:
+- Structurals: simple materials with simple physical properties, like supporting weight
+    - stand for metals, regolith, clay, alloys & the like
+    - made of Metals, Minerals & Chemicals, by Metalurgy
+- Composites: complex materials with complex physical & chemical properties, like thermal insulation or elasticity
+    - made of Minerals & Chemicals, by BioReactor, which also takes in WasteBio
+        - so BioReactor stays one of the few early takers of WasteBio
+- Robotics: every machine is an automated robot, with its electronics built in
+    - made of Composites, Chemicals & very few Structurals (1), by RoboFab
 
-Materials and where they come from:
-- Regolith: hardened & processed rock, a new pool of Mineral Refinery (level 1), from OreMineral
-    - Mineral Refinery then makes all the materials of the yard's Basic function: Regolith, Clay, Silica
-    - Minerals are a low-grade resource, not a Construction material
-- Glass, Ceramics: MineralFurnace, moved from level 7 to level 3 [done]
-- Chemicals: ChemWorks, moved from level 5 to level 4
-- Polymers: BioReactor, moved from level 6 to level 4
-- StructuralAlloys: Metalurgy, moved from level 7 to level 5
-- Composites: new building Laminator (level 5), from Polymers, Glass & Chemicals
-- Electronics: new building CircuitFab (level 5), from Silica, Metals, Polymers & Chemicals
-- Machinery: new building MachineWorks (level 6), from StructuralAlloys, Metals & Electronics
-- Robotics: new building RoboFab (level 7), from Electronics & Machinery
-- every Construction material comes by level 7, as every building needs Construction: its high end is no endgame only
-    - each building comes after the buildings making its inputs
-    - levels 8-9 are left to late energy (see production-chain-imbalances.txt), level 10 is the finish
+Refining is one building, the Refinery:
+- a pooled function for each ore: OreMetal into Metals, OreMineral into Minerals, OreUranium into Uranium
+- replaces Metal Smelter, Mineral Refinery & Uranium Mill
+- level 1, the same as Extractor, which mines the ores it refines
 - OreMineral also from the quarry, on elevations (see plan "quarry")
 
+The Construction Yard has three pooled functions, one for each material: Structurals, Composites or Robotics into Construction.
+- the higher the material, the more Construction per use of the pool, so that climbing the chains pays
+
 Pools are for forks, not for consecutive phases:
-- a pool lets a building make one of several alternatives from similar inputs (e.g. Mineral Refinery: Minerals, Silica, Clay)
+- a pool lets a building make one of several alternatives (e.g. Refinery: Metals, Minerals or Uranium)
 - a step made from another step's output gets its own building
     - feeding one function of a building with another function of the same building is avoided
     - replacing the earlier step's output by all its inputs is no solution either
 
-#1 Mineral Refinery makes Regolith
-- new resource Regolith 🧱 in resources.md (already listed, so only check icon & colour)
-- Mineral Refinery gets a new pool function Regolith
-    - inputs: OreMineral, EnergyElectric, Water, WorkMaintenance (amounts to be chosen)
-        - like the Minerals, Silica & Clay pools: Regolith is one more fork of the same ore, not made of Minerals
-    - output: Regolith
-- Minerals are no Construction material themselves
+Done already:
+- Silica & Clay removed from resources.md, & Mineral Refinery's Silica & Clay pools
+- MineralFurnace removed from buildings.md, its SGLs kept in building-sketches.md
 
-#2 The materials chain unlocks earlier
-- ChemWorks: levelNeeded 5 becomes 4
-- BioReactor: levelNeeded 6 becomes 4
-- Metalurgy: levelNeeded 7 becomes 5
-- BrineWorks & Fertilizatron stay on level 6
-- fills level 4, which unlocks nothing now
+#1 Refinery refines every ore
+- new building Refinery, level 1, drawn with Metal Smelter's SGLs
+    - size 3, pollutionArea 4, tag mining, like Metal Smelter
+- three pooled functions, amounts per use of the pool taken from the buildings it replaces:
+    - Metals: OreMetal 1, EnergyElectric 2, Water 1, WorkTechnical 1 -> Metals 2 (as Metal Smelter: 23 inputs give 10)
+    - Minerals: OreMineral 1, EnergyElectric 1, Water 1, WorkMaintenance 1 -> Minerals 2 (as Mineral Refinery's Minerals pool)
+    - Uranium: OreUranium 1, EnergyElectric 1, Water 3, WorkTechnical 1 -> Uranium 1 (as Uranium Mill: 31 inputs give 6)
+- pool size to be chosen
+- its pooled functions cannot have levels of their own, so all three ores can be refined from level 1 on
+    - Uranium is taken in only by CoreSplitter (level 9), so until then refined Uranium can only be sent off the planet
 
-#3 Laminator makes Composites
-- new building:
-    # Laminator
-    ## Construction
-    size=2
-    ## Function
-    Polymers 3
-    Glass 2
-    Chemicals 1
-    EnergyElectric 4
-    WorkTechnical 2
-    ->
-    Composites 4
-    ## Properties
-    levelNeeded=5
-    pollutionArea=1
-    ## Tags
-    industry
-- fibreglass: polymer resin, glass fibre, chemicals to bond them
-- 12 inputs give 4
+#2 Metal Smelter, Mineral Refinery & Uranium Mill retired
+- removed from buildings.md
+- Mineral Refinery's & Uranium Mill's SGLs kept in building-sketches.md, as MineralFurnace's were
+- Metal Smelter's SGLs stay, as the Refinery's
 
-#4 CircuitFab makes Electronics
-- new building:
-    # CircuitFab
-    ## Construction
-    size=2
-    ## Function
-    Silica 3
-    Metals 1
-    Polymers 1
-    Chemicals 2
-    EnergyElectric 6
-    WorkEngineering 2
-    WorkTechnical 1
-    ->
-    Electronics 4
-    ## Properties
-    levelNeeded=5
-    pollutionArea=1
-    ## Tags
-    industry
-- silicon chips, metal wiring, polymer casings, chemicals for etching
-- 16 inputs give 4
+#3 Metalurgy makes Structurals
+- new resource Structurals in resources.md
+- Metalurgy makes Structurals instead of StructuralAlloys, taking in Chemicals besides:
+    - Metals 5, Minerals 2, Chemicals 1, EnergyElectric 9, WorkTechnical 1 -> Structurals 5
+- level to be chosen, after ChemWorks
 
-#5 MachineWorks makes Machinery
-- new building:
-    # MachineWorks
-    ## Construction
-    size=3
-    ## Function
-    StructuralAlloys 3
-    Metals 2
-    Electronics 1
-    EnergyElectric 6
-    WorkTechnical 2
-    WorkEngineering 2
-    ->
-    Machinery 3
-    ## Properties
-    levelNeeded=6
-    pollutionArea=2
-    ## Tags
-    industry
-- heavy industry, so big & polluting far, like Metal Smelter
-- 16 inputs give 3
+#4 BioReactor makes Composites
+- BioReactor makes Composites instead of Polymers, taking in Minerals besides:
+    - WasteBio 3, Minerals 1, Chemicals 1, Water 3, EnergyElectric 1, WorkTechnical 1 -> Composites 5 (amounts to be chosen)
+- level to be chosen, after ChemWorks
 
-#6 RoboFab makes Robotics
-- new building RoboFab, level 7
-- one function: Robotics, from Electronics, Machinery & WorkScientific (amounts to be chosen)
+#5 RoboFab makes Robotics
+- new building RoboFab
+- one function: Composites, Chemicals, Structurals 1, EnergyElectric, WorkEngineering, WorkScientific -> Robotics
+    - amounts to be chosen, Structurals 1
+- level to be chosen, after Metalurgy & BioReactor
+- size & graphics to be chosen
 
-#7 Construction Yard supplies Construction
-- new building Construction Yard, level 1
-- possibly a Basic operations function, not pooled, like Mineral Refinery & MineralFurnace have
+#6 Construction Yard makes Construction
+- new building Construction Yard
 - three pooled functions, each outputting Construction:
-    - Basic: Regolith, Clay, Silica
-    - Advanced: StructuralAlloys, Glass, Ceramics, Polymers
-    - High-tech: Composites, Electronics, Machinery, Robotics
-- the higher the function, the more Construction per use of the pool
-    - enough more that climbing the chains pays: the higher materials take ever more inputs per unit (Laminator 3, CircuitFab 4, MachineWorks about 5)
-- pool size, amounts, size & graphics to be chosen
+    - Structurals
+    - Composites
+    - Robotics
+- the higher the material, the more Construction per use of the pool
+- pool size, amounts, level, size & graphics to be chosen
+    - level: later than the start, as the colony base supplies Construction early (see plan "colony base")
+
+#7 Unused resources removed
+- removed from resources.md: Glass, Ceramics, StructuralAlloys, Polymers, Regolith, Electronics, Machinery
+- kept: Composites, Robotics, Construction, which the chains now make
