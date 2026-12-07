@@ -23,7 +23,7 @@ It replaces Metal Smelter, Mineral Refinery & Uranium Mill. Uranium is not part 
     - removed from buildings.md
     - Mineral Refinery's & Uranium Mill's SGLs kept in building-sketches.md
 
-The Construction Yard has three pooled functions, one for each material: Structurals, Composites or Robotics into Construction.
+The Construction Yard has one function, taking in Structurals, Composites & Robotics together, besides energy & work.
 
 ```mermaid
 graph LR

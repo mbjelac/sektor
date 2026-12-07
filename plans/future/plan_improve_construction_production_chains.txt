@@ -18,8 +18,8 @@ Refining is one building, the Refinery:
 - level 1, the same as Extractor, which mines the ores it refines
 - OreMineral also from the quarry, on elevations (see plan "quarry")
 
-The Construction Yard has three pooled functions, one for each material: Structurals, Composites or Robotics into Construction.
-- the higher the material, the more Construction per use of the pool, so that climbing the chains pays
+The Construction Yard has one function, taking in Structurals, Composites & Robotics together, besides energy & work.
+- no pool: it needs all three materials, so it runs only once all three chains run
 
 Pools are for forks, not for consecutive phases:
 - a pool lets a building make one of several alternatives (e.g. Refinery: Metals, Minerals or Uranium)
@@ -68,12 +68,9 @@ Done already:
 
 #6 Construction Yard makes Construction
 - new building Construction Yard
-- three pooled functions, each outputting Construction:
-    - Structurals
-    - Composites
-    - Robotics
-- the higher the material, the more Construction per use of the pool
-- pool size, amounts, level, size & graphics to be chosen
+- one function: Structurals, Composites, Robotics, EnergyElectric & work -> Construction
+    - no pool
+- amounts, kinds of work, level, size & graphics to be chosen
     - level: later than the start, as the colony base supplies Construction early (see plan "colony base")
 
 #7 Unused resources removed
