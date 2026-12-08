@@ -751,6 +751,7 @@ poolSize=8
 
 ## Construction
 
+duration=2700
 size=2
 
 ## Function
@@ -766,7 +767,7 @@ Polymers 5
 ## Properties
 
 mandatesNeeded=10
-levelNeeded=6
+levelNeeded=4
 
 ## Tags
 
