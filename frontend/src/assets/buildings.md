@@ -804,6 +804,7 @@ energy
 
 ## Construction
 
+size=3
 duration=2200
 
 ## Function
@@ -818,10 +819,6 @@ WorkTechnical 3
 ->
 Structurals 15
 
-## Construction
-
-size=3
-
 ## Properties
 
 mandatesNeeded=14
@@ -830,6 +827,7 @@ levelNeeded=3
 ## Tags
 
 industry
+
 
 # CoreSplitter
 
@@ -879,3 +877,109 @@ levelNeeded=9
 ## Tags
 
 energy
+
+# ChemWorks
+
+## Function
+
+Minerals 4
+Water 10
+Metals 1
+WorkEngineering 3
+WorkTechnical 3
+EnergyElectric 8
+->
+Chemicals 10
+
+## Construction
+
+size=2
+
+## Tags
+
+industry
+
+## Properties
+
+levelNeeded=4
+pollutionArea=3
+
+# BrineWorks
+
+## Function
+
+Minerals 4
+Water 3
+Metals 1
+WorkEngineering 3
+WorkTechnical 3
+EnergyElectric 8
+->
+Chemicals 8
+
+## Construction
+
+size=2
+
+## Tags
+
+industry
+
+## Properties
+
+levelNeeded=4
+marine=true
+pollutionArea=2
+
+
+# RoboFab
+
+## Function
+
+Structurals 3
+Composites 10
+Chemicals 5
+WorkEngineering 4
+WorkTechnical 4
+EnergyElectric 10
+->
+Robotics 10
+
+## Construction
+
+size=2
+
+## Tags
+
+industry
+
+## Properties
+
+levelNeeded=5
+
+
+# Construction Yard
+
+## Function
+
+Chemicals 1
+Structurals 10
+Composites 10
+Robotics 6
+WorkEngineering 2
+WorkTechnical 4
+EnergyElectric 15
+->
+Construction 8
+
+## Construction
+
+size=3
+
+## Tags
+
+industry
+
+## Properties
+
+levelNeeded=5
