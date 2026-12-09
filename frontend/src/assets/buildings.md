@@ -823,7 +823,7 @@ size=3
 ## Properties
 
 mandatesNeeded=14
-levelNeeded=1
+levelNeeded=3
 
 ## Tags
 

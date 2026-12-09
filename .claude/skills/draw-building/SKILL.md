@@ -142,6 +142,20 @@ is there.
   anywhere off the module bases, not on a pipe footprint or another box (0.3 clearance).
   Construction as 0's: rises start at 0/300/600/900 (four modules each, random), chimney tubes
   shown 20–360 ms after their rise; latest 3260 → `duration=3460`. Seeded by the variant number.
+- `tools/sgl/generator/metallurgy/metallurgy.py` — writes Metallurgy variants `1`–`9` (`<n>.sgl`)
+  from `0.sgl`, which is left alone and serves as the template (its first module of each kind is
+  copied; blocks start with `… module at (x,y)` heading lines). A 3×3 grid of modules on blue
+  bases: 4 welding, 1 storage (`inventory` heading), 2 silos, 2 grinders, dealt at random. Welding
+  modules get 1–2 green rods turned ±10° off the axes but always passing under the spark, random
+  length and shade, and a random spark pulse start and `ashow(d,4000,4000−d)` hide phase; grinders
+  a random bulb flash start (`act`/`ash` shifted alike); storage drops 1–4 of its 6 rod layers and
+  2–3 rods of the new top one. Seeded by the variant number.
+- `tools/sgl/generator/metallurgy/metallurgy_constructions.py` — writes `<n>.construction.sgl`
+  next to every Metallurgy variant (0–9) from its `<n>.sgl`: welding bases rise 0–600 ms, corner
+  boxes 600 ms each after 100–600 ms more, then their tilted box and pyramid show; silo tubes rise in
+  2 s with five lime slabs shown 200 ms apart; grinders show rim, hub, six plates and arms 200 ms
+  apart; storage without rods. All done by 2000 → `duration=2200`. Seeded by 61 + the variant
+  number (so 0 keeps its delays); rerun it after `metallurgy.py` or any edit.
 
 ## The working file
 
