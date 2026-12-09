@@ -31,14 +31,7 @@ EducationGeneral 🍎 #e63535
 EducationSocial 👥 #6363eb
 EducationMathematical 📈 #f5f5f5
 EducationTechnical ⚙️ #915b27
-Glass 🫙
-StructuralAlloys 📏
-Electronics 📟
-Regolith 🧱
-Ceramics 🏺
-Composites 🚥
-Polymers 🧵
-Machinery 🕹️
+Structurals 🏛
+Composites 🧵
 Robotics 🤖
 Construction 🏗️
-

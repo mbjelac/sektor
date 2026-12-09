@@ -756,13 +756,14 @@ size=2
 
 ## Function
 
-WasteBio 3
-Water 3
-Chemicals 1
-EnergyElectric 1
-WorkTechnical 1
+WasteBio 10
+Water 6
+Chemicals 3
+EnergyElectric 6
+WorkTechnical 2
+WorkEngineering 1
 ->
-Polymers 5
+Composites 15
 
 ## Properties
 
@@ -809,6 +810,7 @@ duration=2200
 
 Metals 10
 Minerals 2
+Chemicals 4
 Water 10
 EnergyElectric 14
 WorkEngineering 1
