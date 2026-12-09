@@ -799,25 +799,31 @@ pollutionArea=3
 energy
 
 
-# StructFab
-
-## Function
-
-Metals 5
-Minerals 2
-EnergyElectric 9
-WorkTechnical 1
-->
-StructuralAlloys 5
+# Metallurgy
 
 ## Construction
 
-size=2
+duration=2200
+
+## Function
+
+Metals 10
+Minerals 2
+Water 10
+EnergyElectric 14
+WorkEngineering 1
+WorkTechnical 3
+->
+Structurals 15
+
+## Construction
+
+size=3
 
 ## Properties
 
 mandatesNeeded=14
-levelNeeded=7
+levelNeeded=1
 
 ## Tags
 
