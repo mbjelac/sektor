@@ -156,6 +156,19 @@ is there.
   2 s with five lime slabs shown 200 ms apart; grinders show rim, hub, six plates and arms 200 ms
   apart; storage without rods. All done by 2000 → `duration=2200`. Seeded by 61 + the variant
   number (so 0 keeps its delays); rerun it after `metallurgy.py` or any edit.
+- `tools/sgl/generator/chemworks/chemworks.py` — writes ChemWorks variants `1`–`9` (`<n>.sgl`) from
+  the hand-made `0.sgl`, left alone. It only moves line groups of 0.sgl (by line-number ranges, so
+  **every variant keeps 0.sgl's lines in the same places** — re-check the ranges after editing
+  0.sgl): tank 1 + its dark pipe, tank 2 + its dark pipe, the frame tower + its U pipes, twin cone
+  vessels and dark vessel, the big chimney + the domed tank, and each horizontal tank go to random
+  spots on the central slab (bounding boxes with construction scaffolding, ≥ 0.5 apart, within
+  ±21.3, biggest first, retried when stuck); the 6 auxiliary tanks are dealt to 6 of the 12 floor
+  squares. Seeded by the variant number.
+- `tools/sgl/generator/chemworks/chemworks_constructions.py` — writes `<n>.construction.sgl` next
+  to every ChemWorks variant (0–9), picking bodies by 0.sgl's line numbers: stacks, chimney and
+  auxiliary tanks grow from height 0 in 2 s (tanks 1/2 thick section, dome, then thin column),
+  platforms shown as the top passes them, WaterWells scaffolding (diagonal posts around stacks and
+  chimney). All done by 2000 → `duration=2200`; rerun it after `chemworks.py` or any edit.
 
 ## The working file
 

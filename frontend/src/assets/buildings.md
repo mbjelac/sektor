@@ -620,23 +620,24 @@ people
 
 ## Construction
 
+duration=2200
 size=2
 
 ## Function
 
-Minerals 3
-Water 4
-EnergyElectric 5
+Minerals 4
+Water 8
+EnergyElectric 10
 WorkTechnical 2
-WorkScientific 1
+WorkEngineering 1
 ->
-Chemicals 8
+Chemicals 10
 Sewage 2
 
 ## Properties
 
-levelNeeded=5
-pollutionArea=2
+levelNeeded=1
+pollutionArea=3
 
 ## Tags
 
@@ -878,31 +879,6 @@ levelNeeded=9
 
 energy
 
-# ChemWorks
-
-## Function
-
-Minerals 4
-Water 10
-Metals 1
-WorkEngineering 3
-WorkTechnical 3
-EnergyElectric 8
-->
-Chemicals 10
-
-## Construction
-
-size=2
-
-## Tags
-
-industry
-
-## Properties
-
-levelNeeded=4
-pollutionArea=3
 
 # BrineWorks
 
