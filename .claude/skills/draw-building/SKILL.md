@@ -167,8 +167,10 @@ ones keep their stale copies, so never hard-code the version; find the file with
 ls -d "$HOME/Library/Application Support/JetBrains"/IntelliJIdea*/scratches/scratch_sektor.txt | sort -V | tail -1
 ```
 
-Always this file, regardless of the working directory. Nothing in the repo reads it — the user
-pastes its contents into the architect editor — so it is a free-form canvas, not source code.
+Always this file, regardless of the working directory. No code in the repo parses it as source,
+so it is a free-form canvas. The architect dev server (`npm run dev` in `architect/`) watches it
+and puts its contents into the open architect tab's editor on every save, so what is written here
+shows up there right away — no pasting needed.
 
 One body per line. Lines that do not start with a body keyword are ignored by the parser, so
 blank lines are free and are used to group related bodies (a row, an edge, a ring). Preserve

@@ -3,7 +3,13 @@ import { test, expect, setup } from "./test-utils";
 setup();
 
 const addBtn = "#add-shape-btn";
+const collapseBtn = "#collapse-btn";
 const textarea = "#editor textarea";
+
+// The sliders panel starts collapsed; every test of its widgets opens it first.
+test.beforeEach(async ({ page }) => {
+  await page.locator(collapseBtn).click();
+});
 
 async function addShape(page) {
   await page.locator(addBtn).click();
@@ -216,6 +222,7 @@ test("load last text on startup", async ({ page }) => {
   // Reload the page
   await page.reload();
   await page.waitForSelector("canvas");
+  await page.locator(collapseBtn).click();
 
   // Verify the text persisted and subpanels are synced
   await expectEditorScreenshot(page, "editor-persist-reload");

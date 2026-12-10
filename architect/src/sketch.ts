@@ -6,7 +6,8 @@ import {BakedBodies, bakeCommands, drawBakedBodies, freeBakedBodies} from "../..
 import {withoutDepthWrites} from "../../shared/applyCommands";
 import {BLOCK_SIZE} from "../../shared/constants";
 import {initEditorPanel} from "./editor/editorPanel";
-import {initPasteButton} from "./editor/pasteButton";
+import {initScratchSync} from "./editor/scratchSync";
+import {initCollapseButton} from "./editor/collapseButton";
 import {drawCursorBodyOutline} from "./highlightCursorBody";
 
 // Whether the shape stands on land or at sea is remembered between visits, as the shape itself is.
@@ -114,4 +115,5 @@ function bakedBodies(p: p5, wireframeOn: boolean): BakedBodies {
 
 new p5(sketch);
 initEditorPanel();
-initPasteButton();
+initScratchSync();
+initCollapseButton();
