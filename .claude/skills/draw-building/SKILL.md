@@ -169,6 +169,10 @@ is there.
   auxiliary tanks grow from height 0 in 2 s (tanks 1/2 thick section, dome, then thin column),
   platforms shown as the top passes them, WaterWells scaffolding (diagonal posts around stacks and
   chimney). All done by 2000 → `duration=2200`; rerun it after `chemworks.py` or any edit.
+- `tools/sgl/generator/robofab/robofab_constructions.py` — writes RoboFab's `0.construction.sgl`
+  from its `0.sgl`: no cubes, all `at`/`ash` removed; the 20 small robots are dealt into 10 random
+  groups of 2, group g shown at 200·g ms together with the row of boxes it runs on; the 4 big robots
+  shown at 500/1000/1500/2000. `duration=2200`. Fixed seed; rerun it after any edit of 0.sgl.
 
 ## The working file
 

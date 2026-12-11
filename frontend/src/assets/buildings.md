@@ -910,6 +910,11 @@ pollutionArea=2
 
 # RoboFab
 
+## Construction
+
+duration=2200
+size=2
+
 ## Function
 
 Structurals 3
@@ -920,10 +925,6 @@ WorkTechnical 4
 EnergyElectric 10
 ->
 Robotics 10
-
-## Construction
-
-size=2
 
 ## Tags
 
