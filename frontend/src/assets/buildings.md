@@ -686,7 +686,7 @@ Fertilizer 12
 ## Properties
 
 mandatesNeeded=10
-levelNeeded=6
+levelNeeded=3
 pollutionArea=1
 
 ## Tags
