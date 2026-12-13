@@ -997,9 +997,9 @@ function getStoredMandates(page: Page) {
   return page.evaluate(() => JSON.parse(localStorage.getItem("mandates")!));
 }
 
-test("stops making sektors while ten unclaimed ones are waiting", async ({ page }) => {
+test("stops making sektors while fifty unclaimed ones are waiting", async ({ page }) => {
   await page.evaluate(() => localStorage.setItem(
-    "sektors", JSON.stringify(Array.from({ length: 10 }, (_, index) => ({ id: `waiting${index}`, name: null, owner: null })))
+    "sektors", JSON.stringify(Array.from({ length: 50 }, (_, index) => ({ id: `waiting${index}`, name: null, owner: null })))
   ));
   await page.goto("/?test=true");
 
@@ -1024,7 +1024,32 @@ test("purges every sektor and mandate there is when PURGE is clicked", async ({ 
     players: document.querySelectorAll(".leaderboard-item").length,
   }));
 
-  expect(storage).toEqual({ sektors: null, sektorDataKeys: [], mandates: null, rows: 0, players: 0 });
+  expect(storage).toEqual({ sektors: "[]", sektorDataKeys: [], mandates: null, rows: 0, players: 0 });
+});
+
+// Jinn🐞's sektors outlive a purge, with what stands in them; everybody else's go.
+test("spares the sektors of Jinn🐞 when PURGE is clicked", async ({ page }) => {
+  await page.goto("/?test=true");
+  await page.evaluate(() => {
+    localStorage.setItem("sektors", JSON.stringify([
+      { id: "kept", name: "Kept", owner: "Jinn🐞", location: { ring: 40, index: 10 } },
+      { id: "gone", name: "Gone", owner: "Ana", location: { ring: 41, index: 11 } },
+      { id: "free", name: null, owner: null, location: { ring: 42, index: 12 } },
+    ]));
+    for (const sektorId of ["kept", "gone", "free"]) localStorage.setItem(`sektor_${sektorId}`, JSON.stringify({ locationProperties: {}, buildings: [] }));
+  });
+
+  await Promise.all([
+    page.waitForEvent("load"),
+    page.locator("#purge-button").click(),
+  ]);
+
+  const storage = await page.evaluate(() => ({
+    sektorIds: (JSON.parse(localStorage.getItem("sektors")!) as { id: string }[]).map(sektor => sektor.id),
+    sektorDataKeys: Object.keys(localStorage).filter(key => key.startsWith("sektor_")),
+  }));
+
+  expect(storage).toEqual({ sektorIds: ["kept"], sektorDataKeys: ["sektor_kept"] });
 });
 
 test("shows the purge button on the list page", async ({ page }) => {

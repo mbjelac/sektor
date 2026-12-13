@@ -55,8 +55,8 @@ export function addSektorToList(sektorId: string, name: string | null, location:
   saveSektorList([...getSektorList(), { id: sektorId, name, owner: null, location }]);
 }
 
-export function clearSektorList(): void {
-  localStorage.removeItem(SEKTORS_STORAGE_KEY);
+export function keepOnlySektorsOwnedBy(owner: string): void {
+  saveSektorList(getSektorList().filter(sektor => sektor.owner === owner));
 }
 
 function updateSektor(sektorId: string, changes: Partial<SektorListItem>): void {
