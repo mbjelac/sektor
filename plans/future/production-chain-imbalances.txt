@@ -4,77 +4,64 @@ Studied from buildings.md & resources.md as they stand, leaving out what future 
 How it was judged:
 - every input unit counts the same, whatever the resource
 - outputs depending on location (wind, insolation, soil, groundwater, seawater, ore) give at most about 12
+    - wind & insolation are divided by 3 for WindLoop & SunCatcher: at most 4, mostly 1-3 away from the windiest & sunniest places
 - a building's level is its levelNeeded, 1 when it has none
 - a building without SGLs is not in the game: BrineWorks has none
 
 Solved by future plans, so left out:
 - Construction needed from the start, while the chain making it comes on level 5: the colony base supplies it early (plan "colony base")
+- the chain making Construction is costly to start, about 33 size before any Construction comes out: the colony base carries players until they can (same plan)
 
-Critical: a chain cannot work
+Balanced, for reference:
+- one Constructor run makes 100 Construction; the chain behind it is about 33 size, so about 67 is left for other buildings
 
-1. The Construction chain needs more Construction than it makes
-- Constructor makes 8 Construction, from Structurals 10, Composites 10, Robotics 6 & Chemicals 1
-- the buildings it takes to make those, counted in fractions of buildings:
-    - material buildings: Constructor 3, Refinery 3.4, Metallurgy 2.4, BioReactor 2.1, ChemWorks 2.1, RoboFab 1.2: about 14
-    - energy: about 63 EnergyElectric, about 5 WindLoops: about 10
-    - Extractor, WaterWells, Habitats for work: at least 7
-    - in whole buildings more still
-- every building takes in Construction as much as it is big, so the chain takes in over 30 Construction to make 8
-- the more Constructors a player builds, the more Construction they lack: Construction can never be made where it is needed, only bought
-    - the colony base, built of the same buildings, cannot make more than it takes in either
-- needs a Constructor making far more Construction, or the chain's buildings far smaller or fewer
+Critical: the start
 
-2. Late energy buildings are worse than early ones
-- WindLoop (level 1) & SunCatcher (level 2): 1 WorkTechnical gives up to 12 EnergyElectric
-- BioFurnace (level 7): 16 inputs give 20
-- CoreSplitter (level 9): 13 inputs give 20 & 2 WasteNuclear, besides the uranium chain behind it
-    - Extractor's Uranium pool, the Refinery's Uranium pool (12 inputs give 2 Uranium, besides Basic operations), and Nuclear Waste Depot (13 inputs take away 6 WasteNuclear)
-- their only advantage is not depending on location: no wind or sun needed
-- plan "geothermal power" adds one more energy building, but does not say how it compares
-- the Construction chain needs a lot of energy (see 1), which makes this matter more
+1. Energy is scarce until level 5
+- WindLoop (level 1) & SunCatcher (level 2): at most 4 each, mostly 1-3
+- BioFurnace (level 3): 8, but only as long as there is WasteBio to burn (4 each)
+- CoreSplitter (level 5): 90, the only plentiful source
+- one habitat with its share of School, Academy, WaterWells & Agriplots takes in about 10 EnergyElectric
+    - 3-5 WindLoops per habitat, each of size 2: the WindLoops are bigger than the habitat they power, & each takes in 1 WorkTechnical
+- level 2-4 buildings take in a lot: ChemWorks 10, FoodProcessor 10, Metallurgy 14
+- every WindLoop takes in Construction as much as it is big, so energy is most of a beginner's Construction
+- needs a middle source between WindLoop & CoreSplitter, or WindLoop & SunCatcher giving more, or level 1-4 buildings taking in less energy
 
 High: the start & the progression
 
-3. BrineWorks, the other source of Chemicals, has no SGLs, so it is not in the game
-- Chemicals only from ChemWorks (level 2)
+2. Levels 7, 8 & 9 unlock nothing, level 6 only Fertilizatron
+- every building that matters is unlocked by level 5
+- a player on level 5 has 5 levels left to climb with nothing to gain but sektor allowance
+    - level 10 is the finish, so unlocking nothing there is meant
 
-4. FoodProcessed is needed from level 1, but made only from level 2
+3. FoodProcessed is needed from level 1, but made only from level 2
 - Habitats need 3, ChildKeep 2; FoodProcessor is level 2
 - every beginner imports it, and the score charges for it
 
-5. Education & work form a loop at level 1
+4. Education & work form a loop at level 1
 - Habitats need EducationGeneral, from School, which needs WorkEducational
 - WorkEducational comes from Habitats' Educators pool, which needs EducationMathematical & EducationSocial, from Academy
 - Academy needs WorkEducational
 - all on level 1, but the loop can only be started by importing, which the score charges for
 
-6. WasteBio is now needed, but scarce
-- BioReactor takes in 10 for 15 Composites, & the Construction chain needs about 11 for one Constructor
+5. WasteBio is scarce & wanted by three buildings
 - made only as a by-product of food: Agriplot (about soil/3, at most 4), FoodProcessor (8), Aquaplot (seawater/8, at most 1.5)
-- Composter (5) & BioFurnace (10) take it in too
-- Composites, & so Robotics & Construction, are bound to the size of a player's food economy
+- taken in by Composter (5, for Fertilizer), BioFurnace (4, for energy) & BioReactor (10, for Composites)
+- one Constructor's chain needs about 11 for its Composites
+- Composites, & so Robotics & Construction, are bound to the size of a player's food economy, & compete with energy & Fertilizer for it
 
-7. HealthPhysical is scarce until level 5
+6. HealthPhysical is scarce until level 5
 - only Park makes it, 1 each, until Gymnasium (level 5, 8 each)
 - a habitat needs 3 for 1 Hapiness: 3 parks per habitat
 
-8. WorkScientific is consumed by nothing
-- each Scientists pool of Habitats makes 6, & ChemWorks no longer takes any in
+7. WorkScientific is consumed by nothing
+- each Scientists pool of Habitats makes 6
 - plan "reforestation" adds a consumer (Treeplot), amount not chosen yet
 - until then, Scientists pools are worth only what they fetch off the planet
 
-9. Uranium waits many levels for its first consumer
-- refined from level 2 (Refinery), first taken in on level 9 (CoreSplitter)
-- meanwhile it can only be sent off the planet, at the low uncovered rate
-
-10. Levels unlocking little or nothing
-- levels 8 & 10 unlock no building (level 10 is the finish)
-- levels 6 & 7 unlock one building each: Fertilizatron, BioFurnace
-
 Medium: costs out of line
 
-11. Steep conversions (inputs : outputs)
-- Constructor: 48 : 8 Construction (6)
+8. Steep conversions (inputs : outputs)
 - Refinery's Uranium pool: 12 : 2 (6), besides 5 for Basic operations
 - RoboFab: 36 : 10 Robotics (3.6)
 - FoodProcessor: 37 : 12 FoodProcessed, besides 8 WasteBio (3.1)
@@ -87,22 +74,31 @@ Medium: costs out of line
 - ChildKeep: 19 : 10 Childcare (1.9), besides 6 Sewage
 - Refinery's Minerals pool: 3 : 2 (1.5), besides 5 for Basic operations
 
-12. Generous outliers, against comparable buildings
+9. Generous outliers, against comparable buildings
 - Arena (level 3): 12 inputs give 20 HealthSocial, where TownSquare (level 2) gives 8 for 5 and Park 3 for 5
 - Library (level 2): 3 inputs give 6 HealthMental, where Park gives 1 for 5
 - Aquaplot (level 2): 5 inputs give up to 12 FoodRaw, where Agriplot (level 1) takes 9 for up to 12
 - WaterWells: 4 inputs give up to 12 Water, where WaterTreatment takes 30 for 10
+- CoreSplitter (level 5): 11 inputs give 90 EnergyElectric, besides the Uranium chain, more than 20 WindLoops' worth
+    - meant as the top of the energy ladder, but it dwarfs every other source
 
-13. WaterTreatment needs 20 Sewage at once
+10. WaterTreatment needs 20 Sewage at once
 - a habitat makes 6, so it takes 3-4 habitats before it runs
 - a small player sends Sewage out, which the score charges for
 
-14. Extractor outside areas rich in ore
+11. Uranium waits for its first consumer
+- refined from level 2 (Refinery), first taken in on level 5 (CoreSplitter)
+- meanwhile it can only be sent off the planet, unless the colony base takes it in
+
+12. Extractor outside areas rich in ore
 - its pools take 8-11 inputs, and ground not rich in ore holds 1-2
 - possibly meant: ore is worth mining only where the planet is rich in it
 - plan "quarry" gives OreMineral on elevations, but not OreMetal or OreUranium
 
-Low: probably as meant
+Low
 
-15. Resources made but taken in by no function
+13. BrineWorks has no SGLs, so it is not in the game
+- ChemWorks (level 2) is the only source of Chemicals
+
+14. Resources made but taken in by no function, probably as meant
 - ElectricResonance (Resonator) & ImportExport (SkyTower): both are capacities, not consumed by functions
