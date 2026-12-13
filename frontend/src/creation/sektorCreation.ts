@@ -12,7 +12,7 @@ import { coastalEdges } from "./coastalEdges";
 const CREATION_INTERVAL_MILLISECONDS = 1000;
 // Sektors nobody has taken up pile up if they are made faster than they are claimed, so no more are
 // made once there are this many waiting.
-const MAXIMUM_UNCLAIMED_SEKTORS = 10;
+const MAXIMUM_UNCLAIMED_SEKTORS = 50;
 
 let creationTimer: ReturnType<typeof setInterval> | null = null;
 
