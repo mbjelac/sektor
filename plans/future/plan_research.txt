@@ -16,3 +16,9 @@ These new buildings may:
     - e.g. improving soil around it
 
 Another possibility of a discovery level: new location properties (e.g. new types of ore - coming with new processing buildings for it)
+
+Building ideas:
+- Criss reactor (powerplant. Margaret Criss, physycist, doscovered the Criss particle & field which is particulary strong on this planet)
+- nuclear waste consumer & producer of something useful
+- WindLoop - more efficient than WindFarm
+- more efficient skytower
