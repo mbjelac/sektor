@@ -167,7 +167,7 @@ size=2
 
 WorkTechnical 1
 ->
-EnergyElectric wind
+EnergyElectric wind/3
 
 ## Tags
 
@@ -291,7 +291,7 @@ size=2
 
 WorkTechnical 1
 ->
-EnergyElectric insolation
+EnergyElectric insolation/3
 
 ## Properties
 
@@ -636,7 +636,7 @@ Sewage 2
 
 ## Properties
 
-levelNeeded=1
+levelNeeded=2
 pollutionArea=3
 
 ## Tags
@@ -779,22 +779,21 @@ industry
 
 ## Construction
 
-size=3
+size=1
 
 ## Function
 
-WasteBio 10
+WasteBio 4
 WorkMaintenance 1
-WorkTechnical 3
-WorkEngineering 2
+WorkTechnical 1
 ->
-EnergyElectric 20
+EnergyElectric 8
 
 ## Properties
 
 mandatesNeeded=14
-levelNeeded=7
-pollutionArea=3
+levelNeeded=3
+pollutionArea=1
 
 ## Tags
 
@@ -844,13 +843,13 @@ WorkTechnical 4
 WorkEngineering 2
 Water 2
 ->
-EnergyElectric 20
+EnergyElectric 90
 WasteNuclear 2
 
 ## Properties
 
 mandatesNeeded=18
-levelNeeded=9
+levelNeeded=5
 
 ## Tags
 
@@ -873,7 +872,7 @@ EnergyElectric 1
 ## Properties
 
 mandatesNeeded=18
-levelNeeded=9
+levelNeeded=5
 
 ## Tags
 
@@ -937,10 +936,6 @@ levelNeeded=5
 
 # Constructor
 
-## Construction
-
-duration=2200
-
 ## Function
 
 Chemicals 1
@@ -951,11 +946,12 @@ WorkEngineering 2
 WorkTechnical 4
 EnergyElectric 15
 ->
-Construction 8
+Construction 100
 
 ## Construction
 
 size=3
+duration=2200
 
 ## Tags
 

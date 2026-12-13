@@ -6,15 +6,38 @@ A colony base solves this:
 - a sektor already built up when the planet is made, representing where the colony landed
 - nobody owns it, nobody can claim it
 - it has buildings not available to beginning players, but needed to make Construction
-    - e.g. Refinery, ChemWorks, BioReactor, the building making Robotics, Construction Yards
+    - e.g. Refinery, ChemWorks, Metallurgy, BioReactor, RoboFab, Constructors
 - it runs the real chains like any sektor: no special supply rules, it makes as much as its buildings make
 - it sends Construction out, so players' Construction imports are covered, and cost nothing by the normal rule
     - Construction goes back to normal pricing: only Construction nobody on the planet supplies costs points
 - it takes in what its buildings need and it does not make itself: Metals, Minerals, Chemicals, energy, water, work
     - these imports are demand beginners can cover for points: their first exports are worth something
 - players can look at it in view mode: a preview of buildings they will unlock later
-- its capacity is fixed: as the planet grows, it covers less of the demand, and players' own Construction Yards take over
-    - the Construction Yard & the buildings making its materials need not be level 1 any more: they can be mid-game goals
+- its capacity is fixed: as the planet grows, it covers less of the demand, and players' own Constructors take over
+    - the Constructor & the buildings making its materials need not be level 1 any more: they can be mid-game goals
+
+Shaped like an inverted pyramid:
+- no level 1 buildings, a few level 2, more level 3, & so on, most on level 5
+- the base imports most of what its top buildings need, from off the planet or from players
+    - it never stalls: what players do not supply comes from off the planet
+    - every import players supply is covered demand, earning them points
+- each level a player reaches opens a market for what it unlocks:
+    - level 1: energy, water, work
+    - level 2: Metals, Minerals, Uranium (Refinery), Chemicals (ChemWorks)
+    - level 3: Structurals (Metallurgy)
+    - level 4: Composites (BioReactor)
+    - level 5: Robotics (RoboFab), & players' own Construction (Constructor)
+- by level 5 a player can run the whole chain: the handover from the base to the players
+- its top buildings take in a lot of energy: one CoreSplitter (level 5) covers most of it
+    - its Uranium is one more market for level 2 players
+- e.g. 31 size of buildings, about 270 Construction left over, for about 8 established sektors or 25 beginners:
+    - level 2: Refinery, ChemWorks
+    - level 3: Metallurgy
+    - level 4: 2 BioReactors
+    - level 5: 3 Constructors, 2 RoboFabs, 1 CoreSplitter, 1 Nuclear Waste Depot
+        - energy taken in about 114, CoreSplitter makes 90: about 24 imported
+    - Chemicals taken in about 23, ChemWorks makes 10: the rest imported
+    - fewer Constructors, & the rest scaled down with them, for fewer players
 
 Root player:
 - the owner of the colony base: the planet's resource allocation & management system, not a person playing
@@ -28,13 +51,13 @@ Root player:
 The colony base is in the model like any other sektor:
 - the root player owns it, but has no score, so nobody earns or pays points for it
 - it trades for itself, as any other player's sektors do
-- while it alone covers all Construction needed, a player's Construction Yard shares the covered demand with it: a full market, as for any resource
+- while it alone covers all Construction needed, a player's Constructor shares the covered demand with it: a full market, as for any resource
 - once the planet needs more than it makes, every export is covered, the base's & the players' alike
 - so its size decides how long it carries the planet: enough Construction for a handful of beginners, not more
 
 Open points:
 - where on the planet it stands, & how it is marked on the planet
-- which buildings & how many: enough Construction for a handful of beginners, not so much that players' Construction Yards are never needed
+- which buildings & how many: enough Construction for a handful of beginners, not so much that players' Constructors are never needed
 - made when the planet is made, as sektors are, or kept as a fixed file
 - whether it ever changes, e.g. grows with the number of players
 - what it does with what it makes beyond Construction, e.g. waste
@@ -49,7 +72,8 @@ Open points:
     - the root player's name shown as its owner, on the list & on the map
     - shown on the list & marked on the planet, standing out from other sektors
 - made with buildings already built, from the start
-    - buildings to be chosen: enough to make Construction from ores, chemicals & waste
+    - shaped like an inverted pyramid (see above): no level 1 buildings, the most on level 5
+    - how many Constructors, & the rest scaled with them, to be chosen
 - counts towards the planet's imports & exports like any sektor
 - purge leaves it standing, or makes it anew
 
@@ -58,5 +82,5 @@ Open points:
 - Construction imports cost points only where nobody on the planet, the colony base included, supplies them
 
 #4 Construction chain unlocks later
-- with the colony base supplying Construction, the Construction Yard & the buildings making its materials move to later levels
+- with the colony base supplying Construction, the Constructor & the buildings making its materials move to later levels
 - levels to be chosen, together with plan "improve construction production chains"

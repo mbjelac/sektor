@@ -1,29 +1,25 @@
 # Construction production chains
 
 Buildings (rectangles) and resources (rounded rectangles) making Construction, traced back through every material input to what is taken out of the ground or the sea (circles).
-Buildings and resources not in the game yet are dashed.
+Levels are given in brackets, as buildings.md has them.
+Buildings not in the game yet are dashed: the quarry is only planned, and BrineWorks has no SGLs.
 
 Left out to keep the chains readable: the inputs nearly every building takes in, EnergyElectric, Water and every kind of Work.
 
 Construction is made of three kinds of material:
 - Structurals: simple materials with simple physical properties, like supporting weight
-    - made of Metals, Minerals & Chemicals, by StructFab
     - stand for metals, regolith, clay, alloys & the like
+    - made of Metals, Minerals & Chemicals, by Metallurgy
 - Composites: complex materials with complex physical & chemical properties, like thermal insulation or elasticity
-    - made of Minerals & Chemicals, by BioReactor, which also takes in WasteBio
-        - so BioReactor stays one of the few early takers of WasteBio
+    - made of WasteBio & Chemicals, by BioReactor
+        - so BioReactor is one of the few takers of WasteBio
 - Robotics: every machine is an automated robot, with its electronics built in
-    - made of Composites, Chemicals & very few Structurals (1), by RoboFab
+    - made of Composites, Chemicals & a few Structurals, by RoboFab
 
 Refining is one building, the Refinery, with a pooled function for each ore: OreMetal into Metals, OreMineral into Minerals, OreUranium into Uranium.
-It replaces Metal Smelter, Mineral Refinery & Uranium Mill. Uranium is not part of the Construction chains, so it is not drawn.
-- Refinery is drawn with Metal Smelter's SGLs
-- Refinery is level 1, the same as Extractor, which mines the ores it refines
-- Metal Smelter, Mineral Refinery & Uranium Mill are retired, as MineralFurnace was:
-    - removed from buildings.md
-    - Mineral Refinery's & Uranium Mill's SGLs kept in building-sketches.md
+Uranium is not part of the Construction chains, so it is not drawn.
 
-The Construction Yard has one function, taking in Structurals, Composites & Robotics together, besides energy & work.
+The Constructor has one function, taking in Structurals, Composites, Robotics & Chemicals together, besides energy & work.
 
 ```mermaid
 graph LR
@@ -36,20 +32,20 @@ graph LR
     G_seawater(("seawater")):::source
     G_soil(("soil")):::source
 
-    B_Extractor["Extractor"]
+    B_Extractor["Extractor (1)"]
     B_Quarry["Quarry"]:::planned
-    B_Refinery["Refinery"]:::planned
-    B_ChemWorks["ChemWorks"]
-    B_BrineWorks["BrineWorks"]
-    B_Agriplot["Agriplot"]
-    B_Aquaplot["Aquaplot"]
-    B_FoodProcessor["FoodProcessor"]
-    B_Composter["Composter"]
-    B_Fertilizatron["Fertilizatron"]
-    B_StructFab["StructFab"]
-    B_BioReactor["BioReactor"]
-    B_RoboFab["RoboFab"]:::planned
-    B_ConstructionYard["Construction Yard"]:::planned
+    B_Refinery["Refinery (2)"]
+    B_ChemWorks["ChemWorks (2)"]
+    B_BrineWorks["BrineWorks (4)"]:::planned
+    B_Agriplot["Agriplot (1)"]
+    B_Aquaplot["Aquaplot (2)"]
+    B_FoodProcessor["FoodProcessor (2)"]
+    B_Composter["Composter (1)"]
+    B_Fertilizatron["Fertilizatron (6)"]
+    B_Metallurgy["Metallurgy (3)"]
+    B_BioReactor["BioReactor (4)"]
+    B_RoboFab["RoboFab (5)"]
+    B_Constructor["Constructor (5)"]
 
     R_OreMetal("OreMetal")
     R_OreMineral("OreMineral")
@@ -59,7 +55,7 @@ graph LR
     R_FoodRaw("FoodRaw")
     R_Fertilizer("Fertilizer")
     R_WasteBio("WasteBio")
-    R_Structurals("Structurals"):::planned
+    R_Structurals("Structurals")
     R_Composites("Composites")
     R_Robotics("Robotics")
     R_Construction("Construction")
@@ -78,14 +74,9 @@ graph LR
 
     R_Minerals --> B_ChemWorks
     B_ChemWorks --> R_Chemicals
-    G_seawater --> B_BrineWorks
+    R_Minerals --> B_BrineWorks
+    R_Metals --> B_BrineWorks
     B_BrineWorks --> R_Chemicals
-    B_BrineWorks --> R_Minerals
-
-    R_Metals --> B_StructFab
-    R_Minerals --> B_StructFab
-    R_Chemicals --> B_StructFab
-    B_StructFab --> R_Structurals
 
     G_soil --> B_Agriplot
     R_Fertilizer --> B_Agriplot
@@ -102,8 +93,12 @@ graph LR
     R_Chemicals --> B_Fertilizatron
     B_Fertilizatron --> R_Fertilizer
 
+    R_Metals --> B_Metallurgy
+    R_Minerals --> B_Metallurgy
+    R_Chemicals --> B_Metallurgy
+    B_Metallurgy --> R_Structurals
+
     R_WasteBio --> B_BioReactor
-    R_Minerals --> B_BioReactor
     R_Chemicals --> B_BioReactor
     B_BioReactor --> R_Composites
 
@@ -112,19 +107,14 @@ graph LR
     R_Structurals --> B_RoboFab
     B_RoboFab --> R_Robotics
 
-    R_Structurals --> B_ConstructionYard
-    R_Composites --> B_ConstructionYard
-    R_Robotics --> B_ConstructionYard
-    B_ConstructionYard --> R_Construction
+    R_Structurals --> B_Constructor
+    R_Composites --> B_Constructor
+    R_Robotics --> B_Constructor
+    R_Chemicals --> B_Constructor
+    B_Constructor --> R_Construction
 ```
 
-Open points:
-- levels of StructFab, BioReactor & RoboFab
-    - Structurals & Composites once Chemicals come, Robotics last
-- StructFab makes Structurals instead of StructuralAlloys
-- BioReactor makes Composites instead of Polymers
-- materials no longer needed: Glass, Ceramics, StructuralAlloys, Polymers, Regolith, Electronics, Machinery
-    - to be removed from resources.md
-    - Silica, Clay & MineralFurnace already removed; MineralFurnace's graphics kept in building-sketches.md
-- Refinery: pool size
-    - its pooled functions cannot have levels of their own, so all three ores can be refined from level 1 on
+Open points (see production-chain-imbalances.txt):
+- the chain takes in more Construction than the Constructor makes: about 30 for 8
+- BrineWorks has no SGLs, so it is not in the game
+- Composites are bound to WasteBio, which only food production makes
