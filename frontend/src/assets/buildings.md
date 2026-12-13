@@ -935,7 +935,11 @@ industry
 levelNeeded=5
 
 
-# Construction Yard
+# Constructor
+
+## Construction
+
+duration=2200
 
 ## Function
 
