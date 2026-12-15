@@ -92,4 +92,8 @@ Directions:
         - if the player has no sektors, the only direction is "Claim a sektor."
         - if the player has sektors but no direction has a positive ranking value, show message "No directions to take!"
 
-#2 Player sees best 3 moves the most in sektor map quickly
+#2 Player sees best 3 directions in sektor map quickly
+- display 3 highest-ranked directions as messages in map
+- resource in direction message also responsive to mouse-over as other resources in messages
+- on each change recalculate rankings & update messages: only 3 highest-ranking directions displayed
+
