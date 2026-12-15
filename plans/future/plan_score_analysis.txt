@@ -13,10 +13,46 @@ Directions:
     - decrease exports of a waste
     - take in a waste others send out
     - increase population or hapiness
-    - keep forests standing & unpolluted
 - directions are ranked by how many points the change would bring, most first
     - e.g. what one unit more or less would bring or save, according to the score formula
         - an import deep on the I curve gives a strong "Decrease <resource> imports"
         - an export already flattened by D gives a weak "Increase <resource> exports", unless others need it
-- only the few strongest directions are shown
-- directions follow the market: when another player covers an import, the direction to export that resource weakens or disappears
+- directions follow the market: when another player covers an import, the ranking changes
+
+#1 Player can see which moves to make to increase score
+- when player clicks on level or score
+    - display score analysis panel
+    - a popup taking up 2/3 of screen height and width
+    - show score & level
+        - top of popup
+        - left-aligned
+        - text: <score icon>Score:<score value><spacing><level icon>Level:<level value>
+        - big text
+        - values in bold
+        - level icon & value gold
+    - show additional points needed to reach next level
+        - underneath top row
+        - normal text
+        - left-aligned
+        - text: <points needed> points needed for next level.
+        - points value in bold
+    - show a list of directions the player should take to increase score
+        - see preamble text "Directions:"
+        - show directions as list items
+        - display as:
+            - "Increase/Descrease exports/imports of <resource icon><resource name>"
+                - combine increase or decrease, and exports or imports
+                - examples:
+                    - "Increase export of EnergyElectric"
+                    - "Increase import of Sewage"
+                    - "Decrease import of EnergyElectric"
+                    - "Decrease export of Sewage"
+            - "Increase population"
+            - "Increase hapiness"
+        - ranking done by going through all global imports & exports
+            - for each globally imported positive resource
+                - calculate player score if payer would increase their total sektors' export of that resource by 1
+            - for each globally exported negative resource
+                - calculate player score if payer would increase their total sektors' import of that resource by 1
+
+#2 Player sees best 3 moves the most in sektor map quickly
