@@ -10,3 +10,5 @@ Docks:
 - for marine sektors
 - floating port for ships
 - animation of ships coming in/out
+
+Teleport
