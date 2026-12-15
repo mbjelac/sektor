@@ -12,7 +12,7 @@ Directions:
     - decrease imports of a resource
     - decrease exports of a waste
     - take in a waste others send out
-    - increase population or hapiness
+    - increase population or happiness
 - directions are ranked by how many points the change would bring, most first
     - e.g. what one unit more or less would bring or save, according to the score formula
         - an import deep on the I curve gives a strong "Decrease <resource> imports"
@@ -20,15 +20,23 @@ Directions:
 - directions follow the market: when another player covers an import, the ranking changes
 
 #1 Player can see which moves to make to increase score
+- Construction is no longer a free import
+    - its uncovered imports cost I(uncovered imports) × P, like any other positive resource
 - when player clicks on level or score
+    - click target: score icon, score value, level icon & level value
     - display score analysis panel
+        - computed when opened, no live updates while open
     - a popup taking up 2/3 of screen height and width
+        - no title
+        - "Close" button in bottom right corner
+        - narrow screens need no special handling
     - show score & level
         - top of popup
         - left-aligned
         - text: <score icon>Score:<score value><spacing><level icon>Level:<level value>
         - big text
         - values in bold
+        - score icon & value white
         - level icon & value gold
     - show additional points needed to reach next level
         - underneath top row
@@ -36,23 +44,45 @@ Directions:
         - left-aligned
         - text: <points needed> points needed for next level.
         - points value in bold
+        - not shown on the top level
     - show a list of directions the player should take to increase score
         - see preamble text "Directions:"
         - show directions as list items
+        - all directions shown, in a scrollable list without a visible scrollbar
         - display as:
-            - "Increase/Descrease exports/imports of <resource icon><resource name>"
-                - combine increase or decrease, and exports or imports
+            - "Increase/Decrease export/import of <resource icon><resource name>"
+                - combine increase or decrease, and export or import
                 - examples:
                     - "Increase export of EnergyElectric"
                     - "Increase import of Sewage"
                     - "Decrease import of EnergyElectric"
                     - "Decrease export of Sewage"
             - "Increase population"
-            - "Increase hapiness"
+            - "Increase happiness"
+        - each direction item shows its ranking value, right-aligned
+            - temporary, for troubleshooting
+        - ranking value: <score after change> - <current score>, both unrounded
         - ranking done by going through all global imports & exports
+            - globally imported / exported: displayed as import / export on the global imports/exports panel
             - for each globally imported positive resource
-                - calculate player score if payer would increase their total sektors' export of that resource by 1
-            - for each globally exported negative resource
-                - calculate player score if payer would increase their total sektors' import of that resource by 1
+                - calculate player score if player would increase their total sektors' export of that resource by 1
+                - if the player is a net importer of the resource, the direction is "Decrease import of <resource>"
+            - for each globally exported negative resource the player does not net-export
+                - calculate player score if player would increase their total sektors' import of that resource by 1
+            - for each negative resource the player net-exports, whatever the global imports/exports panel shows
+                - calculate player score if player would decrease their total sektors' export of that resource by 1
+                - direction is "Decrease export of <resource>"
+            - local resources are skipped
+            - export directions are skipped for resources output only by buildings locked for the player
+            - waste import directions are skipped for resources taken in only by buildings locked for the player
+            - decrease directions are never skipped: always possible by destroying buildings
+            - other players' imports & exports stay as they are: the change is applied to the player's totals only
+        - population & happiness ranked the same way
+            - "Increase happiness": player score if happiness increased by 1, with current population
+            - "Increase population": player score if population increased by 1, with current happiness
+        - directions with ranking value 0 or less are hidden
+        - directions with equal ranking value are shown in any order
+        - if the player has no sektors, the only direction is "Claim a sektor."
+        - if the player has sektors but no direction has a positive ranking value, show message "No directions to take!"
 
 #2 Player sees best 3 moves the most in sektor map quickly
