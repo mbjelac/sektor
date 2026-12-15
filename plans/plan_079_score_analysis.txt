@@ -20,18 +20,21 @@ Directions:
 - directions follow the market: when another player covers an import, the ranking changes
 
 #1 Player can see which moves to make to increase score
-- Construction is no longer a free import
+- [done] Construction is no longer a free import
     - its uncovered imports cost I(uncovered imports) × P, like any other positive resource
 - when player clicks on level or score
     - click target: score icon, score value, level icon & level value
     - display score analysis panel
         - computed when opened, no live updates while open
-    - a popup taking up 2/3 of screen height and width
+    - a panel, not a popup, in the top right corner of the screen
+        - 1/2 of screen height and 1/4 of screen width
         - no title
-        - "Close" button in bottom right corner
+        - no close button
+        - disappears when player clicks anywhere outside it
+        - screen below stays clearly visible: no blur, no overlay
         - narrow screens need no special handling
     - show score & level
-        - top of popup
+        - top of panel
         - left-aligned
         - text: <score icon>Score:<score value><spacing><level icon>Level:<level value>
         - big text
@@ -59,6 +62,9 @@ Directions:
                     - "Decrease export of Sewage"
             - "Increase population"
             - "Increase happiness"
+        - resources in directions are active on mouse-over
+            - background highlighted, like resources in other panels
+            - in sektor map: consumer & producer buildings of the resource are marked, as when hovering resources in other panels
         - each direction item shows its ranking value, right-aligned
             - temporary, for troubleshooting
         - ranking value: <score after change> - <current score>, both unrounded
