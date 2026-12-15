@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { LevelDefinition, levelForScore, parseLevels, pointsToNextLevel } from "./parseLevels";
+import { LevelDefinition, levelForScore, parseLevels, pointsToLevelAbove, pointsToNextLevel } from "./parseLevels";
 
 const testLevels: LevelDefinition[] = [
   { level: 1, minimumScore: 0, sektorAllowance: 1 },
@@ -73,5 +73,18 @@ describe("pointsToNextLevel", () => {
 
     expect([0, 4, 5, 19].map(playerScore => pointsToNextLevel(levelsStartingAtFive, playerScore)))
       .toEqual([20, 16, 15, 1]);
+  });
+});
+
+describe("pointsToLevelAbove", () => {
+  // A level once reached is kept, so a player may be on a level higher than their score reaches.
+  it("counts what a player still has to score to climb above the level they are on, whatever their score reaches", () => {
+    expect([
+      { playerLevel: 1, playerScore: 4 },
+      { playerLevel: 2, playerScore: 4 },
+      { playerLevel: 2, playerScore: -5 },
+      { playerLevel: 3, playerScore: 4 },
+    ].map(({ playerLevel, playerScore }) => pointsToLevelAbove(testLevels, playerLevel, playerScore)))
+      .toEqual([6, 21, 30, null]);
   });
 });

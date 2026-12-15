@@ -1,4 +1,5 @@
 import { starIcon } from "../icons";
+import { toggleScoreAnalysisPanel } from "./scoreAnalysisPanel.ui";
 
 // The player reads their score in the top right corner, behind their mandates and in front of their
 // name, a star in front of it, both telling what they are on hovering. It is shown anew whenever it may have changed. Somebody not logged in
@@ -17,6 +18,7 @@ function createPlayerScore(userDisplay: HTMLElement): HTMLElement {
   playerScore.className = "player-score";
   playerScore.dataset.title = "Score";
   playerScore.innerHTML = starIcon;
+  playerScore.addEventListener("click", toggleScoreAnalysisPanel);
 
   const value = document.createElement("span");
   value.className = "player-score-value";

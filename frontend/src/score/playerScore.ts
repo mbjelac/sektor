@@ -23,12 +23,10 @@ export interface ScoredSektor {
 }
 
 // The resources the score weighs sent out and brought in: positive ones, doing good, and negative
-// ones, the waste, doing harm. Some positive ones cost nothing brought in, as nobody can help bringing
-// them in, but are needed all the same, so whoever sends them out covers that need.
+// ones, the waste, doing harm.
 export interface TradableResources {
   positiveResourceNames: string[];
   negativeResourceNames: string[];
-  freeImportResourceNames: string[];
 }
 
 // A player scores by what they give, less what they take. They give by sending out what others bring
@@ -42,20 +40,23 @@ export function playerScore(
   tradableResources: TradableResources,
   scoreParameters: ScoreParameters,
 ): number {
+  return Math.round(unroundedPlayerScore(playerName, sektors, tradableResources, scoreParameters));
+}
+
+// The score before it is rounded, which tells apart changes too small to move the rounded one.
+export function unroundedPlayerScore(
+  playerName: string,
+  sektors: ScoredSektor[],
+  tradableResources: TradableResources,
+  scoreParameters: ScoreParameters,
+): number {
   const playerSektors = sektors.filter(sektor => sektor.owner === playerName);
   const player = globalImportsAndExports(playerSektors);
   const otherTraders = tradersOf(sektors.filter(sektor => sektor.owner !== playerName));
   const traders = [player, ...otherTraders];
 
   const positiveResourcePoints = tradableResources.positiveResourceNames
-    .map(resourceName => positiveResourcePointsOf(
-      resourceName,
-      tradableResources.freeImportResourceNames.includes(resourceName),
-      player,
-      traders,
-      otherTraders,
-      scoreParameters,
-    ))
+    .map(resourceName => positiveResourcePointsOf(resourceName, player, traders, otherTraders, scoreParameters))
     .reduce(sum, 0);
   const negativeResourcePoints = tradableResources.negativeResourceNames
     .map(resourceName => negativeResourcePointsOf(resourceName, player, traders, otherTraders, scoreParameters))
@@ -64,10 +65,10 @@ export function playerScore(
   const hapiness = playerSektors.map(sektor => sektor.hapiness).reduce(sum, 0);
   const ecosystemSupport = playerSektors.map(sektor => sektor.ecosystemSupport).reduce(sum, 0);
 
-  return Math.round(positiveResourcePoints
+  return positiveResourcePoints
     + negativeResourcePoints
     + scoreParameters.diminishingReturns(population * hapiness)
-    + scoreParameters.diminishingReturns(ecosystemSupport));
+    + scoreParameters.diminishingReturns(ecosystemSupport);
 }
 
 // Every player brings in and sends out what their sektors do between them, one sektor's imports set
@@ -90,10 +91,9 @@ function tradersOf(sektors: ScoredSektor[]): ImportsAndExports[] {
 // the need as large as their share of what is sent out. The rest goes off the planet, earning less,
 // and less again for every unit more. What the player brings in is covered the same way, as far as
 // others send it out, and costs nothing: it is a trade between players. Only the rest, brought in from
-// off the planet, costs them, and more for every unit more, unless it is free to bring in.
+// off the planet, costs them, and more for every unit more.
 function positiveResourcePointsOf(
   resourceName: string,
-  isFreeImport: boolean,
   player: ImportsAndExports,
   traders: ImportsAndExports[],
   otherTraders: ImportsAndExports[],
@@ -108,7 +108,7 @@ function positiveResourcePointsOf(
 
   const coveredExport = coveredShare(playerExport, othersNeed, allSent);
   const uncoveredExport = playerExport - coveredExport;
-  const uncoveredImport = isFreeImport ? 0 : playerImport - coveredShare(playerImport, othersSent, allNeed);
+  const uncoveredImport = playerImport - coveredShare(playerImport, othersSent, allNeed);
 
   return coveredExport * scoreParameters.coveredExportPoints
     + scoreParameters.diminishingReturns(uncoveredExport) * scoreParameters.uncoveredExportPoints

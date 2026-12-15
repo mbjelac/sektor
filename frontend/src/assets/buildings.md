@@ -296,7 +296,7 @@ EnergyElectric insolation/3
 ## Properties
 
 mandatesNeeded=2
-levelNeeded=2
+levelNeeded=1
 
 ## Tags
 
@@ -400,7 +400,7 @@ food
 
 marine=true
 mandatesNeeded=4
-levelNeeded=2
+levelNeeded=3
 
 # Arena
 
@@ -643,16 +643,14 @@ pollutionArea=3
 
 industry
 
+
 # BrineWorks
-
-## Construction
-
-size=1
 
 ## Function
 
 EnergyElectric 6
 WorkTechnical 2
+WorkEngineering 1
 ->
 Chemicals seawater/2
 Minerals seawater/4
@@ -660,8 +658,8 @@ Minerals seawater/4
 ## Properties
 
 marine=true
-levelNeeded=6
-pollutionArea=1
+levelNeeded=3
+pollutionArea=2
 
 ## Tags
 
@@ -672,7 +670,7 @@ industry
 ## Construction
 
 duration=1500
-size=1
+size=2
 
 ## Function
 
@@ -877,34 +875,6 @@ levelNeeded=5
 ## Tags
 
 energy
-
-
-# BrineWorks
-
-## Function
-
-Minerals 4
-Water 3
-Metals 1
-WorkEngineering 3
-WorkTechnical 3
-EnergyElectric 8
-->
-Chemicals 8
-
-## Construction
-
-size=2
-
-## Tags
-
-industry
-
-## Properties
-
-levelNeeded=4
-marine=true
-pollutionArea=2
 
 
 # RoboFab

@@ -19,10 +19,10 @@ Directions:
         - an export already flattened by D gives a weak "Increase <resource> exports", unless others need it
 - directions follow the market: when another player covers an import, the ranking changes
 
-#1 Player can see which moves to make to increase score
+#1 [done] Player can see which moves to make to increase score
 - [done] Construction is no longer a free import
     - its uncovered imports cost I(uncovered imports) × P, like any other positive resource
-- when player clicks on level or score
+- [done] when player clicks on level or score
     - click target: score icon, score value, level icon & level value
     - display score analysis panel
         - computed when opened, no live updates while open
@@ -61,7 +61,8 @@ Directions:
                     - "Decrease import of EnergyElectric"
                     - "Decrease export of Sewage"
             - "Increase population"
-            - "Increase happiness"
+            - "Increase <hapiness icon>Hapiness"
+                - Hapiness is a resource: responds to mouse-over like resources in other directions
         - resources in directions are active on mouse-over
             - background highlighted, like resources in other panels
             - in sektor map: consumer & producer buildings of the resource are marked, as when hovering resources in other panels
@@ -84,7 +85,7 @@ Directions:
             - decrease directions are never skipped: always possible by destroying buildings
             - other players' imports & exports stay as they are: the change is applied to the player's totals only
         - population & happiness ranked the same way
-            - "Increase happiness": player score if happiness increased by 1, with current population
+            - "Increase <hapiness icon>Hapiness": player score if happiness increased by 1, with current population
             - "Increase population": player score if population increased by 1, with current happiness
         - directions with ranking value 0 or less are hidden
         - directions with equal ranking value are shown in any order

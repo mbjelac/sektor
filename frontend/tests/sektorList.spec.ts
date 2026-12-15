@@ -1,6 +1,6 @@
 import { test, expect, Page } from "@playwright/test";
 import { readFileSync } from "fs";
-import { makeSektorsByHand, placeHub, prepareSektorNames } from "./test-utils";
+import { makeSektorsByHand, placeHub, prepareSektorNames, storeSektorWithBuildings } from "./test-utils";
 
 const CURRENT_PLAYER = "Tester";
 const OTHER_PLAYER = "Ana";
@@ -569,24 +569,6 @@ async function getGlobalSortColors(page: Page) {
     Object.fromEntries(sortButtons.map(sortButton =>
       [(sortButton as HTMLElement).dataset.sortOrder, getComputedStyle(sortButton).color]))
   );
-}
-
-// A sektor of buildings standing in a row, one to a location, with the same ore under every one of
-// them for whatever mines stand there to dig up, and a hub beside them to ship in and out what
-// they move.
-async function storeSektorWithBuildings(page: Page, sektorId: string, buildingTypes: string[], orePerLocation = 0) {
-  await page.evaluate(([sektorId, buildingTypes, orePerLocation]) => {
-    localStorage.setItem(`sektor_${sektorId}`, JSON.stringify({
-      locationProperties: { ore: (buildingTypes as string[]).map(() => [orePerLocation]) },
-      buildings: [
-        ...(buildingTypes as string[]).map((buildingType, buildingIndex) => ({
-          type: buildingType,
-          location: { x: buildingIndex, y: 0 },
-        })),
-        { type: "TestHub", location: { x: 0, y: 1 } },
-      ],
-    }));
-  }, [sektorId, buildingTypes, orePerLocation] as [string, string[], number]);
 }
 
 // What every resource row of the global panel says: the resource, what the planet brings in of it,

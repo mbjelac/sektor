@@ -2216,6 +2216,12 @@ body > main {
     font-weight: 900;
 }
 
+/* Clicking the score or the level shows where the player stands and which way to go. */
+.player-score,
+.player-level {
+    cursor: pointer;
+}
+
 .user-icon {
     display: flex;
     align-items: center;
@@ -2434,6 +2440,101 @@ body > main {
        ever growing to the edges of the map behind it. */
     height: 70vh;
     padding: 12px;
+}
+
+/* Where the player stands and which way to go, in the top right corner under the player's name, half
+   the screen high and a quarter of it wide, whatever it holds, so that the list of directions
+   scrolls inside it. Nothing is laid over the rest of the page, which stays in sight as it is. */
+.score-analysis-panel {
+    position: fixed;
+    top: 48px;
+    right: 16px;
+    z-index: 250;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 25vw;
+    height: 50vh;
+    box-sizing: border-box;
+    padding: 16px;
+    background: #2a2a2a;
+    border: 1px solid #444;
+    border-radius: 4px;
+    font-family: sans-serif;
+    color: #ccc;
+}
+
+.score-analysis-standing {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    font-size: 22px;
+}
+
+.score-analysis-score,
+.score-analysis-level {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.score-analysis-score {
+    color: #fff;
+}
+
+.score-analysis-level {
+    color: #ffc800;
+}
+
+.score-analysis-standing .icon {
+    width: 24px;
+    height: 24px;
+}
+
+.score-analysis-points-needed {
+    font-size: 14px;
+}
+
+/* More directions than the dialog holds are scrolled through in the list itself, without a bar down
+   the side of them. */
+.score-analysis-directions {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+    margin: 8px 0 0;
+    padding-left: 20px;
+    font-size: 14px;
+}
+
+.score-analysis-directions::-webkit-scrollbar {
+    display: none;
+}
+
+.score-analysis-direction {
+    margin-bottom: 6px;
+}
+
+/* The points a direction brings, at the other end of its line, only while the score is being tuned. */
+.score-analysis-direction-points {
+    float: right;
+    color: #888;
+}
+
+/* A resource of a direction stands out while pointed at, as a resource of any other panel does. */
+.score-analysis-resource {
+    border-radius: 3px;
+    padding: 0 2px;
+}
+
+.score-analysis-resource:hover {
+    background: var(--panel-highlight-background);
+}
+
+.score-analysis-no-directions {
+    flex: 1;
+    margin-top: 8px;
+    font-size: 14px;
 }
 
 /* Sits in the corner of the dialog, over the end of the row naming the list, where there is nothing

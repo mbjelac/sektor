@@ -1,4 +1,5 @@
 import { trophyIcon } from "../icons";
+import { toggleScoreAnalysisPanel } from "./scoreAnalysisPanel.ui";
 
 // The player reads the level they are on in the top right corner, behind their score and in front of
 // their name, in gold, a trophy in front of it, both telling what they are on hovering. It is shown anew whenever it may have changed.
@@ -17,6 +18,7 @@ function createPlayerLevel(userDisplay: HTMLElement): HTMLElement {
   playerLevel.className = "player-level";
   playerLevel.dataset.title = "Level";
   playerLevel.innerHTML = trophyIcon;
+  playerLevel.addEventListener("click", toggleScoreAnalysisPanel);
 
   const value = document.createElement("span");
   value.className = "player-level-value";

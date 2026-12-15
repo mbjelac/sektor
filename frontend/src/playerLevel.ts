@@ -1,6 +1,6 @@
 import levelsMd from "./assets/levels.md?raw";
 import testLevelsMd from "./assets/levels.test.md?raw";
-import { levelForScore, parseLevels, pointsToNextLevel as pointsToNextLevelOf } from "./parseLevels";
+import { levelForScore, parseLevels, pointsToLevelAbove as pointsToLevelAboveOf, pointsToNextLevel as pointsToNextLevelOf } from "./parseLevels";
 import { canClaimSektors, pointsToNextAllowance as pointsToNextAllowanceOf } from "./sektorAllowance";
 import { isTestMode } from "./testMode";
 
@@ -19,6 +19,10 @@ export function playerLevel(playerScore: number): number {
 
 export function pointsToNextLevel(playerScore: number): number | null {
   return pointsToNextLevelOf(levelDefinitions, playerScore);
+}
+
+export function pointsToLevelAbove(playerLevel: number, playerScore: number): number | null {
+  return pointsToLevelAboveOf(levelDefinitions, playerLevel, playerScore);
 }
 
 export function canClaimMoreSektors(sektorOwnerNames: (string | null)[], playerName: string | null, playerLevel: number): boolean {

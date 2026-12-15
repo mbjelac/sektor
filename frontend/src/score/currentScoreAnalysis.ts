@@ -1,0 +1,49 @@
+import { getSektorList } from "../list/sektorList.api";
+import { getSektorSummary } from "../list/sektorSummary";
+import { getNegativeTradableResources, getPositiveTradableResources } from "../resources";
+import { getAvailableBuildings } from "../sektor/buildings/availableBuildings";
+import { BuildingDefinition } from "../sektor/buildings/parseBuildingDefinitions";
+import { pointsToLevelAbove } from "../playerLevel";
+import { scoreOfPlayer } from "./currentPlayerScore";
+import { levelOf } from "./reachLevel";
+import { AvailableResources, ScoreDirection, scoreDirections } from "./scoreDirections";
+import { SCORE_PARAMETERS } from "./scoreParameters";
+
+// Where the player stands and which way to go from there: their score, the level they are on, what
+// they still have to score to climb above it, and the changes which would raise their score.
+export interface ScoreAnalysis {
+  score: number;
+  level: number;
+  pointsToLevelAbove: number | null;
+  directions: ScoreDirection[];
+}
+
+// Worked out from every sektor of the planet as it stands stored, as the score itself is.
+export function currentScoreAnalysis(playerName: string): ScoreAnalysis {
+  const sektors = getSektorList();
+  const sektorSummaries = sektors.map(sektor => getSektorSummary(sektor.id));
+  const score = scoreOfPlayer(playerName, sektors, sektorSummaries)!;
+  const level = levelOf(playerName);
+
+  return {
+    score,
+    level,
+    pointsToLevelAbove: pointsToLevelAbove(level, score),
+    directions: scoreDirections(
+      playerName,
+      sektorSummaries.map((sektorSummary, sektorIndex) => ({ ...sektorSummary, owner: sektors[sektorIndex].owner })),
+      { positiveResourceNames: getPositiveTradableResources(), negativeResourceNames: getNegativeTradableResources() },
+      SCORE_PARAMETERS,
+      availableResourcesOf(getAvailableBuildings(playerName)),
+    ),
+  };
+}
+
+// What the buildings the player can put up make and take in, any of their functions.
+function availableResourcesOf(availableBuildings: BuildingDefinition[]): AvailableResources {
+  const buildingFunctions = availableBuildings.flatMap(building => building.buildingFunctions);
+  return {
+    outputResourceNames: buildingFunctions.flatMap(buildingFunction => buildingFunction.outputs.map(output => output.name)),
+    inputResourceNames: buildingFunctions.flatMap(buildingFunction => buildingFunction.inputs.map(input => input.name)),
+  };
+}

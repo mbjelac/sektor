@@ -33,6 +33,24 @@ export function prepareSektorNames(page: Page, sektorNames: string[]) {
   );
 }
 
+// A sektor of buildings standing in a row, one to a location, with the same ore under every one of
+// them for whatever mines stand there to dig up, and a hub beside them to ship in and out what
+// they move.
+export async function storeSektorWithBuildings(page: Page, sektorId: string, buildingTypes: string[], orePerLocation = 0) {
+  await page.evaluate(([sektorId, buildingTypes, orePerLocation]) => {
+    localStorage.setItem(`sektor_${sektorId}`, JSON.stringify({
+      locationProperties: { ore: (buildingTypes as string[]).map(() => [orePerLocation]) },
+      buildings: [
+        ...(buildingTypes as string[]).map((buildingType, buildingIndex) => ({
+          type: buildingType,
+          location: { x: buildingIndex, y: 0 },
+        })),
+        { type: "TestHub", location: { x: 0, y: 1 } },
+      ],
+    }));
+  }, [sektorId, buildingTypes, orePerLocation] as [string, string[], number]);
+}
+
 export async function expectScreenshot(page: Page, name: string, selector: string) {
   await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
   await page.waitForTimeout(100);

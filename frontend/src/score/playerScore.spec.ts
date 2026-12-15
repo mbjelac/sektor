@@ -2,9 +2,8 @@ import { describe, it, expect } from "vitest";
 import { playerScore, ScoredSektor, ScoreParameters, TradableResources } from "./playerScore";
 
 const tradableResources: TradableResources = {
-  positiveResourceNames: ["Gold", "Bricks"],
+  positiveResourceNames: ["Gold"],
   negativeResourceNames: ["Slag"],
-  freeImportResourceNames: ["Bricks"],
 };
 
 const scoreParameters: ScoreParameters = {
@@ -102,19 +101,6 @@ describe("playerScore", () => {
       sektorOf("Ada", { exports: [{ name: "Gold", value: 5 }] }),
       sektorOf("Bob", { imports: [{ name: "Gold", value: 5 }] }),
     ])).toEqual(0);
-  });
-
-  it("costs nothing for imports free to bring in", () => {
-    expect(scoreOfAda([
-      sektorOf("Ada", { imports: [{ name: "Bricks", value: 3 }] }),
-    ])).toEqual(0);
-  });
-
-  it("earns fully for exports covering another player's imports free to bring in", () => {
-    expect(scoreOfAda([
-      sektorOf("Ada", { exports: [{ name: "Bricks", value: 4 }] }),
-      sektorOf("Bob", { imports: [{ name: "Bricks", value: 4 }] }),
-    ])).toEqual(4);
   });
 
   it("sets the player's sektors against each other", () => {

@@ -33,6 +33,15 @@ export function pointsToNextLevel(levelDefinitions: LevelDefinition[], playerSco
   return nextLevel.minimumScore - playerScore;
 }
 
+// What a player still has to score to climb above the level they are on, which, as a level once
+// reached is kept, may be higher than the one their score reaches now. A player on the highest level
+// the table defines has nothing left to climb to.
+export function pointsToLevelAbove(levelDefinitions: LevelDefinition[], playerLevel: number, playerScore: number): number | null {
+  const levelAbove = levelDefinitions.find(levelDefinition => levelDefinition.level > playerLevel);
+  if (!levelAbove) return null;
+  return levelAbove.minimumScore - playerScore;
+}
+
 // A player is on the last level whose minimum score they have reached, so a score which has not
 // reached any of them leaves the player on the first level the table defines.
 export function levelForScore(levelDefinitions: LevelDefinition[], playerScore: number): number {

@@ -1,8 +1,8 @@
 🌱 Tundra 1
 🌾 Grassland 1
-🌊 Marine 2
-🌲 Taiga 3
-🌿 Savanna 3
-🌳 Forest 5
-🌴 Jungle 5
-🏜 Desert 7
+🌲 Taiga 2
+🌿 Savanna 2
+🌊 Marine 3
+🌳 Forest 4
+🌴 Jungle 4
+🏜 Desert 5
