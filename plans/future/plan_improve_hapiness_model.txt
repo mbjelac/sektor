@@ -19,10 +19,13 @@ HealthPhysical - curing wounds & diseases
 HealthMental - curing/managing physchological diseases & other problems
 Spirituality - a sense of being at piece with oneself and universe
 Culture - knowledge about art & society
-Togetherness -
-Recreation -
+Togetherness - socializing, replaces HealthSocial
+Recreation - similar to HealthPhysical but also connected to certain buildings like Gymnasium, Park, Forest
 EducationGeneral - already supplied by School but can be also supplied in other places like Library
 
+Each having it's own single-input function in Habitats is clunky.
+These should all be in one function, which calculates output by summing available inputs & not importing (since most of these are local).
+If all inputs are filled 100%, then output (Hapiness) is also 100%. Othewise, calculate percentage & round.
 
 
 new buildings:
