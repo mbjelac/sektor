@@ -15,7 +15,7 @@ import { updateSektorStatePanel } from "./sektorStatePanel.ui";
 import { onResourceHover, ResourcePointing } from "../resourceHover.ui";
 import { getSektorData, saveSektorData } from "./sektor.api";
 import { getPlanetImportsAndExportsWhileBuilding, getPlayerImportsAndExportsWhileBuilding } from "../planetImportsAndExports";
-import { showMandateMessages, updateMessages } from "../messages.ui";
+import { showDirectionMessages, showMandateMessages, updateMessages } from "../messages.ui";
 import { recalculateMandates } from "../mandates/recalculateMandates";
 import { getMandates, onMandatesSaved } from "../mandates/mandates.api";
 import { getGivenSektorName, getSektorList, getSektorLocation, getSektorOwner, getTakenSektorNames, removeSektorOwner, setGivenSektorName, setSektorOwner } from "../list/sektorList.api";
@@ -52,7 +52,9 @@ import { isTestMode } from "../testMode";
 import { showRenameDialog } from "../renameDialog.ui";
 import { hideMandatePanel, showMandateButton, showMandateCounts } from "../mandates/mandateButton.ui";
 import { renderMandateList } from "../mandates/mandateList.ui";
-import { currentPlayerScore } from "../score/currentPlayerScore";
+import { scoreOfPlayer } from "../score/currentPlayerScore";
+import { getSektorSummary } from "../list/sektorSummary";
+import { scoreDirectionsOf } from "../score/currentScoreAnalysis";
 import { showPlayerScore } from "../score/playerScore.ui";
 import { levelOf, reachLevel } from "../score/reachLevel";
 import { showPlayerLevel } from "../score/playerLevel.ui";
@@ -403,12 +405,17 @@ function saveState() {
   showFunctionsUnlocked();
 }
 
-// The score of the player looking at the map, whoever's sektor it is, and the level it reaches them.
+// The score of the player looking at the map, whoever's sektor it is, the level it reaches them, and
+// the changes which would raise it the most.
 function showScore() {
-  const score = currentPlayerScore(getUsername());
+  const sektors = getSektorList();
+  const sektorSummaries = sektors.map(sektorListItem => getSektorSummary(sektorListItem.id));
+  const score = scoreOfPlayer(getUsername(), sektors, sektorSummaries);
   const level = reachLevel(getUsername(), score);
   showPlayerScore(score);
   showPlayerLevel(level);
+  const playerName = getUsername();
+  if (playerName) showDirectionMessages(scoreDirectionsOf(playerName, sektors, sektorSummaries));
 }
 
 // The level the player building here was on when last told what their level unlocks: the level they

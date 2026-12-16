@@ -2285,6 +2285,11 @@ body > main {
     --message-background: rgba(255, 225, 135, 0.7);
 }
 
+/* A direction is worth knowing like information, told apart from it by standing on light gray. */
+.message-direction {
+    --message-background: rgba(211, 211, 211, 0.7);
+}
+
 .message-mandate {
     --message-background: rgba(255, 214, 231, 0.7);
 }

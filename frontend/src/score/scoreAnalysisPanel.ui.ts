@@ -3,9 +3,8 @@ import { starIcon, trophyIcon } from "../icons";
 import { getUsername } from "../login/login.api";
 import { getResourceIcon } from "../resources";
 import { pointAtResourceWhileHovered } from "../resourceHover.ui";
-import { HAPINESS_RESOURCE } from "../sektor/Sektor";
 import { currentScoreAnalysis, ScoreAnalysis } from "./currentScoreAnalysis";
-import { ScoreDirection } from "./scoreDirections";
+import { directionWording, ScoreDirection } from "./scoreDirections";
 
 const PANEL_ID = "score-analysis-panel";
 
@@ -124,16 +123,10 @@ function createDirectionItem(direction: ScoreDirection): HTMLElement {
 }
 
 function directionTextOf(direction: ScoreDirection): (string | Node)[] {
-  switch (direction.kind) {
-    case "claimSektor":
-      return ["Claim a sektor."];
-    case "trade":
-      return [`${direction.change} ${direction.flow} of `, createResource(direction.resourceName)];
-    case "population":
-      return ["Increase population"];
-    case "happiness":
-      return ["Increase ", createResource(HAPINESS_RESOURCE)];
-  }
+  const wording = directionWording(direction);
+  return wording.resourceName === null
+    ? [wording.advice]
+    : [`${wording.advice} `, createResource(wording.resourceName)];
 }
 
 // The resource of a direction is a thing of its own rather than a word of the sentence, so that

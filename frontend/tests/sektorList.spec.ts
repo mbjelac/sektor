@@ -108,24 +108,6 @@ test("shows the biome type of every sektor", async ({ page }) => {
   });
 });
 
-// The player is on level 2, enough for the marine biome type but 3 short of the forest one, as
-// biomes.md has them. A forest sektor somebody owns stays on the list, and so does a sektor lying
-// nowhere on the planet.
-test("leaves off the list every sektor nobody owns of a biome type closed to the player", async ({ page }) => {
-  await page.evaluate(([currentPlayer, otherPlayer]) => {
-    localStorage.setItem("reachedLevels", JSON.stringify({ [currentPlayer]: 2 }));
-    localStorage.setItem("sektors", JSON.stringify([
-      { id: "Alpha", name: "Alpha", owner: null, location: { ring: 21, index: 64 } },
-      { id: "Beta", name: "Beta", owner: null, location: { ring: 41, index: 11 } },
-      { id: "Gamma", name: "Gamma", owner: null },
-      { id: "Delta", name: "Delta", owner: otherPlayer, location: { ring: 21, index: 64 } },
-    ]));
-  }, [CURRENT_PLAYER, OTHER_PLAYER]);
-  await page.reload();
-
-  expect(await page.locator(".sektor-list-item .sektor-list-name").allTextContents()).toEqual(["Beta", "Gamma", "Delta"]);
-});
-
 // The locations are areas rich in metals, minerals and uranium, and one rich in none, as planet.md
 // has them. Ana owns them, so that those of biome types closed to the player are not left off the list.
 test("marks the ore the area of every sektor is rich in, naming it on hovering the mark", async ({ page }) => {
@@ -617,21 +599,6 @@ async function storeSektorInMiddleOfPlanet(page: Page) {
   }, OTHER_PLAYER);
   await page.reload();
 }
-
-// The player is on level 3. Ring 21, place 64 is forest, opened on level 5, and ring 47, place 230
-// is savanna, opened on level 3, as biomes.md has them.
-test("leaves unmarked on the planet every sektor nobody owns of a biome type closed to the player", async ({ page }) => {
-  await page.evaluate(currentPlayer => {
-    localStorage.setItem("reachedLevels", JSON.stringify({ [currentPlayer]: 3 }));
-    localStorage.setItem("sektors", JSON.stringify([
-      { id: "Delta", name: "Delta", owner: null, location: { ring: 21, index: 64 } },
-      { id: "Echo", name: "Echo", owner: null, location: { ring: 47, index: 230 } },
-    ]));
-  }, CURRENT_PLAYER);
-  await page.reload();
-
-  expect(await page.locator(".sektor-marker-name").allTextContents()).toEqual(["Echo"]);
-});
 
 // The square of a sektor's mark stands on the triangle the sektor lies on, as the mouse over it
 // tells.

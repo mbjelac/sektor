@@ -1,4 +1,5 @@
 import { findThroughputValue, globalImportsAndExports } from "../globalImportsAndExports";
+import { HAPINESS_RESOURCE } from "../sektor/Sektor";
 import { ScoredSektor, ScoreParameters, TradableResources, unroundedPlayerScore } from "./playerScore";
 
 // One change a player can make to raise their score, and how many points it would bring. A player
@@ -76,4 +77,23 @@ export function scoreDirections(
 // change, which is set against their other sektors as they are against each other.
 function changeOf(playerName: string, change: Partial<ScoredSektor>): ScoredSektor {
   return { owner: playerName, imports: [], exports: [], ecosystemSupport: 0, population: 0, hapiness: 0, ...change };
+}
+
+// What a direction says, and the resource it names, if any, which is said after the words.
+export interface DirectionWording {
+  advice: string;
+  resourceName: string | null;
+}
+
+export function directionWording(direction: ScoreDirection): DirectionWording {
+  switch (direction.kind) {
+    case "claimSektor":
+      return { advice: "Claim a sektor.", resourceName: null };
+    case "trade":
+      return { advice: `${direction.change} ${direction.flow} of`, resourceName: direction.resourceName };
+    case "population":
+      return { advice: "Increase population", resourceName: null };
+    case "happiness":
+      return { advice: "Increase", resourceName: HAPINESS_RESOURCE };
+  }
 }

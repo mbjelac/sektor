@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { biomesUnlockedBetween, isBiomeOpen } from "./biomeAvailability";
+import { biomesUnlockedBetween, isBiomeOpen, isSektorShown } from "./biomeAvailability";
 import { BiomeDefinition } from "./parseBiomes";
 
 const biomeDefinitions: BiomeDefinition[] = [
@@ -14,6 +14,19 @@ describe("isBiomeOpen", () => {
   it("opens a biome type to a player on the level it needs or higher, and one not defined from the start", () => {
     expect(["🌵 Dunes", "🍄 Woods", "🌋 Lava", "🐚 Shore"].map(biome => isBiomeOpen(biomeDefinitions, biome, 2)))
       .toEqual([true, true, false, true]);
+  });
+});
+
+describe("isSektorShown", () => {
+  // Ada is on level 2, short of the lava biome type.
+  it("hides only a sektor nobody owns of a biome type closed to the player", () => {
+    expect([
+      { owner: null, biome: "🍄 Woods" },
+      { owner: null, biome: "🌋 Lava" },
+      { owner: "Bob", biome: "🌋 Lava" },
+      { owner: null, biome: null },
+    ].map(({ owner, biome }) => isSektorShown(biomeDefinitions, owner, biome, 2)))
+      .toEqual([true, false, true, true]);
   });
 });
 

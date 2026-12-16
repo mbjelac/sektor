@@ -1,5 +1,5 @@
-import { getSektorList } from "../list/sektorList.api";
-import { getSektorSummary } from "../list/sektorSummary";
+import { getSektorList, SektorListItem } from "../list/sektorList.api";
+import { getSektorSummary, SektorSummary } from "../list/sektorSummary";
 import { getNegativeTradableResources, getPositiveTradableResources } from "../resources";
 import { getAvailableBuildings } from "../sektor/buildings/availableBuildings";
 import { BuildingDefinition } from "../sektor/buildings/parseBuildingDefinitions";
@@ -29,14 +29,23 @@ export function currentScoreAnalysis(playerName: string): ScoreAnalysis {
     score,
     level,
     pointsToLevelAbove: pointsToLevelAbove(level, score),
-    directions: scoreDirections(
-      playerName,
-      sektorSummaries.map((sektorSummary, sektorIndex) => ({ ...sektorSummary, owner: sektors[sektorIndex].owner })),
-      { positiveResourceNames: getPositiveTradableResources(), negativeResourceNames: getNegativeTradableResources() },
-      SCORE_PARAMETERS,
-      availableResourcesOf(getAvailableBuildings(playerName)),
-    ),
+    directions: scoreDirectionsOf(playerName, sektors, sektorSummaries),
   };
+}
+
+// Where the summaries of the sektors are at hand already, they are not worked out again.
+export function scoreDirectionsOf(
+  playerName: string,
+  sektors: SektorListItem[],
+  sektorSummaries: SektorSummary[],
+): ScoreDirection[] {
+  return scoreDirections(
+    playerName,
+    sektorSummaries.map((sektorSummary, sektorIndex) => ({ ...sektorSummary, owner: sektors[sektorIndex].owner })),
+    { positiveResourceNames: getPositiveTradableResources(), negativeResourceNames: getNegativeTradableResources() },
+    SCORE_PARAMETERS,
+    availableResourcesOf(getAvailableBuildings(playerName)),
+  );
 }
 
 // What the buildings the player can put up make and take in, any of their functions.

@@ -20,7 +20,7 @@ import { regionCover } from "./regionLabels";
 import { oreColor } from "./oreMarks.ui";
 import { onMandatesSaved } from "../mandates/mandates.api";
 import { canClaimMoreSektors, pointsToNextAllowance } from "../playerLevel";
-import { isBiomeOpenOnLevel } from "../biomes";
+import { isSektorShownOnLevel } from "../biomes";
 import { scoreOfPlayer } from "../score/currentPlayerScore";
 import { showPlayerScore } from "../score/playerScore.ui";
 import { levelOf, reachLevel } from "../score/reachLevel";
@@ -110,15 +110,11 @@ function createAllowanceNotice(sektors: SektorListItem[], level: number | null, 
   return notice;
 }
 
-// A sektor nobody owns of a biome type the level the player is on does not open is left off the list
-// and unmarked on the planet, as they cannot claim it. A sektor somebody owns is shown, whatever its
-// biome type, and so is a sektor lying nowhere on the planet, which has no biome type.
+// A sektor not shown to the player is left off the list and unmarked on the planet.
 function isShownToPlayer(sektorListItem: SektorListItem): boolean {
-  if (sektorListItem.owner) return true;
   const location = sektorListItem.location;
   const region = location && getPlanet().regionRings[location.ring]?.[location.index];
-  if (!region) return true;
-  return isBiomeOpenOnLevel(regionCover(region), levelOf(getUsername()));
+  return isSektorShownOnLevel(sektorListItem.owner, region ? regionCover(region) : null, levelOf(getUsername()));
 }
 
 function createListItem(sektorListItem: SektorListItem): HTMLElement {

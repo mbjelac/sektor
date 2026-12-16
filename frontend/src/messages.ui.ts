@@ -10,16 +10,19 @@ import { showMandateDetailsDialog } from "./mandates/mandateDialog.ui";
 import { getPlayerSektors } from "./mandates/playerSektors";
 import { PlayerSektor } from "./mandates/sektorsMovingResource";
 import { mandateCategory } from "./mandates/mandateCategory";
+import { directionWording, ScoreDirection } from "./score/scoreDirections";
 
 // A message either tells the player something worth knowing or warns them of something they are
 // doing, and says which it is before it says anything else. A mandate still to be done is a kind of
-// its own, told apart by its colour and its badge rather than by anything said in front of it.
-type MessageKind = "information" | "warning" | "mandate";
+// its own, told apart by its colour and its badge rather than by anything said in front of it. A
+// direction to raise the score is worth knowing too, told apart from the rest by its colour.
+type MessageKind = "information" | "warning" | "mandate" | "direction";
 
 const MESSAGE_EMOJI: Record<MessageKind, string | null> = {
   information: "\u2139\ufe0f",
   warning: "\u26a0\ufe0f",
   mandate: null,
+  direction: "\u2139\ufe0f",
 };
 
 // One complaint to a resource, each named after the resource it complains of.
@@ -32,6 +35,10 @@ const EXPORT_CAPACITY_MESSAGE_ID = "export-capacity-message";
 const TRANSPORT_BUILDING_TAG = "transport";
 // One message to a mandate, each named after the number of the mandate it tells of.
 const MANDATE_MESSAGE_ID = "mandate-message-";
+// One message to a direction, each named after the change it directs the player to make.
+const DIRECTION_MESSAGE_ID = "direction-message-";
+// Only the directions bringing the most points are told on the map; the rest wait in the score analysis.
+const DIRECTION_MESSAGE_COUNT = 3;
 const COLLAPSE_BUTTON_ID = "messages-collapse-button";
 const EXPAND_BUTTON_ID = "messages-expand-button";
 
@@ -77,6 +84,34 @@ export function showMandateMessages(uncompletedMandates: Mandate[], onMandateAba
   }
 
   showToggleButtons();
+}
+
+// The changes which would raise the player's score the most are told on the map, so that the player
+// sees which way to go while building. They are ranked anew whenever anything changes, and a direction
+// which falls out of the best ones is no longer told of. A direction still among them is left as it
+// stands. Messages are only told to the owner of the sektor, who has a sektor already, so they are
+// never told to claim one.
+export function showDirectionMessages(directions: ScoreDirection[]) {
+  const bestDirections = directions
+    .filter(direction => direction.kind !== "claimSektor")
+    .slice(0, DIRECTION_MESSAGE_COUNT);
+  const bestDirectionIds = bestDirections.map(directionMessageId);
+  for (const shownDirectionMessage of document.querySelectorAll(`[id^="${DIRECTION_MESSAGE_ID}"]`)) {
+    if (!bestDirectionIds.includes(shownDirectionMessage.id)) shownDirectionMessage.remove();
+  }
+
+  // Each message told anew goes to the top, so the best direction is told last, to stand above the others.
+  for (const direction of [...bestDirections].reverse()) {
+    const wording = directionWording(direction);
+    showMessage(directionMessageId(direction), "direction", wording.advice, wording.resourceName === null ? [] : [wording.resourceName]);
+  }
+
+  showToggleButtons();
+}
+
+function directionMessageId(direction: ScoreDirection): string {
+  const wording = directionWording(direction);
+  return `${DIRECTION_MESSAGE_ID}${wording.advice}-${wording.resourceName ?? ""}`.replaceAll(" ", "-");
 }
 
 // A mandate is told of on a single line: its badge and number, and then what it asks for, every

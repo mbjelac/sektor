@@ -179,3 +179,53 @@ test("tells a player with sektors whom no change would bring points that there a
 
   await expect(page.locator(".score-analysis-no-directions")).toHaveText("No directions to take!");
 });
+
+// The player's Alpha brings in Energy, Food & Water and sends out Ore & Work, and its people are
+// unhappy, which is more directions to take than the map tells of.
+async function storeSektorWithManyDirections(page: Page) {
+  await page.evaluate(currentPlayer => {
+    localStorage.setItem("sektors", JSON.stringify([{ id: "Alpha", name: "Alpha", owner: currentPlayer }]));
+  }, CURRENT_PLAYER);
+  await storeSektorWithBuildings(page, "Alpha", ["TestMine", "TestHouse", "TestHabitat"], 6);
+}
+
+// Only the 3 best of all the directions in the score analysis are told on the map, the best on top.
+test("tells the 3 directions bringing the most points as messages on the map", async ({ page }) => {
+  await storeSektorWithManyDirections(page);
+  await page.goto("/sektor.html?id=Alpha&test=true");
+  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
+  await page.locator("#player-score").click();
+
+  expect({
+    directions: await getDirectionTexts(page),
+    messages: await page.locator('[id^="direction-message-"]').allTextContents(),
+  }).toEqual({
+    directions: [
+      "Increase 😊Hapiness",
+      "Decrease import of ⚡Energy",
+      "Decrease export of 🛠️Work",
+      "Decrease import of 🥕Food",
+      "Decrease import of 💧Water",
+    ],
+    messages: [
+      "ℹ️ Increase Hapiness 😊",
+      "ℹ️ Decrease import of Energy ⚡",
+      "ℹ️ Decrease export of Work 🛠️",
+    ],
+  });
+});
+
+// The house on the player's Alpha brings in Water, so pointing at Water in a direction message marks
+// it on Alpha's map.
+test("marks the buildings moving the resource of a direction message pointed at on the map", async ({ page }) => {
+  await page.evaluate(currentPlayer => {
+    localStorage.setItem("sektors", JSON.stringify([{ id: "Alpha", name: "Alpha", owner: currentPlayer }]));
+  }, CURRENT_PLAYER);
+  await storeSektorWithBuildings(page, "Alpha", ["TestHouse"]);
+  await page.goto("/sektor.html?id=Alpha");
+
+  await page.locator('[id^="direction-message-"] .message-resource', { hasText: "Water" }).hover();
+  await page.waitForTimeout(200);
+
+  await expect(page).toHaveScreenshot("direction-message-resource-hovered-on-map.png", { maxDiffPixelRatio: 0 });
+});

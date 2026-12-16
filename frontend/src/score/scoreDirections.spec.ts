@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { ScoredSektor, ScoreParameters, TradableResources } from "./playerScore";
-import { AvailableResources, scoreDirections, ScoreDirection } from "./scoreDirections";
+import { AvailableResources, directionWording, scoreDirections, ScoreDirection } from "./scoreDirections";
 
 const tradableResources: TradableResources = {
   positiveResourceNames: ["Gold"],
@@ -94,5 +94,21 @@ describe("scoreDirections", () => {
     expect(directionsOfAda([
       sektorOf("Ada", {}),
     ])).toEqual([]);
+  });
+});
+
+describe("directionWording", () => {
+  it("says what every direction is, and names the resource it is about", () => {
+    expect(([
+      { kind: "claimSektor" },
+      { kind: "trade", change: "Decrease", flow: "import", resourceName: "Gold", points: 1 },
+      { kind: "population", points: 1 },
+      { kind: "happiness", points: 1 },
+    ] as ScoreDirection[]).map(directionWording)).toEqual([
+      { advice: "Claim a sektor.", resourceName: null },
+      { advice: "Decrease import of", resourceName: "Gold" },
+      { advice: "Increase population", resourceName: null },
+      { advice: "Increase", resourceName: "Hapiness" },
+    ]);
   });
 });

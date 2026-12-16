@@ -2444,7 +2444,13 @@ test("puts the message it has just changed at the top of the stack", async ({ pa
   await placeBuilding(page, "TestHabitat");
 
   expect(await page.locator(".message").evaluateAll(messages => messages.map(message => message.id)))
-    .toEqual(["habitat-shortage-message-Care", "mandate-message-1"]);
+    .toEqual([
+      "direction-message-Increase-Hapiness",
+      "habitat-shortage-message-Care",
+      "mandate-message-1",
+      "direction-message-Decrease-import-of-Water",
+      "direction-message-Decrease-import-of-Ore",
+    ]);
 });
 
 // A player looking at the map rather than at the messages still catches that the advice changed,
@@ -2464,6 +2470,9 @@ test("flashes a message with something new to say", async ({ page }) => {
     seconds: getComputedStyle(message).animationDuration,
     times: getComputedStyle(message).animationIterationCount,
   })))).toEqual([
+    { flashing: true, animation: "message-flash", seconds: "1s", times: "2" },
+    { flashing: true, animation: "message-flash", seconds: "1s", times: "2" },
+    { flashing: true, animation: "message-flash", seconds: "1s", times: "2" },
     { flashing: true, animation: "message-flash", seconds: "1s", times: "2" },
   ]);
 });
@@ -2663,9 +2672,12 @@ test("tells what is worth knowing apart from what the player is warned of", asyn
     kind: message.className.replace("message ", "").replace(" message-flashing", ""),
     saidFirst: message.textContent!.slice(0, 2).trim(),
   })))).toEqual([
+    { id: "direction-message-Increase-Hapiness", kind: "message-direction", saidFirst: "ℹ️" },
     { id: "habitat-shortage-message-Care", kind: "message-information", saidFirst: "ℹ️" },
     { id: "pollution-message", kind: "message-warning", saidFirst: "⚠️" },
+    { id: "direction-message-Decrease-import-of-Energy", kind: "message-direction", saidFirst: "ℹ️" },
     { id: "mandate-message-1", kind: "message-mandate", saidFirst: "1" },
+    { id: "direction-message-Decrease-import-of-Water", kind: "message-direction", saidFirst: "ℹ️" },
   ]);
 });
 
@@ -2710,8 +2722,8 @@ test("puts a collapse button on the top-most of several messages", async ({ page
     beforeBuilding: collapseButtonsBeforeBuilding,
     afterBuilding: await getMessageIdsWithCollapseButton(page),
   }).toEqual({
-    beforeBuilding: [],
-    afterBuilding: ["habitat-shortage-message-Care"],
+    beforeBuilding: ["mandate-message-1"],
+    afterBuilding: ["direction-message-Increase-Hapiness"],
   });
 });
 
@@ -2742,8 +2754,11 @@ test("hides all but the top-most message when the collapse button is clicked", a
     id: message.id,
     shown: getComputedStyle(message).display !== "none",
   })))).toEqual([
-    { id: "habitat-shortage-message-Care", shown: true },
+    { id: "direction-message-Increase-Hapiness", shown: true },
+    { id: "habitat-shortage-message-Care", shown: false },
     { id: "mandate-message-1", shown: false },
+    { id: "direction-message-Decrease-import-of-Water", shown: false },
+    { id: "direction-message-Decrease-import-of-Ore", shown: false },
   ]);
 });
 
@@ -2779,9 +2794,12 @@ test("shows and flashes a message which changes while the messages are collapsed
     shown: getComputedStyle(message).display !== "none",
     flashing: message.classList.contains("message-flashing"),
   })))).toEqual([
-    { id: "habitat-shortage-message-Care", shown: true, flashing: true },
+    { id: "direction-message-Increase-Hapiness", shown: true, flashing: true },
+    { id: "habitat-shortage-message-Care", shown: false, flashing: true },
     { id: "pollution-message", shown: false, flashing: true },
+    { id: "direction-message-Decrease-import-of-Energy", shown: false, flashing: true },
     { id: "mandate-message-1", shown: false, flashing: true },
+    { id: "direction-message-Decrease-import-of-Water", shown: false, flashing: true },
   ]);
 });
 
@@ -2817,7 +2835,7 @@ test("puts an expand button on the message left standing once the messages are c
 
   expect(await getShownToggleButtons(page)).toEqual({
     collapse: [],
-    expand: ["habitat-shortage-message-Care"],
+    expand: ["direction-message-Increase-Hapiness"],
   });
 });
 
@@ -2855,19 +2873,23 @@ test("shows all messages again when the expand button is clicked", async ({ page
     toggleButtons: await getShownToggleButtons(page),
   }).toEqual({
     shownMessages: [
+      { id: "direction-message-Increase-Hapiness", shown: true },
       { id: "habitat-shortage-message-Care", shown: true },
       { id: "mandate-message-1", shown: true },
+      { id: "direction-message-Decrease-import-of-Water", shown: true },
+      { id: "direction-message-Decrease-import-of-Ore", shown: true },
     ],
     toggleButtons: {
-      collapse: ["habitat-shortage-message-Care"],
+      collapse: ["direction-message-Increase-Hapiness"],
       expand: [],
     },
   });
 });
 
-// A single message has nothing behind it to bring back.
+// A single message has nothing behind it to bring back. The player's only sektor moves nothing, so
+// no direction is told beside the mandate.
 test("puts no expand button on a single message", async ({ page }) => {
-  await storeSektorMovingManyResources(page, "Beta");
+  await page.evaluate(() => localStorage.setItem("sektors", JSON.stringify([{ id: "Alpha", name: "Alpha", owner: "Tester" }])));
   await storeMandateNeverCompleted(page);
   await page.goto("/sektor.html?id=Alpha&test=true");
 
@@ -2906,5 +2928,5 @@ test("tells on the expand button how many messages are collapsed", async ({ page
   await page.locator("#messages-collapse-button").click();
 
   expect(await page.locator("#messages-expand-button")
-    .evaluate(button => getComputedStyle(button, "::after").content)).toEqual('"2"');
+    .evaluate(button => getComputedStyle(button, "::after").content)).toEqual('"5"');
 });
