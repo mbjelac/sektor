@@ -1,0 +1,31 @@
+Current Hapiness model is basewd on just 4 resources:
+- HealthPhysical
+- HealthMental
+- HealthSocial
+- Childcare
+
+These are good concepts but they lack subtlety.
+For example, Library produces HealthMental which is not quite what libraries usually produce and stuff they do produce is not captured at all.
+A more accurate Library production would be: Culture, EducationGeneral and maybe some HealthSocial.
+So, Culture would be a new people-resource.
+
+Another example of a non-covered concept is spirituality. A Temple building would produce it (along with a bit of HealthMental).
+
+HealthSocial is an awkward term. Should be renamed Togetherness.
+
+So, people resources:
+
+HealthPhysical - curing wounds & diseases
+HealthMental - curing/managing physchological diseases & other problems
+Spirituality - a sense of being at piece with oneself and universe
+Culture - knowledge about art & society
+Togetherness -
+Recreation -
+EducationGeneral - already supplied by School but can be also supplied in other places like Library
+
+
+
+new buildings:
+Temple (Spirituality)
+Clinic (HealthPhysical)
+Counseling (HealthMental)
