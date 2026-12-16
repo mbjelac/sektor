@@ -33,12 +33,12 @@ The cause: Sektor.getBuildingResourceAmounts has a runningOnly flag, which sekto
     - along with marking the building, also mark its warning sign
     - marked warning sign becomes bigger & pulsates from yellow to white
 
-#4 Player sees which warning signs belong to a warning message without a resource
-- messages tied to warning signs but naming no resource get an eye button
+#4 [done] Player sees which warning signs belong to a warning message without a resource
+- [done] messages tied to warning signs but naming no resource get an eye button
     - "Import capacity exceeded: ..."
     - "Some buildings cannot function: Missing required inputs!"
     - "Citizens are complaining about pollution!"
         - already has an eye button, which shows the pollution overlay in the geography panel
         - no second button: one click shows the overlay and pulsates the warning signs
-- when the player clicks the eye button, all warning signs belonging to that message pulsate for 3 seconds, then stop
+- [done] when the player clicks the eye button, all warning signs belonging to that message pulsate for 3 seconds, then stop
     - pulsating as in #3: bigger, from yellow to white

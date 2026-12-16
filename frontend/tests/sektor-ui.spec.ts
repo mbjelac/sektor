@@ -578,6 +578,47 @@ test("selects the transport tag in the toolbar when the transport hubs in the im
   expect(selectedBuildingTags).toEqual(["transport"]);
 });
 
+// Without a hub nothing is carried in, so the factory is disabled, which both the message of buildings
+// not functioning and that of the import capacity exceeded tell of.
+test("marks the warning signs of the disabled buildings for 3 seconds when the eye button of a message telling of them is clicked", async ({ page }) => {
+  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
+  await placeBuilding(page, "TestFactory");
+
+  const markedWarningSigns: Record<string, number> = {};
+  for (const buttonId of ["#show-disabled-buildings-button", "#show-import-capacity-button"]) {
+    await page.locator(buttonId).click();
+    await page.waitForTimeout(100);
+    markedWarningSigns[buttonId] = await page.locator(".warning-sign-marked").count();
+    await page.waitForTimeout(3000);
+    markedWarningSigns[`${buttonId} 3 seconds later`] = await page.locator(".warning-sign-marked").count();
+  }
+
+  expect(markedWarningSigns).toEqual({
+    "#show-disabled-buildings-button": 1,
+    "#show-disabled-buildings-button 3 seconds later": 0,
+    "#show-import-capacity-button": 1,
+    "#show-import-capacity-button 3 seconds later": 0,
+  });
+});
+
+test("marks the warning signs of the buildings pollution makes give less for 3 seconds when the eye button of the pollution message is clicked", async ({ page }) => {
+  await placeHub(page);
+  await placeFactoryBesideSmokestack(page);
+
+  await page.locator("#show-pollution-button").click();
+  await page.waitForTimeout(100);
+  const markedWhileShown = await page.locator(".warning-sign-marked").count();
+  await page.waitForTimeout(3000);
+
+  expect({
+    markedWhileShown,
+    marked3SecondsLater: await page.locator(".warning-sign-marked").count(),
+  }).toEqual({
+    markedWhileShown: 1,
+    marked3SecondsLater: 0,
+  });
+});
+
 // The names of the properties selected in the geography panel.
 function getSelectedGeographyProperties(page: Page) {
   return page.locator(".property-toggle.selected").evaluateAll(

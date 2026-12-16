@@ -2780,7 +2780,9 @@ body > main {
    sign is 100 wide and 90 high, its middle 50 down from its top. */
 .warning-sign {
     position: absolute;
-    transform: translate(-50%, -55.56%);
+    /* Grown from its middle, so that it grows to every side alike. */
+    transform: translate(-50%, -55.56%) scale(var(--warning-sign-scale, 1));
+    transform-origin: 50% 55.56%;
     pointer-events: none;
     line-height: 0;
 }
@@ -2797,7 +2799,7 @@ body > main {
 /* A marked sign, told of by what the player points at, is half as big again and pulsates from
    yellow to white. */
 .warning-sign-marked {
-    scale: 1.5;
+    --warning-sign-scale: 1.5;
 }
 
 .warning-sign-marked polygon {

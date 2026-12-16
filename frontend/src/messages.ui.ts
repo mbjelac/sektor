@@ -39,8 +39,20 @@ const MANDATE_MESSAGE_ID = "mandate-message-";
 const DIRECTION_MESSAGE_ID = "direction-message-";
 // Only the directions bringing the most points are told on the map; the rest wait in the score analysis.
 const DIRECTION_MESSAGE_COUNT = 3;
+const SHOW_DISABLED_BUILDINGS_BUTTON_ID = "show-disabled-buildings-button";
+const SHOW_IMPORT_CAPACITY_BUTTON_ID = "show-import-capacity-button";
 const COLLAPSE_BUTTON_ID = "messages-collapse-button";
 const EXPAND_BUTTON_ID = "messages-expand-button";
+
+// The warning signs a message naming no resource is about: those of the buildings disabled for want
+// of imports, or those of the buildings pollution makes give less.
+export type WarningSigns = "disabledBuildings" | "pollution";
+
+let showWarningSignsCallback: ((warningSigns: WarningSigns) => void) | null = null;
+
+export function onWarningSignsShown(callback: (warningSigns: WarningSigns) => void) {
+  showWarningSignsCallback = callback;
+}
 
 // What a player should know about this sektor, told to them as the map opens and whenever anything
 // changes in it. What the planet wants of anybody is not told: what a player works towards is their
@@ -181,14 +193,23 @@ function showPollutionMessage(anyBuildingAffectedByPollution: boolean) {
 }
 
 // A player told of pollution is offered a look at where it lies, shown in the geography panel just
-// as if they had picked it there themselves.
+// as if they had picked it there themselves, and at the warning signs of the buildings it makes give
+// less.
 function createShowPollutionButton(): HTMLElement {
-  const showPollutionButton = document.createElement("button");
-  showPollutionButton.id = SHOW_POLLUTION_BUTTON_ID;
-  showPollutionButton.className = "message-action-button";
-  showPollutionButton.innerHTML = eyeIcon;
+  const showPollutionButton = createShowWarningSignsButton(SHOW_POLLUTION_BUTTON_ID, "pollution");
   showPollutionButton.addEventListener("click", () => selectProperty(POLLUTION_PROPERTY));
   return showPollutionButton;
+}
+
+// A message about warning signs, but naming no resource to point at, offers a look at the signs
+// it is about.
+function createShowWarningSignsButton(buttonId: string, warningSigns: WarningSigns): HTMLElement {
+  const showWarningSignsButton = document.createElement("button");
+  showWarningSignsButton.id = buttonId;
+  showWarningSignsButton.className = "message-action-button";
+  showWarningSignsButton.innerHTML = eyeIcon;
+  showWarningSignsButton.addEventListener("click", () => showWarningSignsCallback?.(warningSigns));
+  return showWarningSignsButton;
 }
 
 // A player whose sektor ships in more than its hubs can carry is warned once, whichever buildings
@@ -199,7 +220,9 @@ function showDisabledBuildingsMessage(disabledBuildingCount: number) {
     return;
   }
 
-  showMessage(DISABLED_BUILDINGS_MESSAGE_ID, "warning", "Some buildings cannot function: Missing required inputs!", []);
+  showMessage(DISABLED_BUILDINGS_MESSAGE_ID, "warning", "Some buildings cannot function: Missing required inputs!", [], [
+    createShowWarningSignsButton(SHOW_DISABLED_BUILDINGS_BUTTON_ID, "disabledBuildings"),
+  ]);
 }
 
 // Buildings are only ever disabled because the hubs cannot carry in what the sektor imports, so the
@@ -219,6 +242,7 @@ function showImportCapacityMessage(disabledBuildingCount: number) {
       document.createTextNode("."),
     ],
     [],
+    [createShowWarningSignsButton(SHOW_IMPORT_CAPACITY_BUTTON_ID, "disabledBuildings")],
   );
 }
 

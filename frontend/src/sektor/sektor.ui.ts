@@ -16,7 +16,7 @@ import { onResourceHover, ResourcePointing } from "../resourceHover.ui";
 import { getSektorData, saveSektorData } from "./sektor.api";
 import { getPlanetImportsAndExportsWhileBuilding, getPlayerImportsAndExportsWhileBuilding } from "../planetImportsAndExports";
 import { resourceMarkingOf } from "./resourceMarking";
-import { showDirectionMessages, showMandateMessages, updateMessages } from "../messages.ui";
+import { onWarningSignsShown, showDirectionMessages, showMandateMessages, updateMessages, WarningSigns } from "../messages.ui";
 import { recalculateMandates } from "../mandates/recalculateMandates";
 import { getMandates, onMandatesSaved } from "../mandates/mandates.api";
 import { getGivenSektorName, getSektorList, getSektorLocation, getSektorOwner, getTakenSektorNames, removeSektorOwner, setGivenSektorName, setSektorOwner } from "../list/sektorList.api";
@@ -598,6 +598,11 @@ let hoveredResourceAmounts: BuildingResourceAmounts[] = [];
 // The buildings whose warning signs are marked: those a complaint of a shortage, whose resource is
 // pointed at, is about.
 let markedWarningLocations: BuildingLocation[] = [];
+// The buildings whose warning signs a message naming no resource was asked to show, which are marked
+// for a while, until the time they stop.
+const SHOWN_WARNING_SIGNS_DURATION_MILLISECONDS = 3000;
+let shownWarningLocations: BuildingLocation[] = [];
+let shownWarningSignsUntil = 0;
 
 // Wherever the resource is pointed at, only functions running count towards what a building is told
 // to take in and give out, as a stopped function takes nothing in and gives nothing out.
@@ -610,6 +615,13 @@ function pointAtResource(resourcePointing: ResourcePointing | null) {
     ? sektor.findHabitatsGoingWithout(resourcePointing.resourceName)
     : [];
 }
+function showWarningSigns(warningSigns: WarningSigns) {
+  shownWarningLocations = warningSigns === "pollution"
+    ? sektor.findBuildingsWithOutputDecreasedByPollution()
+    : sektor.getSektorState().disabledBuildings;
+  shownWarningSignsUntil = performance.now() + SHOWN_WARNING_SIGNS_DURATION_MILLISECONDS;
+}
+
 function openBuildingPanel(placed: { type: string; location: BuildingLocation; variantIndex?: number; code: string }) {
   const buildingState = sektor.getBuildingState(placed.location);
   if (!buildingState) return;
@@ -1644,7 +1656,8 @@ const sektorUi = (p: p5) => {
       }
     }
 
-    updateWarningSigns(p, warnedBuildingLocations, markedWarningLocations, zoom);
+    const shownWarningSignLocations = performance.now() < shownWarningSignsUntil ? shownWarningLocations : [];
+    updateWarningSigns(p, warnedBuildingLocations, [...markedWarningLocations, ...shownWarningSignLocations], zoom);
     updateResourceAmountLabels(p, resourceAmountLabels, zoom);
 
     document.getElementById("canvas-container")!.dataset.rendered = "true";
@@ -1681,6 +1694,7 @@ document.getElementById("messages")!.addEventListener("click", event => {
   if ((event.target as HTMLElement).closest("button, .message-link, .mandate-criterion")) hideMandatePanel();
 });
 onResourceHover(pointAtResource);
+onWarningSignsShown(showWarningSigns);
 if (!isTestMode) {
   loadSavedState();
 }
