@@ -157,6 +157,8 @@ function showHabitatShortageMessages(habitatShortages: string[]) {
       "information",
       "Citizens are complaining about shortage of",
       [resourceName],
+      [],
+      true,
     );
   }
 }
@@ -254,13 +256,15 @@ function createTransportHubsLink(): HTMLElement {
 // that the same advice is never on the screen twice over. Advice which has not changed is left
 // exactly as it stands: a player who has read it is not made to read it again.
 // Advice is either plain words, or words with links among them, which take the player to what the
-// advice tells them to do.
+// advice tells them to do. A message complaining of a shortage tells, as its resources are pointed
+// at, that they are pointed at from a complaint of buildings going without them.
 function showMessage(
   messageId: string,
   kind: MessageKind,
   advice: string | Node[],
   resourceNames: string[],
   actionButtons: HTMLElement[] = [],
+  complainsOfShortage = false,
 ) {
   const shownMessage = document.getElementById(messageId);
   const adviceNodes = typeof advice === "string" ? [document.createTextNode(advice)] : advice;
@@ -281,7 +285,7 @@ function showMessage(
   const saidNodes = typeof advice === "string"
     ? [document.createTextNode(said)]
     : [document.createTextNode(saidFirst(kind)), ...adviceNodes, document.createTextNode(" ")];
-  message.replaceChildren(...saidNodes, ...resourceElements(resourceNames), ...actionButtons);
+  message.replaceChildren(...saidNodes, ...resourceElements(resourceNames, complainsOfShortage), ...actionButtons);
 
   // Something new to say goes to the top of the stack and flashes, so that a player looking at the
   // map rather than at the messages still catches that the advice has changed.
@@ -298,12 +302,12 @@ function saidFirst(kind: MessageKind): string {
 // Every resource a message names is a thing of its own rather than a word of the sentence, so that
 // pointing at it marks the buildings taking it in, exactly as pointing at a row of the sektor's own
 // imports and exports does.
-function resourceElements(resourceNames: string[]): Node[] {
+function resourceElements(resourceNames: string[], complainsOfShortage: boolean): Node[] {
   return resourceNames.flatMap((resourceName, resourceIndex) => {
     const resource = document.createElement("span");
     resource.className = "message-resource";
     resource.textContent = resourceNameText(resourceName);
-    pointAtResourceWhileHovered(resource, resourceName);
+    pointAtResourceWhileHovered(resource, resourceName, false, complainsOfShortage);
 
     return resourceIndex === 0 ? [resource] : [document.createTextNode(", "), resource];
   });

@@ -2616,6 +2616,20 @@ test("complains of what the sektor's habitats are going without", async ({ page 
     .toHaveText("ℹ️ Citizens are complaining about shortage of Care 🩺");
 });
 
+// Pointing at the resource complained of marks the habitat going without it, and its warning sign,
+// which grows and pulsates, so the player sees which sign the complaint is about.
+test("marks the warning sign of the habitat going without the resource complained of", async ({ page }) => {
+  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
+  await placeHub(page);
+  await placeBuilding(page, "TestHabitat");
+  await deselectEverything(page);
+
+  await page.locator('[id^="habitat-shortage-message-"] .message-resource').hover();
+  await page.waitForTimeout(200);
+
+  await expectMapScreenshot(page, "habitat-shortage-warning-sign", MIDDLE_OF_MAP);
+});
+
 // A shortage seen to is no longer complained of.
 test("stops complaining once the habitat is given what it was going without", async ({ page }) => {
   await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });

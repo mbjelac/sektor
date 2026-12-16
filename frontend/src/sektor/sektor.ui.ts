@@ -595,6 +595,9 @@ let hoveredResource: ResourcePointing | null = null;
 // sektor, so it is worked out when the resource is pointed at and whenever the sektor changes,
 // rather than every frame.
 let hoveredResourceAmounts: BuildingResourceAmounts[] = [];
+// The buildings whose warning signs are marked: those a complaint of a shortage, whose resource is
+// pointed at, is about.
+let markedWarningLocations: BuildingLocation[] = [];
 
 // Wherever the resource is pointed at, only functions running count towards what a building is told
 // to take in and give out, as a stopped function takes nothing in and gives nothing out.
@@ -602,6 +605,9 @@ function pointAtResource(resourcePointing: ResourcePointing | null) {
   hoveredResource = resourcePointing;
   hoveredResourceAmounts = resourcePointing
     ? sektor.getBuildingResourceAmounts(resourcePointing.resourceName)
+    : [];
+  markedWarningLocations = resourcePointing?.fromShortageMessage
+    ? sektor.findHabitatsGoingWithout(resourcePointing.resourceName)
     : [];
 }
 function openBuildingPanel(placed: { type: string; location: BuildingLocation; variantIndex?: number; code: string }) {
@@ -784,12 +790,13 @@ const WARNING_HEIGHT = BLOCK_SIZE * 0.595;
 const warningSignElements: HTMLElement[] = [];
 
 const WARNING_SIGN_SVG = `<svg viewBox="-50 -50 100 90" xmlns="http://www.w3.org/2000/svg">
-  <polygon points="0,-50 50,40 -50,40" fill="#ffdd00"/>
+  <polygon points="0,-50 50,40 -50,40"/>
   <rect x="-5" y="-20" width="10" height="30" fill="#000"/>
   <rect x="-5" y="17" width="10" height="10" fill="#000"/>
 </svg>`;
 
-function updateWarningSigns(p: p5, warnedLocations: BuildingLocation[], currentZoom: number) {
+// A marked sign stands out by being bigger and pulsating from yellow to white.
+function updateWarningSigns(p: p5, warnedLocations: BuildingLocation[], markedLocations: BuildingLocation[], currentZoom: number) {
   resizeOverlayElements(warningSignElements, warnedLocations.length, "warning-sign", WARNING_SIGN_SVG);
   warnedLocations.forEach((location, signIndex) => {
     const signElement = warningSignElements[signIndex];
@@ -798,6 +805,8 @@ function updateWarningSigns(p: p5, warnedLocations: BuildingLocation[], currentZ
     signElement.style.left = `${screenX}px`;
     signElement.style.top = `${screenY}px`;
     signElement.style.width = `${WARNING_SIZE / currentZoom}px`;
+    signElement.classList.toggle("warning-sign-marked", markedLocations.some(markedLocation =>
+      markedLocation.x === location.x && markedLocation.y === location.y));
   });
 }
 
@@ -1635,7 +1644,7 @@ const sektorUi = (p: p5) => {
       }
     }
 
-    updateWarningSigns(p, warnedBuildingLocations, zoom);
+    updateWarningSigns(p, warnedBuildingLocations, markedWarningLocations, zoom);
     updateResourceAmountLabels(p, resourceAmountLabels, zoom);
 
     document.getElementById("canvas-container")!.dataset.rendered = "true";

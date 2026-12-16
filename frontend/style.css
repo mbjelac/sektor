@@ -2790,6 +2790,29 @@ body > main {
     height: auto;
 }
 
+.warning-sign polygon {
+    fill: #ffdd00;
+}
+
+/* A marked sign, told of by what the player points at, is half as big again and pulsates from
+   yellow to white. */
+.warning-sign-marked {
+    scale: 1.5;
+}
+
+.warning-sign-marked polygon {
+    animation: warning-sign-pulse 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes warning-sign-pulse {
+    from {
+        fill: #ffdd00;
+    }
+    to {
+        fill: #fff;
+    }
+}
+
 .resource-amount-label {
     position: absolute;
     transform: translate(-50%, -50%);

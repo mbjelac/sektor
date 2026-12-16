@@ -196,3 +196,24 @@ describe("habitat shortages", () => {
     expect(sektor.getSektorState().habitatShortages).toEqual(["Bread", "Cheer"]);
   });
 });
+
+describe("habitats going without", () => {
+  // The CheerWorks gives Cheer enough for the habitat beside it only; the one farther away goes
+  // without, and the workshop going without Cheer is no habitat.
+  it("tells where every habitat going without the resource stands, and no other building", () => {
+    const sektor = sektorWithBuildings([
+      { type: "CheerWorks", location: { x: 0, y: 0 } },
+      { type: "Habitat", location: { x: 1, y: 0 } },
+      { type: "Habitat", location: { x: 2, y: 0 } },
+      { type: "CheerWorkshop", location: { x: 0, y: 2 } },
+    ]);
+
+    expect({
+      cheer: sektor.findHabitatsGoingWithout("Cheer"),
+      bread: sektor.findHabitatsGoingWithout("Bread"),
+    }).toEqual({
+      cheer: [{ x: 2, y: 0 }],
+      bread: [],
+    });
+  });
+});

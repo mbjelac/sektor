@@ -28,8 +28,8 @@ The cause: Sektor.getBuildingResourceAmounts has a runningOnly flag, which sekto
     - clicks pass through to the map
 - [done] pulsating in later sections is done as a CSS animation of these elements
 
-#3 Player sees which warning sign is for which warning message
-- when a building has a warning sign & the player hovers a resource in a message pertaining to that warning sign
+#3 [done] Player sees which warning sign is for which warning message
+- [done] when a building has a warning sign & the player hovers a resource in a message pertaining to that warning sign
     - along with marking the building, also mark its warning sign
     - marked warning sign becomes bigger & pulsates from yellow to white
 
