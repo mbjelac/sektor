@@ -1,0 +1,44 @@
+Pointing at a resource marks the buildings taking it in (red) and making it (green), each with a label telling the amount, e.g. "🩺 -2".
+Currently this depends on where the resource is pointed at:
+- in the building panel: only running functions count, starved functions & disabled buildings are left out
+- anywhere else (messages, score analysis panel, imports/exports panels): every function counts, starved ones too
+    - so a habitat starved of Care still shows a label with its inputs, though it takes nothing in
+The cause: Sektor.getBuildingResourceAmounts has a runningOnly flag, which sektor.ui.ts sets only when pointing from the building panel.
+
+#1 Building markings show only what running functions move
+- wherever the resource is pointed at, amounts in labels come only from functions which are running
+    - starved functions & disabled buildings add nothing to a label
+    - remove the runningOnly flag: always running only
+- a building whose stopped function has the resource as input or output is still marked
+    - as potential consumer (red) if the stopped function has the resource as input
+    - as potential producer (green) if the stopped function has the resource as output
+    - marked without a label: it moves nothing
+    - e.g. pointing at Care in "Citizens are complaining about shortage of Care" marks the habitat going without it, with no label
+- test with vitest (getBuildingResourceAmounts.spec.ts), not Playwright
+    - replace test "tells what a function starved of a local resource would take in, when told of more than what runs"
+    - any Playwright test checking this logic is moved to vitest
+
+#2 Warning signs are never covered by buildings
+- warning signs are currently 3d-rendered, so taller buildings in front cover them
+- render them the same way as resource +/- labels: page elements laid over the canvas, moved every frame to where their building shows on the screen
+    - follow map zoom, pan & rotate, as labels do
+    - size follows zoom, as the 3d-rendered sign does now
+    - keep the current height above the building
+    - overlapping a resource label on the same building is ok
+    - clicks pass through to the map
+- pulsating in later sections is done as a CSS animation of these elements
+
+#3 Player sees which warning sign is for which warning message
+- when a building has a warning sign & the player hovers a resource in a message pertaining to that warning sign
+    - along with marking the building, also mark its warning sign
+    - marked warning sign becomes bigger & pulsates from yellow to white
+
+#4 Player sees which warning signs belong to a warning message without a resource
+- messages tied to warning signs but naming no resource get an eye button
+    - "Import capacity exceeded: ..."
+    - "Some buildings cannot function: Missing required inputs!"
+    - "Citizens are complaining about pollution!"
+        - already has an eye button, which shows the pollution overlay in the geography panel
+        - no second button: one click shows the overlay and pulsates the warning signs
+- when the player clicks the eye button, all warning signs belonging to that message pulsate for 3 seconds, then stop
+    - pulsating as in #3: bigger, from yellow to white
