@@ -2776,6 +2776,20 @@ body > main {
     background: #3d3d3d;
 }
 
+/* A warning sign over a building, sized by the map's zoom. Its middle is where it is placed: the
+   sign is 100 wide and 90 high, its middle 50 down from its top. */
+.warning-sign {
+    position: absolute;
+    transform: translate(-50%, -55.56%);
+    pointer-events: none;
+    line-height: 0;
+}
+
+.warning-sign svg {
+    width: 100%;
+    height: auto;
+}
+
 .resource-amount-label {
     position: absolute;
     transform: translate(-50%, -50%);

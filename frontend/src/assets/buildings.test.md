@@ -302,3 +302,18 @@ poolSize=5
 ## Tags
 
 food
+
+# TestSkyscraper
+
+## Function
+
+->
+Wood 1
+
+## Properties
+
+levelNeeded=99
+
+## Tags
+
+industry

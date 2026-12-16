@@ -18,15 +18,15 @@ The cause: Sektor.getBuildingResourceAmounts has a runningOnly flag, which sekto
     - replace test "tells what a function starved of a local resource would take in, when told of more than what runs"
     - any Playwright test checking this logic is moved to vitest
 
-#2 Warning signs are never covered by buildings
-- warning signs are currently 3d-rendered, so taller buildings in front cover them
-- render them the same way as resource +/- labels: page elements laid over the canvas, moved every frame to where their building shows on the screen
+#2 [done] Warning signs are never covered by buildings
+- [done] warning signs are currently 3d-rendered, so taller buildings in front cover them
+- [done] render them the same way as resource +/- labels: page elements laid over the canvas, moved every frame to where their building shows on the screen
     - follow map zoom, pan & rotate, as labels do
     - size follows zoom, as the 3d-rendered sign does now
     - keep the current height above the building
     - overlapping a resource label on the same building is ok
     - clicks pass through to the map
-- pulsating in later sections is done as a CSS animation of these elements
+- [done] pulsating in later sections is done as a CSS animation of these elements
 
 #3 Player sees which warning sign is for which warning message
 - when a building has a warning sign & the player hovers a resource in a message pertaining to that warning sign

@@ -1188,6 +1188,24 @@ test("displays the values of a function drawing on the pool done once as they ar
   await expectScreenshot(page, "function-pool-once", '#building-panel .bf-function-block[data-function-index="0"]');
 });
 
+// The TestClinic, starved of Care, stands right behind a TestSkyscraper, which would hide a sign
+// drawn on the map.
+test("shows the warning sign of a building behind a taller one", async ({ page }) => {
+  await page.evaluate(() => {
+    localStorage.setItem("sektors", JSON.stringify([{ id: "Alpha", name: "Alpha", owner: "Tester" }]));
+    localStorage.setItem("sektor_Alpha", JSON.stringify({
+      locationProperties: {},
+      buildings: [
+        { type: "TestClinic", location: { x: 0, y: 0 } },
+        { type: "TestSkyscraper", location: { x: 1, y: 1 } },
+      ],
+    }));
+  });
+  await page.goto("/sektor.html?id=Alpha");
+
+  await expectMapScreenshot(page, "warning-sign-behind-taller-building", { x: 500, y: 20, width: 300, height: 220 });
+});
+
 test("marks a building starved of a local resource on the map", async ({ page }) => {
   await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
   // TestClinic needs Care, a local resource which nothing in the sektor produces

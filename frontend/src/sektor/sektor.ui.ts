@@ -777,37 +777,44 @@ function drawLocationHighlight(p: p5, location: BuildingLocation, color: [number
 const WARNING_SIZE = BLOCK_SIZE * 0.36;
 const WARNING_HEIGHT = BLOCK_SIZE * 0.595;
 
-// The warning is a flat sign standing upright over the building, like a signpost: it turns
-// around its upright axis to face the camera, but never tips away from the floor.
-function drawWarning(p: p5, location: BuildingLocation, cameraAngleY: number) {
-  const { wx, wz } = gridToWorld(location.x, location.y);
-  const half = WARNING_SIZE / 2;
+// A warning is a sign floating over the building, a page element laid over the canvas rather than
+// drawn in it, so that no building standing in front of it can hide it. Each frame it is moved to
+// where its middle shows on the screen and sized to the zoom, so that it stays as big beside its
+// building as it would be drawn on the map.
+const warningSignElements: HTMLElement[] = [];
 
-  p.push();
-  p.noStroke();
-  p.noLights();
-  p.translate(wx, -WARNING_HEIGHT, wz);
-  p.rotateY(cameraAngleY);
+const WARNING_SIGN_SVG = `<svg viewBox="-50 -50 100 90" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="0,-50 50,40 -50,40" fill="#ffdd00"/>
+  <rect x="-5" y="-20" width="10" height="30" fill="#000"/>
+  <rect x="-5" y="17" width="10" height="10" fill="#000"/>
+</svg>`;
 
-  p.fill(255, 221, 0);
-  p.beginShape();
-  p.vertex(0, -half, 0);
-  p.vertex(half, half * 0.8, 0);
-  p.vertex(-half, half * 0.8, 0);
-  p.endShape(p.CLOSE);
+function updateWarningSigns(p: p5, warnedLocations: BuildingLocation[], currentZoom: number) {
+  resizeOverlayElements(warningSignElements, warnedLocations.length, "warning-sign", WARNING_SIGN_SVG);
+  warnedLocations.forEach((location, signIndex) => {
+    const signElement = warningSignElements[signIndex];
+    const { wx, wz } = gridToWorld(location.x, location.y);
+    const { screenX, screenY } = worldToScreen(p, wx, -WARNING_HEIGHT, wz, currentZoom);
+    signElement.style.left = `${screenX}px`;
+    signElement.style.top = `${screenY}px`;
+    signElement.style.width = `${WARNING_SIZE / currentZoom}px`;
+  });
+}
 
-  // The exclamation point sits just in front of the triangle, so the two do not fight over the
-  // same depth.
-  p.fill(0);
-  p.translate(0, 0, WARNING_SIZE * 0.02);
-  p.push();
-  p.translate(0, -WARNING_SIZE * 0.05, 0);
-  p.plane(WARNING_SIZE * 0.1, WARNING_SIZE * 0.3);
-  p.pop();
-  p.translate(0, WARNING_SIZE * 0.22, 0);
-  p.plane(WARNING_SIZE * 0.1, WARNING_SIZE * 0.1);
-
-  p.pop();
+// Elements laid over the canvas are kept as many as there is to show, made or removed as that
+// changes, rather than made anew every frame.
+function resizeOverlayElements(elements: HTMLElement[], count: number, className: string, innerHTML = "") {
+  const container = document.getElementById("canvas-container")!;
+  while (elements.length < count) {
+    const element = document.createElement("div");
+    element.className = className;
+    element.innerHTML = innerHTML;
+    container.appendChild(element);
+    elements.push(element);
+  }
+  while (elements.length > count) {
+    elements.pop()!.remove();
+  }
 }
 
 // A label saying how much of the pointed-at resource a building takes in (-) or makes (+) is a page
@@ -826,16 +833,7 @@ function updateResourceAmountLabels(
   resourceAmountLabels: ResourceAmountLabel[],
   currentZoom: number,
 ) {
-  const container = document.getElementById("canvas-container")!;
-  while (resourceAmountLabelElements.length < resourceAmountLabels.length) {
-    const labelElement = document.createElement("div");
-    labelElement.className = "resource-amount-label";
-    container.appendChild(labelElement);
-    resourceAmountLabelElements.push(labelElement);
-  }
-  while (resourceAmountLabelElements.length > resourceAmountLabels.length) {
-    resourceAmountLabelElements.pop()!.remove();
-  }
+  resizeOverlayElements(resourceAmountLabelElements, resourceAmountLabels.length, "resource-amount-label");
   resourceAmountLabels.forEach((resourceAmountLabel, labelIndex) => {
     const labelElement = resourceAmountLabelElements[labelIndex];
     const { wx, wz } = gridToWorld(resourceAmountLabel.location.x, resourceAmountLabel.location.y);
@@ -1637,11 +1635,7 @@ const sektorUi = (p: p5) => {
       }
     }
 
-    p.noStroke();
-    for (const location of warnedBuildingLocations) {
-      drawWarning(p, location, camAngleY);
-    }
-
+    updateWarningSigns(p, warnedBuildingLocations, zoom);
     updateResourceAmountLabels(p, resourceAmountLabels, zoom);
 
     document.getElementById("canvas-container")!.dataset.rendered = "true";
