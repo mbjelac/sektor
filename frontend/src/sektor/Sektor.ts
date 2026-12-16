@@ -107,12 +107,15 @@ export interface BuildingState {
 }
 
 // How much of one resource a building takes in and gives out, and, of Construction, how much it takes
-// in for being as big as it is.
+// in for being as big as it is. A building with a stopped function taking in or giving out the
+// resource would take it in or give it out, were the function running.
 export interface BuildingResourceAmounts {
   location: BuildingLocation;
   inputAmount: number;
   outputAmount: number;
   constructionAmount: number;
+  potentialConsumer: boolean;
+  potentialProducer: boolean;
 }
 
 export interface DestroyBuildingResult {
@@ -460,16 +463,27 @@ export class Sektor {
     return Array.from(amountsByResource.entries()).map(([name, value]) => ({ name, value: roundToOneDecimal(value) }));
   }
 
-  // What every building takes in and gives out of the resource. Told what runs only, a function starved of a local resource, or of a building disabled for want of
-  // imports, takes in and gives out nothing.
-  getBuildingResourceAmounts(resourceType: string, runningOnly: boolean): BuildingResourceAmounts[] {
-    const stoppedFunctions = runningOnly ? this.findStoppedFunctions() : [];
-    return this.buildings.map(building => ({
-      location: building.location,
-      inputAmount: this.findThroughputValue(this.getInputs(building, stoppedFunctions), resourceType),
-      outputAmount: this.findThroughputValue(this.getOutputs(building, stoppedFunctions), resourceType),
-      constructionAmount: resourceType === CONSTRUCTION_RESOURCE ? this.findBuildingSize(building) : 0,
-    }));
+  // What every building takes in and gives out of the resource. A function starved of a local
+  // resource, or of a building disabled for want of imports, takes in and gives out nothing, but
+  // tells what it would take in or give out, were it running.
+  getBuildingResourceAmounts(resourceType: string): BuildingResourceAmounts[] {
+    const stoppedFunctions = this.findStoppedFunctions();
+    return this.buildings.map(building => {
+      const buildingStoppedFunctions = this.findStoppedFunctionsOf(building, stoppedFunctions);
+      return {
+        location: building.location,
+        inputAmount: this.findThroughputValue(this.getInputs(building, stoppedFunctions), resourceType),
+        outputAmount: this.findThroughputValue(this.getOutputs(building, stoppedFunctions), resourceType),
+        constructionAmount: resourceType === CONSTRUCTION_RESOURCE ? this.findBuildingSize(building) : 0,
+        potentialConsumer: buildingStoppedFunctions.some(buildingFunction => buildingFunction.inputs.some(input => input.name === resourceType)),
+        potentialProducer: buildingStoppedFunctions.some(buildingFunction => buildingFunction.outputs.some(output => output.name === resourceType)),
+      };
+    });
+  }
+
+  private findStoppedFunctionsOf(building: Building, stoppedFunctions: BuildingFunctionLocation[]): BuildingFunction[] {
+    return (this.findBuildingDefinition(building.type)?.buildingFunctions ?? [])
+      .filter((_, functionIndex) => includesFunction(stoppedFunctions, building.location, functionIndex));
   }
 
   private findBuildingSize(building: Building): number {

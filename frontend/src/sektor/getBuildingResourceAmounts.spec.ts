@@ -73,9 +73,9 @@ describe("getBuildingResourceAmounts", () => {
     sektor.createBuilding({ type: "Farm", location: farmLocation });
     sektor.createBuilding({ type: "Mill", location: otherLocation });
 
-    expect(sektor.getBuildingResourceAmounts("Wheat", true)).toEqual([
-      { location: farmLocation, inputAmount: 0, outputAmount: 4, constructionAmount: 0 },
-      { location: otherLocation, inputAmount: 4, outputAmount: 0, constructionAmount: 0 },
+    expect(sektor.getBuildingResourceAmounts("Wheat")).toEqual([
+      { location: farmLocation, inputAmount: 0, outputAmount: 4, constructionAmount: 0, potentialConsumer: false, potentialProducer: false },
+      { location: otherLocation, inputAmount: 4, outputAmount: 0, constructionAmount: 0, potentialConsumer: false, potentialProducer: false },
     ]);
   });
 
@@ -83,41 +83,41 @@ describe("getBuildingResourceAmounts", () => {
     const sektor = createSektor();
     sektor.createBuilding({ type: "SolarFarm", location: farmLocation });
 
-    expect(sektor.getBuildingResourceAmounts("Energy", true)).toEqual([
-      { location: farmLocation, inputAmount: 0, outputAmount: 0, constructionAmount: 0 },
+    expect(sektor.getBuildingResourceAmounts("Energy")).toEqual([
+      { location: farmLocation, inputAmount: 0, outputAmount: 0, constructionAmount: 0, potentialConsumer: false, potentialProducer: false },
     ]);
   });
 
-  it("tells nothing taken in by a function starved of a local resource", () => {
+  it("tells nothing taken in by a function starved of a local resource, but that it would take it in", () => {
     const sektor = createSektor();
     sektor.createBuilding({ type: "Farm", location: farmLocation });
     sektor.createBuilding({ type: "Clinic", location: otherLocation });
 
-    expect(sektor.getBuildingResourceAmounts("Wheat", true)).toEqual([
-      { location: farmLocation, inputAmount: 0, outputAmount: 4, constructionAmount: 0 },
-      { location: otherLocation, inputAmount: 0, outputAmount: 0, constructionAmount: 0 },
+    expect(sektor.getBuildingResourceAmounts("Wheat")).toEqual([
+      { location: farmLocation, inputAmount: 0, outputAmount: 4, constructionAmount: 0, potentialConsumer: false, potentialProducer: false },
+      { location: otherLocation, inputAmount: 0, outputAmount: 0, constructionAmount: 0, potentialConsumer: true, potentialProducer: false },
     ]);
   });
 
-  it("tells what a function starved of a local resource would take in, when told of more than what runs", () => {
+  it("tells nothing given out by a function starved of a local resource, but that it would give it out", () => {
     const sektor = createSektor();
     sektor.createBuilding({ type: "Farm", location: farmLocation });
     sektor.createBuilding({ type: "Clinic", location: otherLocation });
 
-    expect(sektor.getBuildingResourceAmounts("Wheat", false)).toEqual([
-      { location: farmLocation, inputAmount: 0, outputAmount: 4, constructionAmount: 0 },
-      { location: otherLocation, inputAmount: 1, outputAmount: 0, constructionAmount: 0 },
+    expect(sektor.getBuildingResourceAmounts("Health")).toEqual([
+      { location: farmLocation, inputAmount: 0, outputAmount: 0, constructionAmount: 0, potentialConsumer: false, potentialProducer: false },
+      { location: otherLocation, inputAmount: 0, outputAmount: 0, constructionAmount: 0, potentialConsumer: false, potentialProducer: true },
     ]);
   });
 
-  it("tells nothing taken in by a building disabled for want of imports", () => {
+  it("tells nothing taken in by a building disabled for want of imports, but that it would take it in", () => {
     const sektor = createSektor();
     sektor.createBuilding({ type: "Farm", location: farmLocation });
     sektor.createBuilding({ type: "Bakery", location: otherLocation });
 
-    expect(sektor.getBuildingResourceAmounts("Wheat", true)).toEqual([
-      { location: farmLocation, inputAmount: 0, outputAmount: 4, constructionAmount: 0 },
-      { location: otherLocation, inputAmount: 0, outputAmount: 0, constructionAmount: 0 },
+    expect(sektor.getBuildingResourceAmounts("Wheat")).toEqual([
+      { location: farmLocation, inputAmount: 0, outputAmount: 4, constructionAmount: 0, potentialConsumer: false, potentialProducer: false },
+      { location: otherLocation, inputAmount: 0, outputAmount: 0, constructionAmount: 0, potentialConsumer: true, potentialProducer: false },
     ]);
   });
 
@@ -125,8 +125,8 @@ describe("getBuildingResourceAmounts", () => {
     const sektor = createSektor();
     sektor.createBuilding({ type: "Tower", location: farmLocation });
 
-    expect(sektor.getBuildingResourceAmounts("Construction", true)).toEqual([
-      { location: farmLocation, inputAmount: 0, outputAmount: 0, constructionAmount: 5 },
+    expect(sektor.getBuildingResourceAmounts("Construction")).toEqual([
+      { location: farmLocation, inputAmount: 0, outputAmount: 0, constructionAmount: 5, potentialConsumer: false, potentialProducer: false },
     ]);
   });
 });

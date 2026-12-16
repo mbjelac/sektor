@@ -15,6 +15,7 @@ import { updateSektorStatePanel } from "./sektorStatePanel.ui";
 import { onResourceHover, ResourcePointing } from "../resourceHover.ui";
 import { getSektorData, saveSektorData } from "./sektor.api";
 import { getPlanetImportsAndExportsWhileBuilding, getPlayerImportsAndExportsWhileBuilding } from "../planetImportsAndExports";
+import { resourceMarkingOf } from "./resourceMarking";
 import { showDirectionMessages, showMandateMessages, updateMessages } from "../messages.ui";
 import { recalculateMandates } from "../mandates/recalculateMandates";
 import { getMandates, onMandatesSaved } from "../mandates/mandates.api";
@@ -595,13 +596,12 @@ let hoveredResource: ResourcePointing | null = null;
 // rather than every frame.
 let hoveredResourceAmounts: BuildingResourceAmounts[] = [];
 
-// A resource pointed at in the building panel leaves out every function not running, as a starved
-// function takes nothing in and gives nothing out. Pointed at anywhere else, a starved function is
-// still marked, as the player is told there of what it is going without.
+// Wherever the resource is pointed at, only functions running count towards what a building is told
+// to take in and give out, as a stopped function takes nothing in and gives nothing out.
 function pointAtResource(resourcePointing: ResourcePointing | null) {
   hoveredResource = resourcePointing;
   hoveredResourceAmounts = resourcePointing
-    ? sektor.getBuildingResourceAmounts(resourcePointing.resourceName, resourcePointing.fromBuildingPanel)
+    ? sektor.getBuildingResourceAmounts(resourcePointing.resourceName)
     : [];
 }
 function openBuildingPanel(placed: { type: string; location: BuildingLocation; variantIndex?: number; code: string }) {
@@ -1622,24 +1622,18 @@ const sektorUi = (p: p5) => {
       drawLocationHighlight(p, selectedBuildingLocation, [255, 255, 0]);
     }
 
-    // A building doing both with the same resource is marked as taking it in: what a sektor is short
-    // of is the more pressing of the two to find. The Construction a building takes in for its size
-    // is taken in like any other, so it is marked together with what its functions take in. A
-    // resource pointed at in the building panel leaves the selected building with its own marking,
+    // A resource pointed at in the building panel leaves the selected building with its own marking,
     // and without an amount, as the panel already tells what it takes in and gives out.
     const resourceAmountLabels: ResourceAmountLabel[] = [];
     if (hoveredResource) {
       const resourceIcon = getResourceIcon(hoveredResource.resourceName) ?? "";
-      for (const { location, inputAmount, outputAmount, constructionAmount } of hoveredResourceAmounts) {
+      for (const buildingResourceAmounts of hoveredResourceAmounts) {
+        const location = buildingResourceAmounts.location;
         if (hoveredResource.fromBuildingPanel && isSelectedBuildingLocation(location)) continue;
-        const takenInAmount = inputAmount + constructionAmount;
-        if (takenInAmount > 0) {
-          drawLocationHighlight(p, location, IMPORT_HIGHLIGHT_COLOR);
-          resourceAmountLabels.push({ location, text: `${resourceIcon} -${formatNumber(takenInAmount)}` });
-        } else if (outputAmount > 0) {
-          drawLocationHighlight(p, location, EXPORT_HIGHLIGHT_COLOR);
-          resourceAmountLabels.push({ location, text: `${resourceIcon} +${formatNumber(outputAmount)}` });
-        }
+        const resourceMarking = resourceMarkingOf(buildingResourceAmounts, resourceIcon);
+        if (!resourceMarking) continue;
+        drawLocationHighlight(p, location, resourceMarking.kind === "consumer" ? IMPORT_HIGHLIGHT_COLOR : EXPORT_HIGHLIGHT_COLOR);
+        if (resourceMarking.label !== null) resourceAmountLabels.push({ location, text: resourceMarking.label });
       }
     }
 

@@ -5,16 +5,16 @@ Currently this depends on where the resource is pointed at:
     - so a habitat starved of Care still shows a label with its inputs, though it takes nothing in
 The cause: Sektor.getBuildingResourceAmounts has a runningOnly flag, which sektor.ui.ts sets only when pointing from the building panel.
 
-#1 Building markings show only what running functions move
-- wherever the resource is pointed at, amounts in labels come only from functions which are running
+#1 [done] Building markings show only what running functions move
+- [done] wherever the resource is pointed at, amounts in labels come only from functions which are running
     - starved functions & disabled buildings add nothing to a label
     - remove the runningOnly flag: always running only
-- a building whose stopped function has the resource as input or output is still marked
+- [done] a building whose stopped function has the resource as input or output is still marked
     - as potential consumer (red) if the stopped function has the resource as input
     - as potential producer (green) if the stopped function has the resource as output
     - marked without a label: it moves nothing
     - e.g. pointing at Care in "Citizens are complaining about shortage of Care" marks the habitat going without it, with no label
-- test with vitest (getBuildingResourceAmounts.spec.ts), not Playwright
+- [done] test with vitest (getBuildingResourceAmounts.spec.ts), not Playwright
     - replace test "tells what a function starved of a local resource would take in, when told of more than what runs"
     - any Playwright test checking this logic is moved to vitest
 

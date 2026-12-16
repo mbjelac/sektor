@@ -2,7 +2,7 @@
 // imports and exports, a resource named in a message, or a resource of the building panel. The map
 // marks the buildings the same way whichever it was, so all say it the same way. Pointed at in the
 // building panel, the resource is told as being pointed at from there, as the map then leaves out
-// the building whose panel it is, and every function of the sektor not running.
+// the building whose panel it is.
 export interface ResourcePointing {
   resourceName: string;
   fromBuildingPanel: boolean;

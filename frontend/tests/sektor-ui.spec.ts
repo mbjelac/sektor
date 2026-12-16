@@ -1037,24 +1037,6 @@ test("marks the producers and consumers of a resource pointed at in the building
   await expectMapScreenshot(page, "building-panel-resource-producers-and-consumers", MIDDLE_OF_MAP);
 });
 
-// The TestCarer makes Care for only two of the three buildings needing it, so the TestClinic farthest
-// from it is starved. The carer is placed last, so its panel is the one open.
-test("marks no building whose function taking in the resource pointed at in the building panel is starved", async ({ page }) => {
-  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
-  const canvas = page.locator("#canvas-container > canvas");
-  const canvasBox = await canvas.boundingBox();
-  await placeHub(page);
-  await placeBuildingAt(page, "TestHabitat", { x: canvasBox!.width / 2 - 120, y: canvasBox!.height / 2 - 20 });
-  await placeBuildingAt(page, "TestHabitat", { x: canvasBox!.width / 2, y: canvasBox!.height / 2 - 20 });
-  await placeBuildingAt(page, "TestClinic", { x: canvasBox!.width / 2 + 120, y: canvasBox!.height / 2 - 20 });
-  await placeBuildingAt(page, "TestCarer", { x: canvasBox!.width / 2 - 240, y: canvasBox!.height / 2 - 20 });
-
-  await page.locator("#building-panel .bf-outputs-row").first().hover();
-  await page.waitForTimeout(200);
-
-  await expectMapScreenshot(page, "building-panel-resource-starved-consumer", { x: 330, y: 200, width: 500, height: 300 });
-});
-
 async function placeWorkshop(page: Page) {
   await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
   await page.locator('.building-item[data-building-name="TestWorkshop"]').click();
@@ -2614,20 +2596,6 @@ test("complains of what the sektor's habitats are going without", async ({ page 
 
   await expect(page.locator('[id^="habitat-shortage-message-"]'))
     .toHaveText("ℹ️ Citizens are complaining about shortage of Care 🩺");
-});
-
-// The resource complained of is a thing to point at like any other named in a message: pointing at
-// it marks the habitat going without it.
-test("marks the habitat going without the resource complained of", async ({ page }) => {
-  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
-  await placeHub(page);
-  await placeBuilding(page, "TestHabitat");
-  await deselectEverything(page);
-
-  await page.locator('[id^="habitat-shortage-message-"] .message-resource').hover();
-  await page.waitForTimeout(200);
-
-  await expectMapScreenshot(page, "habitat-shortage-message", MIDDLE_OF_MAP);
 });
 
 // A shortage seen to is no longer complained of.
