@@ -16,7 +16,7 @@ import { onResourceHover, ResourcePointing } from "../resourceHover.ui";
 import { getSektorData, saveSektorData } from "./sektor.api";
 import { getPlanetImportsAndExportsWhileBuilding, getPlayerImportsAndExportsWhileBuilding } from "../planetImportsAndExports";
 import { resourceMarkingOf } from "./resourceMarking";
-import { onWarningSignsShown, showDirectionMessages, showMandateMessages, updateMessages, WarningSigns } from "../messages.ui";
+import { showDirectionMessages, showMandateMessages, updateMessages } from "../messages.ui";
 import { recalculateMandates } from "../mandates/recalculateMandates";
 import { getMandates, onMandatesSaved } from "../mandates/mandates.api";
 import { getGivenSektorName, getSektorList, getSektorLocation, getSektorOwner, getTakenSektorNames, removeSektorOwner, setGivenSektorName, setSektorOwner } from "../list/sektorList.api";
@@ -595,14 +595,6 @@ let hoveredResource: ResourcePointing | null = null;
 // sektor, so it is worked out when the resource is pointed at and whenever the sektor changes,
 // rather than every frame.
 let hoveredResourceAmounts: BuildingResourceAmounts[] = [];
-// The buildings whose warning signs are marked: those a complaint of a shortage, whose resource is
-// pointed at, is about.
-let markedWarningLocations: BuildingLocation[] = [];
-// The buildings whose warning signs a message naming no resource was asked to show, which are marked
-// for a while, until the time they stop.
-const SHOWN_WARNING_SIGNS_DURATION_MILLISECONDS = 3000;
-let shownWarningLocations: BuildingLocation[] = [];
-let shownWarningSignsUntil = 0;
 
 // Wherever the resource is pointed at, only functions running count towards what a building is told
 // to take in and give out, as a stopped function takes nothing in and gives nothing out.
@@ -611,17 +603,7 @@ function pointAtResource(resourcePointing: ResourcePointing | null) {
   hoveredResourceAmounts = resourcePointing
     ? sektor.getBuildingResourceAmounts(resourcePointing.resourceName)
     : [];
-  markedWarningLocations = resourcePointing?.fromShortageMessage
-    ? sektor.findHabitatsGoingWithout(resourcePointing.resourceName)
-    : [];
 }
-function showWarningSigns(warningSigns: WarningSigns) {
-  shownWarningLocations = warningSigns === "pollution"
-    ? sektor.findBuildingsWithOutputDecreasedByPollution()
-    : sektor.getSektorState().disabledBuildings;
-  shownWarningSignsUntil = performance.now() + SHOWN_WARNING_SIGNS_DURATION_MILLISECONDS;
-}
-
 function openBuildingPanel(placed: { type: string; location: BuildingLocation; variantIndex?: number; code: string }) {
   const buildingState = sektor.getBuildingState(placed.location);
   if (!buildingState) return;
@@ -802,13 +784,12 @@ const WARNING_HEIGHT = BLOCK_SIZE * 0.595;
 const warningSignElements: HTMLElement[] = [];
 
 const WARNING_SIGN_SVG = `<svg viewBox="-50 -50 100 90" xmlns="http://www.w3.org/2000/svg">
-  <polygon points="0,-50 50,40 -50,40"/>
+  <polygon points="0,-50 50,40 -50,40" fill="#ffdd00"/>
   <rect x="-5" y="-20" width="10" height="30" fill="#000"/>
   <rect x="-5" y="17" width="10" height="10" fill="#000"/>
 </svg>`;
 
-// A marked sign stands out by being bigger and pulsating from yellow to white.
-function updateWarningSigns(p: p5, warnedLocations: BuildingLocation[], markedLocations: BuildingLocation[], currentZoom: number) {
+function updateWarningSigns(p: p5, warnedLocations: BuildingLocation[], currentZoom: number) {
   resizeOverlayElements(warningSignElements, warnedLocations.length, "warning-sign", WARNING_SIGN_SVG);
   warnedLocations.forEach((location, signIndex) => {
     const signElement = warningSignElements[signIndex];
@@ -817,8 +798,6 @@ function updateWarningSigns(p: p5, warnedLocations: BuildingLocation[], markedLo
     signElement.style.left = `${screenX}px`;
     signElement.style.top = `${screenY}px`;
     signElement.style.width = `${WARNING_SIZE / currentZoom}px`;
-    signElement.classList.toggle("warning-sign-marked", markedLocations.some(markedLocation =>
-      markedLocation.x === location.x && markedLocation.y === location.y));
   });
 }
 
@@ -1656,8 +1635,7 @@ const sektorUi = (p: p5) => {
       }
     }
 
-    const shownWarningSignLocations = performance.now() < shownWarningSignsUntil ? shownWarningLocations : [];
-    updateWarningSigns(p, warnedBuildingLocations, [...markedWarningLocations, ...shownWarningSignLocations], zoom);
+    updateWarningSigns(p, warnedBuildingLocations, zoom);
     updateResourceAmountLabels(p, resourceAmountLabels, zoom);
 
     document.getElementById("canvas-container")!.dataset.rendered = "true";
@@ -1694,7 +1672,6 @@ document.getElementById("messages")!.addEventListener("click", event => {
   if ((event.target as HTMLElement).closest("button, .message-link, .mandate-criterion")) hideMandatePanel();
 });
 onResourceHover(pointAtResource);
-onWarningSignsShown(showWarningSigns);
 if (!isTestMode) {
   loadSavedState();
 }

@@ -339,32 +339,20 @@ export class Sektor {
   // habitat which has been left starved. Only a local resource can leave anything starved, as
   // anything else short is simply brought in from outside.
   private findHabitatShortages(starvedFunctions: BuildingFunctionLocation[]): string[] {
-    const shortages = new Set(this.findHabitatsGoingWithoutLocalResources(starvedFunctions)
-      .map(habitatGoingWithout => habitatGoingWithout.resourceName));
-    return Array.from(shortages).sort((first, second) => first.localeCompare(second));
-  }
+    const shortages = new Set<string>();
 
-  // The habitats going without the local resource, which the complaint of its shortage is about, each
-  // told of once.
-  findHabitatsGoingWithout(resourceName: string): BuildingLocation[] {
-    const starvedFunctions = this.findStarvedFunctions(this.findFunctionsOfBuildings(this.findDisabledBuildings()));
-    const habitatLocations = this.findHabitatsGoingWithoutLocalResources(starvedFunctions)
-      .filter(habitatGoingWithout => habitatGoingWithout.resourceName === resourceName)
-      .map(habitatGoingWithout => habitatGoingWithout.buildingLocation);
-    return habitatLocations.filter((location, locationIndex) =>
-      habitatLocations.findIndex(otherLocation => otherLocation.x === location.x && otherLocation.y === location.y) === locationIndex);
-  }
-
-  // Every local resource asked for by a starved function of a habitat, with where the habitat stands.
-  private findHabitatsGoingWithoutLocalResources(starvedFunctions: BuildingFunctionLocation[]): { buildingLocation: BuildingLocation, resourceName: string }[] {
-    return starvedFunctions.flatMap(starvedFunction => {
+    for (const starvedFunction of starvedFunctions) {
       const building = this.findBuildingAt(starvedFunction.buildingLocation);
       const buildingDefinition = building && this.findBuildingDefinition(building.type);
-      if (!buildingDefinition || !isHabitat(buildingDefinition)) return [];
-      return buildingDefinition.buildingFunctions[starvedFunction.functionIndex].inputs
-        .filter(input => this.localResources.includes(input.name))
-        .map(input => ({ buildingLocation: starvedFunction.buildingLocation, resourceName: input.name }));
-    });
+      if (!buildingDefinition || !isHabitat(buildingDefinition)) continue;
+
+      const starvedInputs = buildingDefinition.buildingFunctions[starvedFunction.functionIndex].inputs;
+      for (const input of starvedInputs) {
+        if (this.localResources.includes(input.name)) shortages.add(input.name);
+      }
+    }
+
+    return Array.from(shortages).sort((first, second) => first.localeCompare(second));
   }
 
   // A local resource cannot be imported, so buildings needing more of it than the sektor makes

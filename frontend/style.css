@@ -2780,9 +2780,7 @@ body > main {
    sign is 100 wide and 90 high, its middle 50 down from its top. */
 .warning-sign {
     position: absolute;
-    /* Grown from its middle, so that it grows to every side alike. */
-    transform: translate(-50%, -55.56%) scale(var(--warning-sign-scale, 1));
-    transform-origin: 50% 55.56%;
+    transform: translate(-50%, -55.56%);
     pointer-events: none;
     line-height: 0;
 }
@@ -2790,29 +2788,6 @@ body > main {
 .warning-sign svg {
     width: 100%;
     height: auto;
-}
-
-.warning-sign polygon {
-    fill: #ffdd00;
-}
-
-/* A marked sign, told of by what the player points at, is half as big again and pulsates from
-   yellow to white. */
-.warning-sign-marked {
-    --warning-sign-scale: 1.5;
-}
-
-.warning-sign-marked polygon {
-    animation: warning-sign-pulse 0.5s ease-in-out infinite alternate;
-}
-
-@keyframes warning-sign-pulse {
-    from {
-        fill: #ffdd00;
-    }
-    to {
-        fill: #fff;
-    }
 }
 
 .resource-amount-label {
