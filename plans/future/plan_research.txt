@@ -21,4 +21,6 @@ Building ideas:
 - Criss reactor (powerplant. Margaret Criss, physycist, doscovered the Criss particle & field which is particulary strong on this planet)
 - nuclear waste consumer & producer of something useful
 - WindLoop - more efficient than WindFarm
-- more efficient skytower
+- Teleport (super-efficient transport hub)
+- SparkTrap (powerplant. catches electricity from electrical storms)
+- ElectroGarden (EnergyElectric + FoodRaw)
