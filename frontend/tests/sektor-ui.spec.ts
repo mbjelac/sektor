@@ -535,9 +535,11 @@ async function placeFactoryBesideSmokestack(page: Page) {
   await placeBuildingAtOffset(page, "TestFactory", -60);
 }
 
-test("marks a building whose output pollution has decreased on the map", async ({ page }) => {
+test("shows the warning sign of a building whose output pollution has decreased when the eye button of the pollution message is clicked", async ({ page }) => {
   await placeHub(page);
   await placeFactoryBesideSmokestack(page);
+
+  await page.locator("#show-pollution-button").click();
 
   await expectMapScreenshot(page, "output-decreased-by-pollution", MIDDLE_OF_MAP);
 });
@@ -578,6 +580,51 @@ test("selects the transport tag in the toolbar when the transport hubs in the im
   expect(selectedBuildingTags).toEqual(["transport"]);
 });
 
+// Without a hub nothing is carried in, so the factory is disabled, which both the message of buildings
+// not functioning and that of the import capacity exceeded tell of.
+test("shows the warning signs of the disabled buildings for 3 seconds when the eye button of a message telling of them is clicked", async ({ page }) => {
+  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
+  await placeBuilding(page, "TestFactory");
+
+  const shownWarningSigns: Record<string, number> = { "before clicking": await page.locator(".warning-sign").count() };
+  for (const buttonId of ["#show-disabled-buildings-button", "#show-import-capacity-button"]) {
+    await page.locator(buttonId).click();
+    await page.waitForTimeout(100);
+    shownWarningSigns[buttonId] = await page.locator(".warning-sign").count();
+    await page.waitForTimeout(3000);
+    shownWarningSigns[`${buttonId} 3 seconds later`] = await page.locator(".warning-sign").count();
+  }
+
+  expect(shownWarningSigns).toEqual({
+    "before clicking": 0,
+    "#show-disabled-buildings-button": 1,
+    "#show-disabled-buildings-button 3 seconds later": 0,
+    "#show-import-capacity-button": 1,
+    "#show-import-capacity-button 3 seconds later": 0,
+  });
+});
+
+test("shows the warning signs of the buildings pollution makes give less for 3 seconds when the eye button of the pollution message is clicked", async ({ page }) => {
+  await placeHub(page);
+  await placeFactoryBesideSmokestack(page);
+  const shownBeforeClicking = await page.locator(".warning-sign").count();
+
+  await page.locator("#show-pollution-button").click();
+  await page.waitForTimeout(100);
+  const shownAfterClicking = await page.locator(".warning-sign").count();
+  await page.waitForTimeout(3000);
+
+  expect({
+    shownBeforeClicking,
+    shownAfterClicking,
+    shown3SecondsLater: await page.locator(".warning-sign").count(),
+  }).toEqual({
+    shownBeforeClicking: 0,
+    shownAfterClicking: 1,
+    shown3SecondsLater: 0,
+  });
+});
+
 // The names of the properties selected in the geography panel.
 function getSelectedGeographyProperties(page: Page) {
   return page.locator(".property-toggle.selected").evaluateAll(
@@ -604,9 +651,11 @@ async function placePurifierBesideSmokestack(page: Page) {
   await placeBuildingAtOffset(page, "TestPurifier", -60);
 }
 
-test("marks a building whose output pollution affects on the map", async ({ page }) => {
+test("shows the warning sign of a building whose output pollution affects when the eye button of the pollution message is clicked", async ({ page }) => {
   await placeHub(page);
   await placePurifierBesideSmokestack(page);
+
+  await page.locator("#show-pollution-button").click();
 
   await expectMapScreenshot(page, "output-affected-by-pollution", MIDDLE_OF_MAP);
 });
@@ -1188,8 +1237,8 @@ test("displays the values of a function drawing on the pool done once as they ar
   await expectScreenshot(page, "function-pool-once", '#building-panel .bf-function-block[data-function-index="0"]');
 });
 
-// The TestClinic, starved of Care, stands right behind a TestSkyscraper, which would hide a sign
-// drawn on the map.
+// The TestClinic, disabled as nothing can carry in the Care it needs, stands right behind a
+// TestSkyscraper, which would hide a sign drawn on the map.
 test("shows the warning sign of a building behind a taller one", async ({ page }) => {
   await page.evaluate(() => {
     localStorage.setItem("sektors", JSON.stringify([{ id: "Alpha", name: "Alpha", owner: "Tester" }]));
@@ -1202,11 +1251,12 @@ test("shows the warning sign of a building behind a taller one", async ({ page }
     }));
   });
   await page.goto("/sektor.html?id=Alpha");
+  await page.locator("#show-disabled-buildings-button").click();
 
   await expectMapScreenshot(page, "warning-sign-behind-taller-building", { x: 500, y: 20, width: 300, height: 220 });
 });
 
-test("marks a building starved of a local resource on the map", async ({ page }) => {
+test("shows the warning sign of a building starved of a local resource while the resource of its warning is pointed at", async ({ page }) => {
   await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
   // TestClinic needs Care, a local resource which nothing in the sektor produces
   await page.locator('.building-item[data-building-name="TestClinic"]').click();
@@ -1214,6 +1264,9 @@ test("marks a building starved of a local resource on the map", async ({ page })
   const canvas = page.locator("#canvas-container > canvas");
   const box = await canvas.boundingBox();
   await canvas.click({ position: { x: box!.width / 2, y: box!.height / 2 } });
+  await page.waitForTimeout(200);
+
+  await page.locator("#building-shortage-message-Care .message-resource").hover();
   await page.waitForTimeout(200);
 
   await expectMapScreenshot(page, "starved-building-marked", MIDDLE_OF_MAP);
@@ -2603,6 +2656,19 @@ test("shows the hapiness of a sektor in its header", async ({ page }) => {
   await expectScreenshot(page, "sektor-hapiness-stat", "#sektor-title");
 });
 
+// A building which is no habitat, left without a local resource, stands idle, which the player is
+// warned of by the resource it goes without. TestClinic needs Care, which nothing in the sektor makes.
+test("warns of what the sektor's buildings other than habitats are going without", async ({ page }) => {
+  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
+
+  await placeHub(page);
+
+  await placeBuilding(page, "TestClinic");
+
+  await expect(page.locator('[id^="building-shortage-message-"]'))
+    .toHaveText("⚠️ Some buildings are short of Care 🩺");
+});
+
 // A habitat left without what its people need makes them complain, and they complain of the thing
 // itself rather than of something being amiss, so the player knows what to see to.
 test("complains of what the sektor's habitats are going without", async ({ page }) => {
@@ -2614,6 +2680,45 @@ test("complains of what the sektor's habitats are going without", async ({ page 
 
   await expect(page.locator('[id^="habitat-shortage-message-"]'))
     .toHaveText("ℹ️ Citizens are complaining about shortage of Care 🩺");
+});
+
+// The habitat and the clinic both go without Care, which nothing in the sektor makes. Their warning
+// signs are shown only while the Care of the message telling of them is pointed at.
+test("shows the warning signs of the buildings going without the resource of a shortage message while it is pointed at", async ({ page }) => {
+  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
+  await placeHub(page);
+  await placeBuildingAtOffset(page, "TestHabitat", 60);
+  await placeBuildingAtOffset(page, "TestClinic", -60);
+  await deselectEverything(page);
+
+  const shownWarningSigns: Record<string, number> = { "nothing pointed at": await page.locator(".warning-sign").count() };
+  for (const messageId of ["habitat-shortage-message-Care", "building-shortage-message-Care"]) {
+    await page.locator(`#${messageId} .message-resource`).hover();
+    await page.waitForTimeout(100);
+    shownWarningSigns[messageId] = await page.locator(".warning-sign").count();
+  }
+  await page.mouse.move(5, 400);
+  await page.waitForTimeout(100);
+  shownWarningSigns["pointed away"] = await page.locator(".warning-sign").count();
+
+  expect(shownWarningSigns).toEqual({
+    "nothing pointed at": 0,
+    "habitat-shortage-message-Care": 1,
+    "building-shortage-message-Care": 1,
+    "pointed away": 0,
+  });
+});
+
+test("shows the warning sign of the habitat going without the resource complained of", async ({ page }) => {
+  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
+  await placeHub(page);
+  await placeBuilding(page, "TestHabitat");
+  await deselectEverything(page);
+
+  await page.locator('[id^="habitat-shortage-message-"] .message-resource').hover();
+  await page.waitForTimeout(200);
+
+  await expectMapScreenshot(page, "habitat-shortage-warning-sign", MIDDLE_OF_MAP);
 });
 
 // A shortage seen to is no longer complained of.

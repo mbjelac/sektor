@@ -9,8 +9,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 // A forest gives less of everything it gives on fouled ground, so the forest in the middle of the
-// map, standing on ground fouled 40 %, is marked, and the one beside it, on clean ground, is not.
-test("marks a forest standing on polluted ground on the map", async ({ page }) => {
+// map, standing on ground fouled 40 %, has its warning sign shown when the eye button of the
+// pollution message is clicked, and the one beside it, on clean ground, has none.
+test("shows the warning sign of a forest standing on polluted ground", async ({ page }) => {
   await page.evaluate(currentPlayer => {
     const groundOf = (value: number) => Array.from({ length: 10 }, () => Array.from({ length: 10 }, () => value));
     const pollution = groundOf(0);
@@ -26,6 +27,7 @@ test("marks a forest standing on polluted ground on the map", async ({ page }) =
   }, CURRENT_PLAYER);
 
   await page.goto("/sektor.html?id=Alpha");
+  await page.locator("#show-pollution-button").click();
 
   await expectMapScreenshot(page, "forest-on-polluted-ground", MIDDLE_OF_MAP);
 });

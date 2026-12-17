@@ -1,5 +1,5 @@
 import { resourceNameText } from "./throughputDisplay.ui";
-import { pointAtResourceWhileHovered } from "./resourceHover.ui";
+import { pointAtResourceWhileHovered, Shortage } from "./resourceHover.ui";
 import { checkBadgeIcon, chevronDownIcon, chevronUpIcon, eyeIcon } from "./icons";
 import { selectProperty } from "./sektor/propertyToggler.ui";
 import { POLLUTION_PROPERTY } from "./sektor/pollution";
@@ -27,6 +27,7 @@ const MESSAGE_EMOJI: Record<MessageKind, string | null> = {
 
 // One complaint to a resource, each named after the resource it complains of.
 const HABITAT_SHORTAGE_MESSAGE_ID = "habitat-shortage-message-";
+const BUILDING_SHORTAGE_MESSAGE_ID = "building-shortage-message-";
 const POLLUTION_MESSAGE_ID = "pollution-message";
 const SHOW_POLLUTION_BUTTON_ID = "show-pollution-button";
 const DISABLED_BUILDINGS_MESSAGE_ID = "disabled-buildings-message";
@@ -39,19 +40,33 @@ const MANDATE_MESSAGE_ID = "mandate-message-";
 const DIRECTION_MESSAGE_ID = "direction-message-";
 // Only the directions bringing the most points are told on the map; the rest wait in the score analysis.
 const DIRECTION_MESSAGE_COUNT = 3;
+const SHOW_DISABLED_BUILDINGS_BUTTON_ID = "show-disabled-buildings-button";
+const SHOW_IMPORT_CAPACITY_BUTTON_ID = "show-import-capacity-button";
 const COLLAPSE_BUTTON_ID = "messages-collapse-button";
 const EXPAND_BUTTON_ID = "messages-expand-button";
+
+// The warning signs a message naming no resource is about: those of the buildings disabled for want
+// of imports, or those of the buildings pollution makes give less.
+export type WarningSigns = "disabledBuildings" | "pollution";
+
+let showWarningSignsCallback: ((warningSigns: WarningSigns) => void) | null = null;
+
+export function onWarningSignsShown(callback: (warningSigns: WarningSigns) => void) {
+  showWarningSignsCallback = callback;
+}
 
 // What a player should know about this sektor, told to them as the map opens and whenever anything
 // changes in it. What the planet wants of anybody is not told: what a player works towards is their
 // mandates.
 export function updateMessages(
   habitatShortages: string[],
+  buildingShortages: string[],
   anyBuildingAffectedByPollution: boolean,
   disabledBuildingCount: number,
   wastedExportAmount: number,
 ) {
   showHabitatShortageMessages(habitatShortages);
+  showBuildingShortageMessages(buildingShortages);
   showPollutionMessage(anyBuildingAffectedByPollution);
   showDisabledBuildingsMessage(disabledBuildingCount);
   showImportCapacityMessage(disabledBuildingCount);
@@ -157,12 +172,33 @@ function showHabitatShortageMessages(habitatShortages: string[]) {
       "information",
       "Citizens are complaining about shortage of",
       [resourceName],
+      [],
+      "habitats",
     );
   }
 }
 
 function shortageMessageResource(messageId: string): string {
   return messageId.slice(HABITAT_SHORTAGE_MESSAGE_ID.length);
+}
+
+// Buildings other than habitats going without a local resource stand idle, which the player is
+// warned of, one warning to a resource, until the shortage is seen to.
+function showBuildingShortageMessages(buildingShortages: string[]) {
+  for (const shownWarning of document.querySelectorAll(`[id^="${BUILDING_SHORTAGE_MESSAGE_ID}"]`)) {
+    if (!buildingShortages.includes(shownWarning.id.slice(BUILDING_SHORTAGE_MESSAGE_ID.length))) shownWarning.remove();
+  }
+
+  for (const resourceName of buildingShortages) {
+    showMessage(
+      `${BUILDING_SHORTAGE_MESSAGE_ID}${resourceName}`,
+      "warning",
+      "Some buildings are short of",
+      [resourceName],
+      [],
+      "otherBuildings",
+    );
+  }
 }
 
 // The people of a sektor complain once pollution makes any building of it give less, whichever
@@ -179,14 +215,23 @@ function showPollutionMessage(anyBuildingAffectedByPollution: boolean) {
 }
 
 // A player told of pollution is offered a look at where it lies, shown in the geography panel just
-// as if they had picked it there themselves.
+// as if they had picked it there themselves, and at the warning signs of the buildings it makes give
+// less.
 function createShowPollutionButton(): HTMLElement {
-  const showPollutionButton = document.createElement("button");
-  showPollutionButton.id = SHOW_POLLUTION_BUTTON_ID;
-  showPollutionButton.className = "message-action-button";
-  showPollutionButton.innerHTML = eyeIcon;
+  const showPollutionButton = createShowWarningSignsButton(SHOW_POLLUTION_BUTTON_ID, "pollution");
   showPollutionButton.addEventListener("click", () => selectProperty(POLLUTION_PROPERTY));
   return showPollutionButton;
+}
+
+// A message about warning signs, but naming no resource to point at, offers a look at the signs it
+// is about.
+function createShowWarningSignsButton(buttonId: string, warningSigns: WarningSigns): HTMLElement {
+  const showWarningSignsButton = document.createElement("button");
+  showWarningSignsButton.id = buttonId;
+  showWarningSignsButton.className = "message-action-button";
+  showWarningSignsButton.innerHTML = eyeIcon;
+  showWarningSignsButton.addEventListener("click", () => showWarningSignsCallback?.(warningSigns));
+  return showWarningSignsButton;
 }
 
 // A player whose sektor ships in more than its hubs can carry is warned once, whichever buildings
@@ -197,7 +242,9 @@ function showDisabledBuildingsMessage(disabledBuildingCount: number) {
     return;
   }
 
-  showMessage(DISABLED_BUILDINGS_MESSAGE_ID, "warning", "Some buildings cannot function: Missing required inputs!", []);
+  showMessage(DISABLED_BUILDINGS_MESSAGE_ID, "warning", "Some buildings cannot function: Missing required inputs!", [], [
+    createShowWarningSignsButton(SHOW_DISABLED_BUILDINGS_BUTTON_ID, "disabledBuildings"),
+  ]);
 }
 
 // Buildings are only ever disabled because the hubs cannot carry in what the sektor imports, so the
@@ -217,6 +264,7 @@ function showImportCapacityMessage(disabledBuildingCount: number) {
       document.createTextNode("."),
     ],
     [],
+    [createShowWarningSignsButton(SHOW_IMPORT_CAPACITY_BUTTON_ID, "disabledBuildings")],
   );
 }
 
@@ -254,13 +302,15 @@ function createTransportHubsLink(): HTMLElement {
 // that the same advice is never on the screen twice over. Advice which has not changed is left
 // exactly as it stands: a player who has read it is not made to read it again.
 // Advice is either plain words, or words with links among them, which take the player to what the
-// advice tells them to do.
+// advice tells them to do. A message of a shortage tells, as its resources are pointed at, whether
+// the buildings going without them are habitats or other buildings.
 function showMessage(
   messageId: string,
   kind: MessageKind,
   advice: string | Node[],
   resourceNames: string[],
   actionButtons: HTMLElement[] = [],
+  shortageOf: Shortage | null = null,
 ) {
   const shownMessage = document.getElementById(messageId);
   const adviceNodes = typeof advice === "string" ? [document.createTextNode(advice)] : advice;
@@ -281,7 +331,7 @@ function showMessage(
   const saidNodes = typeof advice === "string"
     ? [document.createTextNode(said)]
     : [document.createTextNode(saidFirst(kind)), ...adviceNodes, document.createTextNode(" ")];
-  message.replaceChildren(...saidNodes, ...resourceElements(resourceNames), ...actionButtons);
+  message.replaceChildren(...saidNodes, ...resourceElements(resourceNames, shortageOf), ...actionButtons);
 
   // Something new to say goes to the top of the stack and flashes, so that a player looking at the
   // map rather than at the messages still catches that the advice has changed.
@@ -298,12 +348,12 @@ function saidFirst(kind: MessageKind): string {
 // Every resource a message names is a thing of its own rather than a word of the sentence, so that
 // pointing at it marks the buildings taking it in, exactly as pointing at a row of the sektor's own
 // imports and exports does.
-function resourceElements(resourceNames: string[]): Node[] {
+function resourceElements(resourceNames: string[], shortageOf: Shortage | null): Node[] {
   return resourceNames.flatMap((resourceName, resourceIndex) => {
     const resource = document.createElement("span");
     resource.className = "message-resource";
     resource.textContent = resourceNameText(resourceName);
-    pointAtResourceWhileHovered(resource, resourceName);
+    pointAtResourceWhileHovered(resource, resourceName, false, shortageOf);
 
     return resourceIndex === 0 ? [resource] : [document.createTextNode(", "), resource];
   });

@@ -16,7 +16,7 @@ import { onResourceHover, ResourcePointing } from "../resourceHover.ui";
 import { getSektorData, saveSektorData } from "./sektor.api";
 import { getPlanetImportsAndExportsWhileBuilding, getPlayerImportsAndExportsWhileBuilding } from "../planetImportsAndExports";
 import { resourceMarkingOf } from "./resourceMarking";
-import { showDirectionMessages, showMandateMessages, updateMessages } from "../messages.ui";
+import { onWarningSignsShown, showDirectionMessages, showMandateMessages, updateMessages, WarningSigns } from "../messages.ui";
 import { recalculateMandates } from "../mandates/recalculateMandates";
 import { getMandates, onMandatesSaved } from "../mandates/mandates.api";
 import { getGivenSektorName, getSektorList, getSektorLocation, getSektorOwner, getTakenSektorNames, removeSektorOwner, setGivenSektorName, setSektorOwner } from "../list/sektorList.api";
@@ -467,9 +467,14 @@ function getInitialEcosystemSupport(): number {
 }
 
 // A building whose function is starved, which is disabled, or whose output pollution has decreased,
-// is marked on the map, and each only changes with the sektor state, so the marked buildings are
-// worked out there rather than every frame. A building warned of several is marked once.
-let warnedBuildingLocations: BuildingLocation[] = [];
+// has a warning sign over it, but the sign is shown only while the player asks for it through a
+// message telling of the building: while the resource of a message of a shortage is pointed at, the
+// signs of the buildings going without it, and for a while after the eye button of a message naming
+// no resource is clicked, the signs of the buildings it tells of.
+let pointedAtWarningSignLocations: BuildingLocation[] = [];
+const CLICKED_WARNING_SIGNS_DURATION_MILLISECONDS = 3000;
+let clickedWarningSignLocations: BuildingLocation[] = [];
+let clickedWarningSignsShownUntil = 0;
 
 function updateSektorState() {
   const sektorState = sektor.getSektorState();
@@ -487,18 +492,11 @@ function updateSektorState() {
   const buildingsWithOutputDecreasedByPollution = sektor.findBuildingsWithOutputDecreasedByPollution();
   updateMessages(
     sektorState.habitatShortages,
+    sektorState.buildingShortages,
     buildingsWithOutputDecreasedByPollution.length > 0,
     sektorState.disabledBuildings.length,
     sektorState.wastedExportAmount,
   );
-  warnedBuildingLocations = [
-    ...sektorState.starvedFunctions.map(starvedFunction => starvedFunction.buildingLocation),
-    ...sektorState.disabledBuildings,
-    ...buildingsWithOutputDecreasedByPollution,
-  ]
-    .filter((location, index, locations) =>
-      locations.findIndex(other => other.x === location.x && other.y === location.y) === index
-    );
   refreshOpenBuildingPanel();
   showSektorStats(sektorState);
 }
@@ -603,7 +601,18 @@ function pointAtResource(resourcePointing: ResourcePointing | null) {
   hoveredResourceAmounts = resourcePointing
     ? sektor.getBuildingResourceAmounts(resourcePointing.resourceName)
     : [];
+  pointedAtWarningSignLocations = resourcePointing?.shortageOf
+    ? sektor.findBuildingsGoingWithout(resourcePointing.resourceName, resourcePointing.shortageOf === "habitats")
+    : [];
 }
+// Clicked again while they are shown, the signs are shown for the whole while anew.
+function showWarningSigns(warningSigns: WarningSigns) {
+  clickedWarningSignLocations = warningSigns === "pollution"
+    ? sektor.findBuildingsWithOutputDecreasedByPollution()
+    : sektor.getSektorState().disabledBuildings;
+  clickedWarningSignsShownUntil = performance.now() + CLICKED_WARNING_SIGNS_DURATION_MILLISECONDS;
+}
+
 function openBuildingPanel(placed: { type: string; location: BuildingLocation; variantIndex?: number; code: string }) {
   const buildingState = sektor.getBuildingState(placed.location);
   if (!buildingState) return;
@@ -788,6 +797,12 @@ const WARNING_SIGN_SVG = `<svg viewBox="-50 -50 100 90" xmlns="http://www.w3.org
   <rect x="-5" y="-20" width="10" height="30" fill="#000"/>
   <rect x="-5" y="17" width="10" height="10" fill="#000"/>
 </svg>`;
+
+// A building whose sign is asked for twice over has one sign.
+function uniqueLocations(locations: BuildingLocation[]): BuildingLocation[] {
+  return locations.filter((location, locationIndex) =>
+    locations.findIndex(otherLocation => otherLocation.x === location.x && otherLocation.y === location.y) === locationIndex);
+}
 
 function updateWarningSigns(p: p5, warnedLocations: BuildingLocation[], currentZoom: number) {
   resizeOverlayElements(warningSignElements, warnedLocations.length, "warning-sign", WARNING_SIGN_SVG);
@@ -1635,7 +1650,8 @@ const sektorUi = (p: p5) => {
       }
     }
 
-    updateWarningSigns(p, warnedBuildingLocations, zoom);
+    const shownClickedWarningSignLocations = performance.now() < clickedWarningSignsShownUntil ? clickedWarningSignLocations : [];
+    updateWarningSigns(p, uniqueLocations([...pointedAtWarningSignLocations, ...shownClickedWarningSignLocations]), zoom);
     updateResourceAmountLabels(p, resourceAmountLabels, zoom);
 
     document.getElementById("canvas-container")!.dataset.rendered = "true";
@@ -1672,6 +1688,7 @@ document.getElementById("messages")!.addEventListener("click", event => {
   if ((event.target as HTMLElement).closest("button, .message-link, .mandate-criterion")) hideMandatePanel();
 });
 onResourceHover(pointAtResource);
+onWarningSignsShown(showWarningSigns);
 if (!isTestMode) {
   loadSavedState();
 }
@@ -1680,6 +1697,7 @@ if (!isTestMode) {
 const openedSektorState = sektor.getSektorState();
 updateMessages(
   openedSektorState.habitatShortages,
+  openedSektorState.buildingShortages,
   sektor.findBuildingsWithOutputDecreasedByPollution().length > 0,
   openedSektorState.disabledBuildings.length,
   openedSektorState.wastedExportAmount,

@@ -196,3 +196,53 @@ describe("habitat shortages", () => {
     expect(sektor.getSektorState().habitatShortages).toEqual(["Bread", "Cheer"]);
   });
 });
+
+describe("building shortages", () => {
+  // The workshop is no habitat, so what it goes without is no complaint of its people.
+  it("names what a building which is no habitat goes without, and nothing a habitat goes without", () => {
+    const sektor = sektorWithBuildings([
+      { type: "CheerWorkshop", location: { x: 0, y: 0 } },
+      { type: "Habitat", location: { x: 2, y: 0 } },
+    ]);
+
+    expect({
+      buildingShortages: sektor.getSektorState().buildingShortages,
+      habitatShortages: sektor.getSektorState().habitatShortages,
+    }).toEqual({
+      buildingShortages: ["Cheer"],
+      habitatShortages: ["Cheer"],
+    });
+  });
+
+  it("names nothing while every building is given all it asks for", () => {
+    const sektor = sektorWithBuildings([
+      { type: "CheerWorks", location: { x: 0, y: 0 } },
+      { type: "CheerWorkshop", location: { x: 1, y: 0 } },
+    ]);
+
+    expect(sektor.getSektorState().buildingShortages).toEqual([]);
+  });
+});
+
+describe("buildings going without", () => {
+  // The SmallCheerWorks gives Cheer enough for the habitat beside it only; the habitat farther away
+  // and the workshop go without.
+  it("tells where the habitats, and the other buildings, going without the resource stand", () => {
+    const sektor = sektorWithBuildings([
+      { type: "SmallCheerWorks", location: { x: 0, y: 0 } },
+      { type: "Habitat", location: { x: 1, y: 0 } },
+      { type: "Habitat", location: { x: 4, y: 0 } },
+      { type: "CheerWorkshop", location: { x: 5, y: 0 } },
+    ]);
+
+    expect({
+      habitatsWithoutCheer: sektor.findBuildingsGoingWithout("Cheer", true),
+      otherBuildingsWithoutCheer: sektor.findBuildingsGoingWithout("Cheer", false),
+      habitatsWithoutBread: sektor.findBuildingsGoingWithout("Bread", true),
+    }).toEqual({
+      habitatsWithoutCheer: [{ x: 4, y: 0 }],
+      otherBuildingsWithoutCheer: [{ x: 5, y: 0 }],
+      habitatsWithoutBread: [],
+    });
+  });
+});

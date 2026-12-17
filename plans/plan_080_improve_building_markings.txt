@@ -28,7 +28,7 @@ The cause: Sektor.getBuildingResourceAmounts has a runningOnly flag, which sekto
     - clicks pass through to the map
 - [done] pulsating in later sections is done as a CSS animation of these elements
 
-#3 Building warnings only shown when player indicates
+#3 [done] Building warnings only shown when player indicates
 Warning signs over buildings are no longer always visible. A building's warning sign shows only while the player asks for it through a message: hovering a resource the message names, or clicking the message's eye button.
 Every warning sign comes from one of three causes, each with messages that can show it:
 - a function starved of a local resource
@@ -38,19 +38,19 @@ Every warning sign comes from one of three causes, each with messages that can s
 - a building whose output pollution decreases: "Citizens are complaining about pollution!", naming no resource
 "Export capacity exceeded: ..." has no warning signs: wasted exports disable no building.
 
-- add a message for buildings other than habitats starved of a local resource, so every warning sign has a message that shows it
+- [done] add a message for buildings other than habitats starved of a local resource, so every warning sign has a message that shows it
     - one message per local resource: "⚠️ Some buildings are short of <resource>"
     - the habitat complaint stays as it is; a habitat starved of the resource is told of by the complaint only
-- warning signs are hidden unless shown through a message
-- hovering the resource in a message about starved buildings shows their warning signs while hovered
+- [done] warning signs are hidden unless shown through a message
+- [done] hovering the resource in a message about starved buildings shows their warning signs while hovered
     - "Citizens are complaining about shortage of <resource>": the signs of the habitats starved of the resource
     - "Some buildings are short of <resource>": the signs of the other buildings starved of the resource
     - along with the marking of the buildings as consumers of the resource (see #1)
-- messages naming no resource get an eye button, which shows their warning signs for 3 seconds
+- [done] messages naming no resource get an eye button, which shows their warning signs for 3 seconds
     - "Some buildings cannot function: ..." & "Import capacity exceeded: ...": the signs of the disabled buildings
     - "Citizens are complaining about pollution!": the signs of the buildings whose output pollution decreases
         - already has an eye button, which shows the pollution overlay in the geography panel
         - no second button: one click shows the overlay and the warning signs
     - clicking again within the 3 seconds starts them anew
-- shown signs look as now: no enlarging or pulsating, their appearing is the marking
-- in view mode (sektor of another player) messages are hidden, so no warning signs are ever shown there
+- [done] shown signs look as now: no enlarging or pulsating, their appearing is the marking
+- [done] in view mode (sektor of another player) messages are hidden, so no warning signs are ever shown there
