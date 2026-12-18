@@ -157,11 +157,12 @@ WasteBio soil/3
 
 food
 
-# WindLoop
+# WindFarm
 
 ## Construction
 
-size=2
+duration=1200
+size=1
 
 ## Function
 
