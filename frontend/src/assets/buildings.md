@@ -282,7 +282,7 @@ levelNeeded=2
 
 people
 
-# SunFarm
+# SunCatcher
 
 ## Construction
 

@@ -169,6 +169,13 @@ is there.
   auxiliary tanks grow from height 0 in 2 s (tanks 1/2 thick section, dome, then thin column),
   platforms shown as the top passes them, WaterWells scaffolding (diagonal posts around stacks and
   chimney). All done by 2000 → `duration=2200`; rerun it after `chemworks.py` or any edit.
+- `tools/sgl/generator/suncatcher/suncatcher.py` — writes SunCatcher variants `1`–`9` (`<n>.sgl` and
+  `<n>.construction.sgl`); the hand-made `0` is left alone. Each is 0's layout made afresh: the 49-panel
+  `pri6` tiling (black `s(14.4)` panels 0.5 apart on touching `#e3d6b8` `s(14.978)` bases), 12 panels
+  removed (3 per floor edge, sometimes reaching 1–2 further in, never next to the central one), the
+  antenna building on a random non-central base, 10 ChildKeep bushes spread over the free floor.
+  Construction as 0's: scaffolding around the building, building rises 0–200, the 36 panels rise in
+  random order 25 ms apart, 100 ms each (last done 1175 → `duration=1375`). Seeded by the variant number.
 - `tools/sgl/generator/robofab/robofab_constructions.py` — writes RoboFab's `0.construction.sgl`
   from its `0.sgl`: no cubes, all `at`/`ash` removed; the 20 small robots are dealt into 10 random
   groups of 2, group g shown at 200·g ms together with the row of boxes it runs on; the 4 big robots
