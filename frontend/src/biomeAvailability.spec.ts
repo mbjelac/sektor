@@ -1,12 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { biomesUnlockedBetween, isBiomeOpen, isSektorShown } from "./biomeAvailability";
-import { BiomeDefinition } from "./parseBiomes";
+import { BiomeDefinition } from "./biomeDefinition";
 
 const biomeDefinitions: BiomeDefinition[] = [
-  { biome: "🌵 Dunes", minLevel: 1 },
-  { biome: "🍄 Woods", minLevel: 2 },
-  { biome: "🧊 Ice", minLevel: 2 },
-  { biome: "🌋 Lava", minLevel: 4 },
+  { name: "Dunes", icon: "🌵", levelNeeded: 1, description: "Sandy." },
+  { name: "Woods", icon: "🍄", levelNeeded: 2, description: "Shady." },
+  { name: "Ice", icon: "🧊", levelNeeded: 2, description: "Cold." },
+  { name: "Lava", icon: "🌋", levelNeeded: 4, description: "Hot." },
 ];
 
 describe("isBiomeOpen", () => {
@@ -34,10 +34,10 @@ describe("biomesUnlockedBetween", () => {
   // From level 1 to 2, then from 2 to 4, from 2 to 3, and from 4 down to 1.
   it("names the biome types opened by the levels reached, in the order they are defined", () => {
     expect([[1, 2], [2, 4], [2, 3], [4, 1]].map(([previousLevel, level]) =>
-      biomesUnlockedBetween(biomeDefinitions, previousLevel, level),
+      biomesUnlockedBetween(biomeDefinitions, previousLevel, level).map(biomeDefinition => biomeDefinition.name),
     )).toEqual([
-      ["🍄 Woods", "🧊 Ice"],
-      ["🌋 Lava"],
+      ["Woods", "Ice"],
+      ["Lava"],
       [],
       [],
     ]);

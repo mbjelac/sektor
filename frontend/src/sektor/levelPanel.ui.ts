@@ -3,6 +3,7 @@ import { buildingTagIcon, capitalized, getBuildingsUnlockedOnLevel } from "./bui
 import { BuildingThumbnail, drawBuildingThumbnails } from "./buildingThumbnails.ui";
 import { getResourceIcon } from "../resources";
 import { biomesUnlockedBetweenLevels } from "../biomes";
+import { BiomeDefinition } from "../biomeDefinition";
 import { arrowLeftIcon, arrowRightIcon } from "../icons";
 
 // A player reaching a level on the map is shown the level, and what it unlocked: every building it
@@ -115,16 +116,15 @@ function createUnlockedBuildingItem(building: BuildingDefinition, thumbnails: Bu
   return item;
 }
 
-// A biome type is told by its picture and its name.
-function createUnlockedBiomeItem(biome: string): HTMLElement {
-  const [icon, ...words] = biome.split(" ");
+// A biome type is told by its picture and its name, and beneath its name, by what it is like.
+function createUnlockedBiomeItem(biomeDefinition: BiomeDefinition): HTMLElement {
   const item = document.createElement("div");
   item.className = "level-panel-item";
-  item.dataset.biomeName = words.join(" ");
+  item.dataset.biomeName = biomeDefinition.name;
 
   const image = document.createElement("div");
   image.className = "level-panel-image level-panel-biome-icon";
-  image.textContent = icon;
+  image.textContent = biomeDefinition.icon;
   item.appendChild(image);
 
   const text = document.createElement("div");
@@ -133,8 +133,13 @@ function createUnlockedBiomeItem(biome: string): HTMLElement {
 
   const name = document.createElement("span");
   name.className = "level-panel-name";
-  name.textContent = words.join(" ");
+  name.textContent = biomeDefinition.name;
   text.appendChild(name);
+
+  const description = document.createElement("div");
+  description.className = "level-panel-biome-description";
+  description.textContent = biomeDefinition.description;
+  text.appendChild(description);
 
   item.appendChild(text);
   return item;

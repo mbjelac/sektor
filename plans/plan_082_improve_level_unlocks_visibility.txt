@@ -23,6 +23,6 @@ Level unlocks are very important - they let the player see what they can do whic
 - [done] in top right level icon & value do not open score analysis
     - they open level panel
 
-#4 Biomes are described in level panel
-- each biome in biome.md has a short description line after its needed level
+#4 [done] Biomes are described in level panel
+- [done] each biome in biome.md has a short description line after its needed level
     - display that line in normal text beneath biome name in level panel biome list item

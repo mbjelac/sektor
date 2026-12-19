@@ -325,7 +325,7 @@ test("offers the Claim button on a sektor nobody holds once the player's level a
   await expect(page.locator("#map-claim-button")).toHaveCount(1);
 });
 
-// Ring 21, place 64 is forest, which biomes.md opens on level 5; the player is on level 2, owning
+// Ring 21, place 64 is forest, which biomes.json opens on level 5; the player is on level 2, owning
 // nothing, so only the biome type keeps them from claiming it.
 test("offers no Claim button on a sektor nobody holds of a biome type the player's level does not open", async ({ page }) => {
   await storeSektor(page, "Gamma", null);

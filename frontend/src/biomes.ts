@@ -1,12 +1,10 @@
-import biomesMd from "./assets/biomes.md?raw";
-import testBiomesMd from "./assets/biomes.test.md?raw";
-import { parseBiomes } from "./parseBiomes";
+import biomesJson from "./assets/biomes.json";
+import testBiomesJson from "./assets/biomes.test.json";
+import { BiomeDefinition } from "./biomeDefinition";
 import { biomesUnlockedBetween, isBiomeOpen, isSektorShown } from "./biomeAvailability";
 import { isTestMode } from "./testMode";
 
-const source = isTestMode ? testBiomesMd : biomesMd;
-
-const biomeDefinitions = parseBiomes(source.split("\n"));
+const biomeDefinitions: BiomeDefinition[] = isTestMode ? testBiomesJson : biomesJson;
 
 export function isBiomeOpenOnLevel(biome: string, playerLevel: number): boolean {
   return isBiomeOpen(biomeDefinitions, biome, playerLevel);
@@ -16,6 +14,6 @@ export function isSektorShownOnLevel(owner: string | null, biome: string | null,
   return isSektorShown(biomeDefinitions, owner, biome, playerLevel);
 }
 
-export function biomesUnlockedBetweenLevels(previousLevel: number, level: number): string[] {
+export function biomesUnlockedBetweenLevels(previousLevel: number, level: number): BiomeDefinition[] {
   return biomesUnlockedBetween(biomeDefinitions, previousLevel, level);
 }

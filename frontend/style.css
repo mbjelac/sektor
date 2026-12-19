@@ -2699,6 +2699,11 @@ body > main {
     font-weight: bold;
 }
 
+.level-panel-biome-description {
+    font-size: 13px;
+    margin-top: 4px;
+}
+
 .level-panel-tags {
     display: flex;
     gap: 12px;

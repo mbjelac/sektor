@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Tundra",
+    "icon": "🌱",
+    "levelNeeded": 1,
+    "description": "Low sunlight. Low soil quality. Windy. Not much forests."
+  },
+  {
+    "name": "Grassland",
+    "icon": "🌾",
+    "levelNeeded": 1,
+    "description": "Moderate sunlight & wind. Good soil quality. Not much forests."
+  },
+  {
+    "name": "Taiga",
+    "icon": "🌲",
+    "levelNeeded": 2,
+    "description": "Low sunlight. Low soil quality. Windy. Lots of forests."
+  },
+  {
+    "name": "Savanna",
+    "icon": "🌿",
+    "levelNeeded": 2,
+    "description": "Lots of sunlight. Moderate soil quality. Not much forests."
+  },
+  {
+    "name": "Marine",
+    "icon": "🌊",
+    "levelNeeded": 3,
+    "description": "Mostly sea. Lots of sunlight & wind."
+  },
+  {
+    "name": "Forest",
+    "icon": "🌳",
+    "levelNeeded": 4,
+    "description": "Moderate sunlight & wind. Good soil quality. Lots of forests."
+  },
+  {
+    "name": "Jungle",
+    "icon": "🌴",
+    "levelNeeded": 4,
+    "description": "Lots of sunlight. Moderate soil quality. Lots of forests."
+  },
+  {
+    "name": "Desert",
+    "icon": "🏜",
+    "levelNeeded": 5,
+    "description": "No soil quality. Very little groundwater. Plenty of sunshine & wind. No forests."
+  }
+]

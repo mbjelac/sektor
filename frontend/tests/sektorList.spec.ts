@@ -640,7 +640,7 @@ async function storeSektorOnFarSideOfPlanet(page: Page) {
   await page.evaluate(() => {
     const sektors = JSON.parse(localStorage.getItem("sektors")!);
     localStorage.setItem("sektors", JSON.stringify([...sektors, { id: "Echo", name: "Echo", owner: null, location: { ring: 30, index: 79 } }]));
-    // A player on the highest level biomes.md names sees sektors of every biome type.
+    // A player on the highest level biomes.json names sees sektors of every biome type.
     localStorage.setItem("reachedLevels", JSON.stringify({ Tester: 7 }));
   });
   await page.reload();
@@ -670,7 +670,7 @@ test("brings a sektor clicked on the planet into view on the list, flashing", as
       id: `sektor${sektorIndex}`, name: `sektor-${sektorIndex}`, owner: null,
       ...(sektorIndex === 39 ? { location: { ring: 47, index: 239 } } : {}),
     }))));
-    // A player on the highest level biomes.md names sees sektors of every biome type.
+    // A player on the highest level biomes.json names sees sektors of every biome type.
     localStorage.setItem("reachedLevels", JSON.stringify({ Tester: 7 }));
   });
   await page.reload();

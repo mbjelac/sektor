@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Grassland",
+    "icon": "🌾",
+    "levelNeeded": 1,
+    "description": "Mild. Good soil."
+  },
+  {
+    "name": "Savanna",
+    "icon": "🌿",
+    "levelNeeded": 1,
+    "description": "Sunny. Dry soil."
+  },
+  {
+    "name": "Forest",
+    "icon": "🌳",
+    "levelNeeded": 2,
+    "description": "Shady. Lots of trees."
+  },
+  {
+    "name": "Jungle",
+    "icon": "🌴",
+    "levelNeeded": 2,
+    "description": "Wet. Dense trees."
+  },
+  {
+    "name": "Tundra",
+    "icon": "🌱",
+    "levelNeeded": 3,
+    "description": "Cold. Windy."
+  },
+  {
+    "name": "Taiga",
+    "icon": "🌲",
+    "levelNeeded": 3,
+    "description": "Cold. Lots of trees."
+  },
+  {
+    "name": "Marine",
+    "icon": "🌊",
+    "levelNeeded": 4,
+    "description": "Mostly sea."
+  },
+  {
+    "name": "Desert",
+    "icon": "🏜",
+    "levelNeeded": 4,
+    "description": "Hot. No soil."
+  }
+]

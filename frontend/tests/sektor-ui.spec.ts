@@ -139,7 +139,7 @@ test("shows several buildings unlocked at once, each with all the resources it m
 });
 
 // On level 1, the processor's point takes the player to level 2, which unlocks no building, but opens
-// the forest and jungle biome types.
+// the forest and jungle biome types, each told with what it is like.
 test("shows the biome types unlocked by a level reached on the map", async ({ page }) => {
   await storeWoodNeededByOtherPlayer(page, 1, 1);
   await placeHub(page);
@@ -152,12 +152,13 @@ test("shows the biome types unlocked by a level reached on the map", async ({ pa
       type: item.querySelector(".level-panel-type")!.textContent,
       icon: item.querySelector(".level-panel-image")!.textContent,
       name: item.querySelector(".level-panel-name")!.textContent,
+      description: item.querySelector(".level-panel-biome-description")!.textContent,
     }))),
   }).toEqual({
     title: "Level 2",
     items: [
-      { type: "Biome", icon: "🌳", name: "Forest" },
-      { type: "Biome", icon: "🌴", name: "Jungle" },
+      { type: "Biome", icon: "🌳", name: "Forest", description: "Shady. Lots of trees." },
+      { type: "Biome", icon: "🌴", name: "Jungle", description: "Wet. Dense trees." },
     ],
   });
 });
