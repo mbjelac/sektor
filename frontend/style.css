@@ -2603,8 +2603,43 @@ body > main {
     height: 50vh;
 }
 
-#level-panel .dialog-title {
-    text-align: center;
+/* The title stays in the middle whichever arrows stand beside it. */
+.level-panel-header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    column-gap: 8px;
+    margin-bottom: 4px;
+}
+
+.level-panel-header .dialog-title {
+    grid-column: 2;
+    margin-bottom: 0;
+}
+
+.level-panel-level-arrow {
+    display: flex;
+    align-items: center;
+    padding: 0;
+    background: none;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+}
+
+#level-panel-previous-level-button {
+    grid-column: 1;
+    justify-self: end;
+}
+
+#level-panel-next-level-button {
+    grid-column: 3;
+    justify-self: start;
+}
+
+.level-panel-level-arrow .icon {
+    width: 18px;
+    height: 18px;
 }
 
 .level-panel-list {
@@ -2627,6 +2662,10 @@ body > main {
     flex-shrink: 0;
     width: 100px;
     height: 70px;
+}
+
+.level-panel-image img {
+    display: block;
 }
 
 /* A biome type stands where a building's picture would, its picture as big as the room allows. */
