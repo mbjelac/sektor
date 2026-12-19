@@ -26,9 +26,9 @@ Requirements:
         - some location properties are decreased by that square's pollution
         - use that decreased value and not the original location property value of that square
 
-#1 Value of location property is visible in bulding render if building uses that property for it's output
-- SGL modifications below are done to all variants (levels) of each building (0.sgl, 1.sgl, ...); construction drawings (*.construction.sgl) are left as is
-- apply Requirements on each of examples as follows:
+#1 [done] Value of location property is visible in bulding render if building uses that property for it's output
+- [done] SGL modifications below are done to all variants (levels) of each building (0.sgl, 1.sgl, ...); construction drawings (*.construction.sgl) are left as is
+- [done] apply Requirements on each of examples as follows:
     - WindFarm: set * to turbine rotation angle (1st ar param)
     - SunCatcher: set * to solar panels sh param sh(100*)
     - WaterWells:

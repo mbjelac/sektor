@@ -132,4 +132,22 @@ describe("parseCommands", () => {
       [95, {frustum: 20, dt: 2000, pause: 100, delay: 700}],
     ]);
   });
+
+  it("multiplies a number followed by * by the modifier", () => {
+    const [body] = parseCommands("pri4 s(10.2,20.03,10.45*) sh(100*)", 0.5);
+
+    expect([body.scale, body.shine]).toEqual([[10.2, 20.03, 5.225], 50]);
+  });
+
+  it("adds a number following + to the number before it, multiplied by the modifier when followed by *", () => {
+    const [body] = parseCommands("pri4 s(10.2,20.03,10.45+5.4) t(14.3+3*,-3.6+1.6*,0)", 0.5);
+
+    expect([body.scale, body.translate]).toEqual([[10.2, 20.03, 15.85], [15.8, -2.8, 0]]);
+  });
+
+  it("draws modified numbers as if the modifier were 1 when none is given", () => {
+    const [body] = parseCommands("pri5 s(2+4*,2+4*,0.75) ar(3.6*,0,0,20)");
+
+    expect([body.scale, body.animateRotate?.d1]).toEqual([[6, 6, 0.75], 3.6]);
+  });
 });

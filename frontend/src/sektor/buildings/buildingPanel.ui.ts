@@ -25,6 +25,7 @@ let previewContainer: HTMLElement | null = null;
 // stands in, which is laid over the building, so that what reaches under it is seen through it.
 let currentDraw: {
   code: string;
+  modifier: number;
   floorColor: [number, number, number];
   showFloor: boolean;
   drawFloorInstead?: (p: p5) => void;
@@ -72,7 +73,7 @@ function ensurePreviewP5(parent: HTMLElement) {
       } else {
         drawFloorWireframe(p, BLOCK_SIZE);
       }
-      drawBakedBodies(p, bakedPreviewBodies(p, currentDraw.code), 0);
+      drawBakedBodies(p, bakedPreviewBodies(p, currentDraw.code, currentDraw.modifier), 0);
       currentDraw.drawOverBuilding?.(p);
     };
   });
@@ -81,20 +82,23 @@ function ensurePreviewP5(parent: HTMLElement) {
 // The preview is redrawn every time a building is built or the panel refreshed, and drawing a
 // building body by body took long enough, for the biggest of them, to stall the page. Every
 // building is therefore baked once on the preview's own canvas, which its geometries belong to,
-// and drawn from the bake from then on.
+// and drawn from the bake from then on, once for every modifier it is drawn with.
 const bakedPreviews = new Map<string, BakedBodies>();
 
-function bakedPreviewBodies(p: p5, code: string): BakedBodies {
-  const alreadyBaked = bakedPreviews.get(code);
+function bakedPreviewBodies(p: p5, code: string, modifier: number): BakedBodies {
+  const bakeKey = `${modifier} ${code}`;
+  const alreadyBaked = bakedPreviews.get(bakeKey);
   if (alreadyBaked) return alreadyBaked;
-  const bakedBodies = bakeCommands(p, parseCommands(code));
-  bakedPreviews.set(code, bakedBodies);
+  const bakedBodies = bakeCommands(p, parseCommands(code, modifier));
+  bakedPreviews.set(bakeKey, bakedBodies);
   return bakedBodies;
 }
 
-export function showBuildingPanel({ name, code, buildingFunctions, unusedPool, disabled, outputDecreasedByPollution, locationProperties, floorColor, showFloor, drawFloorInstead, drawOverBuilding, location, onDestroy, onSetFunctionMultiplier }: {
+export function showBuildingPanel({ name, code, modifier, buildingFunctions, unusedPool, disabled, outputDecreasedByPollution, locationProperties, floorColor, showFloor, drawFloorInstead, drawOverBuilding, location, onDestroy, onSetFunctionMultiplier }: {
   name: string,
   code: string,
+  // How good the location is for what the building makes, which its drawing shows.
+  modifier?: number,
   buildingFunctions: BuildingFunctionState[],
   unusedPool?: number,
   disabled?: boolean,
@@ -248,7 +252,7 @@ export function showBuildingPanel({ name, code, buildingFunctions, unusedPool, d
   document.getElementById("right-panels")!.prepend(panelEl);
 
   // Set draw data and render
-  currentDraw = { code, floorColor, showFloor: showFloor !== false, drawFloorInstead, drawOverBuilding };
+  currentDraw = { code, modifier: modifier ?? 1, floorColor, showFloor: showFloor !== false, drawFloorInstead, drawOverBuilding };
   ensurePreviewP5(previewContainer);
   redrawPreview();
 

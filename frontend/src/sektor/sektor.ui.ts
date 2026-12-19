@@ -59,6 +59,7 @@ import { scoreDirectionsOf } from "../score/currentScoreAnalysis";
 import { showPlayerScore } from "../score/playerScore.ui";
 import { levelOf, reachLevel } from "../score/reachLevel";
 import { showPlayerLevel } from "../score/playerLevel.ui";
+import { locationQualityModifier } from "./locationQuality";
 
 installTooltips();
 requireLogin();
@@ -624,6 +625,7 @@ function openBuildingPanel(placed: { type: string; location: BuildingLocation; v
   showBuildingPanel({
     name: placed.type,
     code: code,
+    modifier: placedBuildingModifier(placed),
     buildingFunctions: buildingState.buildingFunctions,
     unusedPool: buildingState.unusedPool,
     disabled: buildingState.disabled,
@@ -963,10 +965,10 @@ function bakedElevationBodies(p: p5, location: BuildingLocation): BakedBodies {
 // of its locations.
 const bakedBuildings = new Map<string, BakedBodies>();
 
-function bakedBuildingBodies(p: p5, type: string, renderingCode: string): BakedBodies {
+function bakedBuildingBodies(p: p5, type: string, renderingCode: string, modifier: number = 1): BakedBodies {
   const alreadyBaked = bakedBuildings.get(type);
   if (alreadyBaked) return alreadyBaked;
-  const bakedBodies = bakeCommands(p, parseCommands(renderingCode));
+  const bakedBodies = bakeCommands(p, parseCommands(renderingCode, modifier));
   bakedBuildings.set(type, bakedBodies);
   return bakedBodies;
 }
@@ -1005,7 +1007,15 @@ function drawPlacedBuilding(p: p5, building: { type: string; location: BuildingL
     building.construction = undefined;
   }
   const animationMillis = p.millis() - building.animationStartDelayMillis;
-  drawBakedBodies(p, bakedBuildingBodies(p, placedBuildingBakeName(building), building.code), animationMillis);
+  const modifier = placedBuildingModifier(building);
+  drawBakedBodies(p, bakedBuildingBodies(p, `${placedBuildingBakeName(building)} ${modifier}`, building.code, modifier), animationMillis);
+}
+
+// A building shows in its drawing how good its location is for what it makes, so buildings of a
+// type standing on locations as good as each other are drawn alike, and are baked as one.
+function placedBuildingModifier(building: { type: string; location: BuildingLocation }): number {
+  const buildingFunctions = everyBuildingDefinition.find(definition => definition.name === building.type)?.buildingFunctions ?? [];
+  return locationQualityModifier(buildingFunctions, locations[building.location.x]?.[building.location.y]?.properties ?? {});
 }
 
 // Forests standing in the same shape draw the same bodies, so they are baked under their shape
