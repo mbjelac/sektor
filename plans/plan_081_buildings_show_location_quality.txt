@@ -1,0 +1,38 @@
+Buildings which depend on value of location property for their outputs can show how high that value is.
+Examples:
+- WindFarm turbines rotate faster with more wind
+- SunCatcher solar panels have more shinyness with more insolation
+- WaterWells water levels go higher with more groundwater
+- Agriplot crops are bigger with better soil
+- Aquaplot growing plates are bigger with better seawater
+
+Requirements:
+- SGL number parser recognizes number modifiers
+    - multiplication
+        - example: s(10.2,20.03,10.45*) parses the 3rd param as 10.45 * modifier value
+            - if no modifier passed to the renderer, assume 1
+        - in this way, shinyness can be modified by sh(100*)
+            - if modifier is 0.5 shinyness is 50, meaning half
+    - addition
+        - example: s(10.2,20.03,10.45+5.4) parses the 3rd param as 10.45 + 5.4 (result = 15.85)
+        - works with * modifier
+            - 14.3+3* for modifier 0.5 = 14.3+1.5 = 15.8
+- buildings having some outputs dependant on location property are rendered with modifier
+    - modifier is computed to be from 0 to 1:
+        - if locProp = 1st location property which building specifies in it's function
+        - maxLocProp = maximum possible value of that location property (as defined by sektor generation code)
+        - modifier =  locProp / maxLocProp
+    - pollution factors in
+        - some location properties are decreased by that square's pollution
+        - use that decreased value and not the original location property value of that square
+
+#1 Value of location property is visible in bulding render if building uses that property for it's output
+- apply Requirements on each of examples as follows:
+    - WindFarm: set * to turbine rotation angle (1st ar param)
+    - SunCatcher: set * to solar panels sh param sh(100*)
+    - WaterWells:
+        - modify blue transparent cyl so their at function moves them from bottom to top if modifier is 1, and do not rise at all if modifier is 0
+    - Agriplot: set 3rd t param on all green elements (sph & cyl) so they're almost fully under floor for modifier 0, and at current height for modifier 1
+    - Aquaplot: 1st & 2nd params of pri5 growing plates
+        - currently: 3,3
+        - set to: 2+4*,2+4*
