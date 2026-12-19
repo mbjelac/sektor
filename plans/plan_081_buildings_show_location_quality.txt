@@ -27,12 +27,19 @@ Requirements:
         - use that decreased value and not the original location property value of that square
 
 #1 Value of location property is visible in bulding render if building uses that property for it's output
+- SGL modifications below are done to all variants (levels) of each building (0.sgl, 1.sgl, ...); construction drawings (*.construction.sgl) are left as is
 - apply Requirements on each of examples as follows:
     - WindFarm: set * to turbine rotation angle (1st ar param)
     - SunCatcher: set * to solar panels sh param sh(100*)
     - WaterWells:
         - modify blue transparent cyl so their at function moves them from bottom to top if modifier is 1, and do not rise at all if modifier is 0
+            - keep atr (random start delay), do not switch to at
+            - set * to the dz param of atr: atr(0,0,-5,2000) becomes atr(0,0,-5*,2000)
+                - modifier 1: water moves the full 5 as now
+                - modifier 0: water does not move at all
     - Agriplot: set 3rd t param on all green elements (sph & cyl) so they're almost fully under floor for modifier 0, and at current height for modifier 1
+        - "almost fully under floor" = only 10% of the element's diameter peeks above the floor surface (z=0), for both sph and cyl
+        - write the param as <low>+<current-low>*, where <low> is the z at which 10% of the diameter peeks above the floor
     - Aquaplot: 1st & 2nd params of pri5 growing plates
         - currently: 3,3
         - set to: 2+4*,2+4*
