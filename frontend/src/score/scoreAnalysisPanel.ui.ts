@@ -8,12 +8,12 @@ import { directionWording, ScoreDirection } from "./scoreDirections";
 
 const PANEL_ID = "score-analysis-panel";
 
-// What shows the panel, the player's score and level, shows and hides it by itself, so a click on them
-// is not one outside the panel.
-const TOGGLE_SELECTOR = "#player-score, #player-level";
+// What shows the panel, the player's score, shows and hides it by itself, so a click on it is not one
+// outside the panel.
+const TOGGLE_SELECTOR = "#player-score";
 
-// The player asks where they stand by clicking their score or level, and is shown it as the planet's
-// sektors stand at that moment. Clicking them again puts it away. Somebody not logged in has nothing
+// The player asks where they stand by clicking their score, and is shown it as the planet's sektors
+// stand at that moment. Clicking it again puts it away. Somebody not logged in has nothing
 // to ask about.
 export function toggleScoreAnalysisPanel() {
   if (document.getElementById(PANEL_ID)) {

@@ -106,6 +106,7 @@ test("shows the buildings unlocked by a level reached on the map", async ({ page
 
   await placeBuilding(page, "TestProcessor");
 
+  await waitForLevelPanelPictures(page);
   await expectScreenshot(page, "level-panel", "#level-panel");
 });
 
@@ -133,6 +134,7 @@ test("shows several buildings unlocked at once, each with all the resources it m
 
   await placeBuilding(page, "TestProcessor");
 
+  await waitForLevelPanelPictures(page);
   await expectScreenshot(page, "level-panel-several", "#level-panel");
 });
 
@@ -166,6 +168,7 @@ test("shows a biome type unlocked by its picture where a building's would be, an
 
   await placeBuilding(page, "TestProcessor");
 
+  await waitForLevelPanelPictures(page);
   await expectScreenshot(page, "level-panel-biomes", "#level-panel");
 });
 
@@ -190,6 +193,104 @@ test("closes the level panel when Close is clicked", async ({ page }) => {
 
   expect(await page.locator("#level-panel").count()).toEqual(0);
 });
+
+// Level 3 reached, the panel offers the level below it, and none above, which the player is not on yet.
+test("offers only the level below the level reached", async ({ page }) => {
+  await storeWoodNeededByOtherPlayer(page, 2, 2);
+  await placeHub(page);
+
+  await placeBuilding(page, "TestProcessor");
+
+  expect(await getLevelPanelHeader(page)).toEqual({ title: "Level 3", hasPreviousArrow: true, hasNextArrow: false });
+});
+
+// Level 2 unlocks no building, but opens the forest and jungle biome types, and both levels around it
+// are offered.
+test("shows the level below and what it unlocked when the left arrow is clicked", async ({ page }) => {
+  await storeWoodNeededByOtherPlayer(page, 2, 2);
+  await placeHub(page);
+  await placeBuilding(page, "TestProcessor");
+
+  await page.locator("#level-panel-previous-level-button").click();
+
+  expect({
+    header: await getLevelPanelHeader(page),
+    names: await page.locator("#level-panel .level-panel-name").allTextContents(),
+  }).toEqual({
+    header: { title: "Level 2", hasPreviousArrow: true, hasNextArrow: true },
+    names: ["Forest", "Jungle"],
+  });
+});
+
+test("sets the arrows either side of the level title", async ({ page }) => {
+  await storeWoodNeededByOtherPlayer(page, 2, 2);
+  await placeHub(page);
+  await placeBuilding(page, "TestProcessor");
+
+  await page.locator("#level-panel-previous-level-button").click();
+
+  await expectScreenshot(page, "level-panel-arrows", ".level-panel-header");
+});
+
+test("offers no level below the first", async ({ page }) => {
+  await storeWoodNeededByOtherPlayer(page, 2, 2);
+  await placeHub(page);
+  await placeBuilding(page, "TestProcessor");
+
+  await page.locator("#level-panel-previous-level-button").click();
+  await page.locator("#level-panel-previous-level-button").click();
+
+  expect(await getLevelPanelHeader(page)).toEqual({ title: "Level 1", hasPreviousArrow: false, hasNextArrow: true });
+});
+
+// Going back up to the level the player is on shows what it unlocked again, and offers no level above.
+test("shows the level above when the right arrow is clicked, up to the level the player is on", async ({ page }) => {
+  await storeWoodNeededByOtherPlayer(page, 2, 2);
+  await placeHub(page);
+  await placeBuilding(page, "TestProcessor");
+  await page.locator("#level-panel-previous-level-button").click();
+
+  await page.locator("#level-panel-next-level-button").click();
+
+  expect({
+    header: await getLevelPanelHeader(page),
+    names: await page.locator("#level-panel .level-panel-name").allTextContents(),
+  }).toEqual({
+    header: { title: "Level 3", hasPreviousArrow: true, hasNextArrow: false },
+    names: ["TestTower", "TestPress", "TestFoundry", "Tundra", "Taiga"],
+  });
+});
+
+// Whoever is on a level may look at it again by clicking it, in the top right corner, which opens the
+// level panel on the level they are on, rather than the score analysis.
+test("opens the level panel on the level the player is on when their level is clicked", async ({ page }) => {
+  await storeReachedLevel(page, 3);
+  await page.reload();
+  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
+
+  await page.locator("#player-level").click();
+
+  expect({
+    header: await getLevelPanelHeader(page),
+    scoreAnalysisCount: await page.locator("#score-analysis-panel").count(),
+  }).toEqual({
+    header: { title: "Level 3", hasPreviousArrow: true, hasNextArrow: false },
+    scoreAnalysisCount: 0,
+  });
+});
+
+// The pictures of the buildings a level unlocked are drawn once the level is shown.
+async function waitForLevelPanelPictures(page: Page) {
+  await page.locator('#level-panel .level-panel-list[data-thumbnails-drawn="true"]').waitFor({ timeout: 5000 });
+}
+
+async function getLevelPanelHeader(page: Page) {
+  return {
+    title: await page.locator("#level-panel .dialog-title").textContent(),
+    hasPreviousArrow: await page.locator("#level-panel-previous-level-button").count() === 1,
+    hasNextArrow: await page.locator("#level-panel-next-level-button").count() === 1,
+  };
+}
 
 // On level 3 already, the processor's points reach no higher level, so nothing is shown.
 test("shows nothing when the score changed on the map reaches no higher level", async ({ page }) => {

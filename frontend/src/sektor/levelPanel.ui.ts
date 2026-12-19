@@ -1,12 +1,15 @@
 import { BuildingDefinition } from "./buildings/parseBuildingDefinitions";
-import { buildingTagIcon, capitalized, getBuildingThumbnailSource } from "./buildingToolbar.ui";
+import { buildingTagIcon, capitalized, getBuildingsUnlockedOnLevel } from "./buildingToolbar.ui";
+import { BuildingThumbnail, drawBuildingThumbnails } from "./buildingThumbnails.ui";
 import { getResourceIcon } from "../resources";
+import { biomesUnlockedBetweenLevels } from "../biomes";
+import { arrowLeftIcon, arrowRightIcon } from "../icons";
 
-// A player reaching a level on the map is shown the level, and what it unlocked: every building just
+// A player reaching a level on the map is shown the level, and what it unlocked: every building it
 // unlocked, as it stands in the toolbar, by name, by what it is about and by what it makes, and after
-// them every biome type just unlocked. The list scrolls between the title and the button, which stay
+// them every biome type it unlocked. The list scrolls between the title and the button, which stay
 // where they are. A level reached while the one before is still shown takes its place.
-export function showLevelPanel(level: number, unlockedBuildings: BuildingDefinition[], unlockedBiomes: string[]) {
+export function showLevelPanel(playerLevel: number) {
   document.getElementById("level-panel-overlay")?.remove();
 
   const overlay = document.createElement("div");
@@ -18,31 +21,72 @@ export function showLevelPanel(level: number, unlockedBuildings: BuildingDefinit
   dialog.className = "dialog";
   overlay.appendChild(dialog);
 
-  const title = document.createElement("div");
-  title.className = "dialog-title";
-  title.textContent = `Level ${level}`;
-  dialog.appendChild(title);
+  const header = document.createElement("div");
+  header.className = "level-panel-header";
+  dialog.appendChild(header);
 
   const list = document.createElement("div");
   list.className = "level-panel-list";
-  for (const building of unlockedBuildings) list.appendChild(createUnlockedBuildingItem(building));
-  for (const biome of unlockedBiomes) list.appendChild(createUnlockedBiomeItem(biome));
   dialog.appendChild(list);
 
   dialog.appendChild(createCloseButtons(overlay));
 
+  showLevel(playerLevel, playerLevel, header, list);
+
   document.body.appendChild(overlay);
 }
 
-function createUnlockedBuildingItem(building: BuildingDefinition): HTMLElement {
+// Every level the player has reached may be looked at again, by the arrows either side of its title:
+// the left one to the level below, as far down as the first level, and the right one to the level
+// above, as far up as the level the player is on. The pictures of the buildings a level unlocked are
+// drawn for it once it is shown, and the list tells when they are all there.
+function showLevel(level: number, playerLevel: number, header: HTMLElement, list: HTMLElement) {
+  header.replaceChildren();
+  if (level > 1) {
+    header.appendChild(createLevelArrow("level-panel-previous-level-button", arrowLeftIcon,
+      () => showLevel(level - 1, playerLevel, header, list)));
+  }
+
+  const title = document.createElement("div");
+  title.className = "dialog-title";
+  title.textContent = `Level ${level}`;
+  header.appendChild(title);
+
+  if (level < playerLevel) {
+    header.appendChild(createLevelArrow("level-panel-next-level-button", arrowRightIcon,
+      () => showLevel(level + 1, playerLevel, header, list)));
+  }
+
+  const thumbnails: BuildingThumbnail[] = [];
+  list.replaceChildren(
+    ...getBuildingsUnlockedOnLevel(level).map(building => createUnlockedBuildingItem(building, thumbnails)),
+    ...biomesUnlockedBetweenLevels(level - 1, level).map(createUnlockedBiomeItem),
+  );
+  list.dataset.level = `${level}`;
+  delete list.dataset.thumbnailsDrawn;
+  drawBuildingThumbnails(thumbnails, () => {
+    if (list.dataset.level === `${level}`) list.dataset.thumbnailsDrawn = "true";
+  });
+}
+
+function createLevelArrow(id: string, icon: string, onClick: () => void): HTMLElement {
+  const arrow = document.createElement("button");
+  arrow.id = id;
+  arrow.className = "level-panel-level-arrow";
+  arrow.innerHTML = icon;
+  arrow.addEventListener("click", onClick);
+  return arrow;
+}
+
+function createUnlockedBuildingItem(building: BuildingDefinition, thumbnails: BuildingThumbnail[]): HTMLElement {
   const item = document.createElement("div");
   item.className = "level-panel-item";
   item.dataset.buildingName = building.name;
 
-  const image = document.createElement("img");
+  const image = document.createElement("div");
   image.className = "level-panel-image";
-  image.src = getBuildingThumbnailSource(building.name) ?? "";
   item.appendChild(image);
+  thumbnails.push({ building, canvasContainer: image });
 
   const text = document.createElement("div");
   text.className = "level-panel-text";

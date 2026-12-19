@@ -1,21 +1,14 @@
-import p5 from "p5";
-import { isUnlockedFor } from "./buildings/levelNeeded";
+import { buildingsUnlockedOnLevel, isUnlockedFor } from "./buildings/levelNeeded";
 import { buildingDefinitions } from "./buildings/buildings";
 import { createColumnHeaders, createConstructionDisplay, createFunctionDisplay } from "./buildingFunctionDisplay.ui";
-import { parseCommands } from "../../../shared/parseCommands";
-import { applyCommands, withoutDepthWrites } from "../../../shared/applyCommands";
-import { drawFloor, drawFloorWireframe } from "../../../shared/drawFloor";
-import { BLOCK_SIZE } from "../../../shared/constants";
 import { BuildingDefinition } from "./buildings/parseBuildingDefinitions";
 import { buildingTags } from "./buildings/buildingTags";
 import { isShownByBuildingTag } from "./buildings/buildingTagFilter";
 import { buildingVariantNumber } from "./buildings/buildingVariant";
-import { drawSeaBed, drawSeaSurface } from "./sea.ui";
 import * as icons from "../icons";
+import { BuildingThumbnail, drawBuildingThumbnails } from "./buildingThumbnails.ui";
 
 const TOOLBAR_FUNCTION_PANEL_MARGIN = 8;
-const THUMBNAIL_WIDTH = 100;
-const THUMBNAIL_HEIGHT = 70;
 
 // The destruction tool sits among the buildings in the toolbar and is selected like one,
 // but clicking the map with it destroys the building there instead of constructing.
@@ -135,7 +128,7 @@ export function initToolbar(playerLevel: number, isViewMode = false) {
   hideToolbarFunctionPanel();
   showConstructionTitleIcon();
   showBuildingTagFilter();
-  const thumbnails: Thumbnail[] = [];
+  const thumbnails: BuildingThumbnail[] = [];
 
   for (const building of buildingDefinitions) {
     const item = document.createElement("div");
@@ -184,26 +177,23 @@ export function initToolbar(playerLevel: number, isViewMode = false) {
   }
 
   showBuildingsHavingSelectedTag();
-  showBuildingThumbnails(thumbnails);
+  drawBuildingThumbnails(thumbnails);
 }
 
 // Reaching a level while building on the map shows the buildings it unlocks in the toolbar at once,
 // keeping whatever the player has picked, unless what they picked is hidden, which they can no longer
-// hold. Returns the buildings which have just become available.
-export function updateToolbarAvailability(playerLevel: number): BuildingDefinition[] {
-  const previouslyUnavailableBuildingNames = unavailableBuildingNames;
+// hold.
+export function updateToolbarAvailability(playerLevel: number) {
   unavailableBuildingNames = findUnavailableBuildingNames(playerLevel);
 
   showBuildingsHavingSelectedTag();
   if (selectedBuilding !== null && unavailableBuildingNames.has(selectedBuilding)) deselectBuilding();
-
-  return buildingDefinitions.filter(building =>
-    previouslyUnavailableBuildingNames.has(building.name) && !unavailableBuildingNames.has(building.name));
 }
 
-// The picture a building is shown by in the toolbar, once it has been drawn.
-export function getBuildingThumbnailSource(buildingName: string): string | null {
-  return document.querySelector<HTMLImageElement>(`.building-item[data-building-name="${buildingName}"] img.building-thumbnail`)?.src ?? null;
+// The buildings of the toolbar a level unlocks. The destruction tool is no building, and is not told
+// of as unlocked.
+export function getBuildingsUnlockedOnLevel(level: number): BuildingDefinition[] {
+  return buildingsUnlockedOnLevel(buildingDefinitions, level).filter(building => building.name !== DESTRUCTION_TOOL);
 }
 
 function findUnavailableBuildingNames(playerLevel: number): Set<string> {
@@ -283,116 +273,4 @@ export function capitalized(text: string): string {
 // back a building they misplaced.
 function isAvailable(building: BuildingDefinition, playerLevel: number): boolean {
   return building.name === DESTRUCTION_TOOL || isUnlockedFor(building, playerLevel);
-}
-
-interface Thumbnail {
-  building: BuildingDefinition;
-  canvasContainer: HTMLElement;
-}
-
-// A browser lends out only so many WebGL canvases at once, and one canvas per building in the
-// toolbar took so many of them that the map lost its own canvas and went blank. Every thumbnail is
-// therefore drawn on one single canvas, one building after another, and each drawing is kept as a
-// picture, which never has to change once it is taken. The canvas is handed back once the last
-// building has been drawn on it.
-function showBuildingThumbnails(thumbnails: Thumbnail[]) {
-  if (thumbnails.length === 0) return;
-
-  new p5((sketch: p5) => {
-    let thumbnailCanvas: HTMLCanvasElement;
-
-    sketch.setup = () => {
-      const canvas = sketch.createCanvas(THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT, sketch.WEBGL);
-      canvas.parent(offscreenCanvasContainer());
-      thumbnailCanvas = canvas.elt as HTMLCanvasElement;
-      const viewWidth = THUMBNAIL_WIDTH / 0.7;
-      const viewHeight = viewWidth * THUMBNAIL_HEIGHT / THUMBNAIL_WIDTH;
-      sketch.ortho(-viewWidth / 2, viewWidth / 2, -viewHeight / 2, viewHeight / 2);
-
-      const cameraDistance = 800;
-      const cameraAngleY = Math.PI / 4;
-      const cameraAngleX = Math.PI / 6;
-      const cameraX = cameraDistance * Math.sin(cameraAngleY) * Math.cos(cameraAngleX);
-      const cameraY = -cameraDistance * Math.sin(cameraAngleX);
-      const cameraZ = cameraDistance * Math.cos(cameraAngleY) * Math.cos(cameraAngleX);
-      sketch.camera(cameraX, cameraY, cameraZ, 0, 0, 0, 0, 1, 0);
-      sketch.noLoop();
-    };
-
-    sketch.draw = () => {
-      for (const thumbnail of thumbnails) {
-        // Every building is drawn on the canvas the one before it was drawn on, so each of them
-        // starts from the state the canvas was set up in, and its picture is taken before the
-        // next building paints over it.
-        sketch.push();
-        drawBuildingThumbnail(sketch, thumbnail.building);
-        sketch.pop();
-        keepThumbnailAsImage(thumbnailCanvas, thumbnail.canvasContainer);
-      }
-
-      // Giving up the canvas waits until the frame it was drawn in is over, so that p5 is done
-      // with the sketch before the sketch is taken away from it.
-      setTimeout(() => {
-        releaseWebGlContext(thumbnailCanvas);
-        sketch.remove();
-      }, 0);
-    };
-  });
-}
-
-// The one canvas the thumbnails are drawn on shows none of them in the end, so it is kept out of
-// sight while it is being drawn on.
-function offscreenCanvasContainer(): HTMLElement {
-  const container = document.createElement("div");
-  container.style.position = "absolute";
-  container.style.left = "-9999px";
-  document.body.appendChild(container);
-  return container;
-}
-
-function drawBuildingThumbnail(sketch: p5, building: BuildingDefinition) {
-  sketch.clear();
-  sketch.ambientLight(60);
-  sketch.pointLight(255, 255, 255, 2 * BLOCK_SIZE, -3 * BLOCK_SIZE, -2 * BLOCK_SIZE);
-  sketch.noStroke();
-
-  sketch.translate(0, BLOCK_SIZE * 0.15, 0);
-  if (building.properties.showFloor === false) {
-    drawFloorWireframe(sketch, BLOCK_SIZE);
-  } else if (building.properties.marine) {
-    drawSeaBed(sketch);
-  } else {
-    drawFloor(sketch, BLOCK_SIZE, [162, 220, 134]);
-  }
-  const commands = parseCommands(building.renderingCodes[0]);
-  applyCommands(sketch, commands);
-  if (building.properties.showFloor !== false && building.properties.marine) {
-    drawStillSeaSurface(sketch);
-  }
-}
-
-// A marine building is shown standing on the sea, so the player can tell it goes nowhere else. The
-// water is drawn as it is on the map: its surface is laid over the bed and the building writing no
-// depth, so what reaches under the water is seen through it, but without the glints: a thumbnail is
-// a still picture, and the waves would only be caught at one moment.
-function drawStillSeaSurface(sketch: p5) {
-  withoutDepthWrites(sketch, () => drawSeaSurface(sketch));
-}
-
-function keepThumbnailAsImage(thumbnailCanvas: HTMLCanvasElement, canvasContainer: HTMLElement) {
-  const thumbnailImage = document.createElement("img");
-  thumbnailImage.className = "building-thumbnail";
-  thumbnailImage.width = THUMBNAIL_WIDTH;
-  thumbnailImage.height = THUMBNAIL_HEIGHT;
-  thumbnailImage.src = thumbnailCanvas.toDataURL();
-  canvasContainer.appendChild(thumbnailImage);
-}
-
-// Taking the canvas out of the page leaves the browser to free its WebGL context whenever it gets
-// around to it, which is too late for the canvases waiting for one, so the context is given up
-// explicitly.
-function releaseWebGlContext(thumbnailCanvas: HTMLCanvasElement) {
-  const webGlContext = thumbnailCanvas.getContext("webgl2") ?? thumbnailCanvas.getContext("webgl");
-  if (!webGlContext) return;
-  webGlContext.getExtension("WEBGL_lose_context")?.loseContext();
 }

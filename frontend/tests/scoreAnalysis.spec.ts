@@ -33,12 +33,12 @@ function isPanelShown(page: Page) {
   return page.locator("#score-analysis-panel").isVisible();
 }
 
-test("shows the score analysis on clicking the score or the level, icon or value, and hides it on clicking anywhere else", async ({ page }) => {
+test("shows the score analysis on clicking the score, icon or value, and hides it on clicking anywhere else", async ({ page }) => {
   await storePlanet(page);
   await page.goto("/?test=true");
 
   const shownAfterClicking: Record<string, boolean> = {};
-  for (const clickTarget of ["#player-score .icon", ".player-score-value", "#player-level .icon", ".player-level-value"]) {
+  for (const clickTarget of ["#player-score .icon", ".player-score-value"]) {
     await page.locator(clickTarget).click();
     shownAfterClicking[clickTarget] = await isPanelShown(page);
     await page.locator(".score-analysis-standing").click();
@@ -54,13 +54,21 @@ test("shows the score analysis on clicking the score or the level, icon or value
     ".player-score-value": true,
     ".player-score-value clicked inside": true,
     ".player-score-value clicked outside": false,
-    "#player-level .icon": true,
-    "#player-level .icon clicked inside": true,
-    "#player-level .icon clicked outside": false,
-    ".player-level-value": true,
-    ".player-level-value clicked inside": true,
-    ".player-level-value clicked outside": false,
   });
+});
+
+// The level is clicked on the list of sektors as well, with no toolbar to take the buildings' pictures
+// from, so the level panel draws them itself. On level 3, TestTower, TestPress and TestFoundry are
+// unlocked.
+test("opens the level panel with the pictures of the buildings unlocked when the level is clicked on the list", async ({ page }) => {
+  await storePlanet(page);
+  await page.evaluate(currentPlayer => localStorage.setItem("reachedLevels", JSON.stringify({ [currentPlayer]: 3 })), CURRENT_PLAYER);
+  await page.goto("/?test=true");
+
+  await page.locator("#player-level").click();
+  await page.locator('#level-panel .level-panel-list[data-thumbnails-drawn="true"]').waitFor({ timeout: 5000 });
+
+  await expect(page.locator("#level-panel")).toHaveScreenshot("level-panel-on-list.png", { maxDiffPixelRatio: 0 });
 });
 
 test("hides the score analysis on clicking the score again", async ({ page }) => {

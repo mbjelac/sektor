@@ -8,8 +8,8 @@ Level unlocks are very important - they let the player see what they can do whic
         - remove "Dismiss" button
 - [done] remove unlocked functions notification
 
-#2 Player can see all their level unlocks
-- if current player level is > 1
+#2 [done] Player can see all their level unlocks
+- [done] if current player level is > 1
     - display a left-arrow icon before title
         - when clicked
             - display previous level value
@@ -19,6 +19,6 @@ Level unlocks are very important - they let the player see what they can do whic
                     - if current player level reached, do not display reight-arrow icon anymore
             - if level 1 reached, do not display left-arrow icon anymore
 
-#3 Player can always open the level panel
-- in top right level icon & value do not open score analysis
+#3 [done] Player can always open the level panel
+- [done] in top right level icon & value do not open score analysis
     - they open level panel

@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { isUnlockedFor, levelNeededFor } from "./levelNeeded";
+import { buildingsUnlockedOnLevel, isUnlockedFor, levelNeededFor } from "./levelNeeded";
 import { BuildingDefinition } from "./parseBuildingDefinitions";
 
-function buildingNeeding(levelNeeded?: number): BuildingDefinition {
-  return { name: "Mine", renderingCodes: [], buildingFunctions: [], properties: { levelNeeded } };
+function buildingNeeding(levelNeeded?: number, name = "Mine"): BuildingDefinition {
+  return { name, renderingCodes: [], buildingFunctions: [], properties: { levelNeeded } };
 }
 
 describe("levelNeededFor", () => {
@@ -21,5 +21,17 @@ describe("isUnlockedFor", () => {
 
   it("unlocks a building needing no level for a player on the first level", () => {
     expect(isUnlockedFor(buildingNeeding(undefined), 1)).toEqual(true);
+  });
+});
+
+describe("buildingsUnlockedOnLevel", () => {
+  const buildings = [buildingNeeding(undefined, "Hut"), buildingNeeding(2, "Mill"), buildingNeeding(3, "Mine"), buildingNeeding(2, "Well")];
+
+  it("gives the buildings needing the level, and no lower one", () => {
+    expect(buildingsUnlockedOnLevel(buildings, 2).map(building => building.name)).toEqual(["Mill", "Well"]);
+  });
+
+  it("gives the buildings needing no level as unlocked on the first level", () => {
+    expect(buildingsUnlockedOnLevel(buildings, 1).map(building => building.name)).toEqual(["Hut"]);
   });
 });

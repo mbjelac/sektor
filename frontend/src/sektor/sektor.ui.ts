@@ -29,7 +29,7 @@ import { arrowLeftIcon, buildingOfficeIcon, ecosystemDamage as deforestationIcon
 import { sektorDeforestation } from "./deforestation";
 import { createClaimButton } from "../claimButton.ui";
 import { canClaimMoreSektors } from "../playerLevel";
-import { biomesUnlockedBetweenLevels, isBiomeOpenOnLevel } from "../biomes";
+import { isBiomeOpenOnLevel } from "../biomes";
 import { regionCover } from "../list/regionLabels";
 import { formatNumber } from "../formatNumber";
 import { MODIFIER_MIN, MODIFIER_MAX } from "../../../shared/modifierLimits";
@@ -431,11 +431,10 @@ let notifiedLevel = getBuilderLevel();
 function showFunctionsUnlocked() {
   if (document.getElementById("construction-panel")!.hidden) return;
   const level = getBuilderLevel();
-  const unlockedBuildings = updateToolbarAvailability(level);
-  const unlockedBiomes = biomesUnlockedBetweenLevels(notifiedLevel, level);
+  updateToolbarAvailability(level);
   const isNewLevel = level > notifiedLevel;
   notifiedLevel = level;
-  if (isNewLevel) showLevelPanel(level, unlockedBuildings, unlockedBiomes);
+  if (isNewLevel) showLevelPanel(level);
 }
 
 // The mandates the player looking at the map still has to complete, whoever's sektor it is, how many
