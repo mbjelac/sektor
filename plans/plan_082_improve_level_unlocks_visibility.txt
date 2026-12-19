@@ -1,0 +1,24 @@
+Level unlocks are very important - they let the player see what they can do which they couldn't do before.
+
+#1 Achieving a new level opes up the level panel
+- when a player achieves a new level
+    - display level panel
+        - use functions-unlocked panel
+        - replace title with "Level <new level value>"
+        - remove "Dismiss" button
+- remove unlocked functions notification
+
+#2 Player can see all their level unlocks
+- if current player level is > 1
+    - display a left-arrow icon before title
+        - when clicked
+            - display previous level value
+            - display previous level unlocks in list
+            - display right-arrow icon after level title
+                - when clicked navigate to next level and adjust values & arrow icons accordingly
+                    - if current player level reached, do not display reight-arrow icon anymore
+            - if level 1 reached, do not display left-arrow icon anymore
+
+#3 Player can always open the level panel
+- in top right level icon & value do not open score analysis
+    - they open level panel
