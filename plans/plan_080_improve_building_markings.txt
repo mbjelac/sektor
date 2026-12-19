@@ -56,5 +56,10 @@ Every warning sign comes from one of three causes, each with messages that can s
 - [done] in view mode (sektor of another player) messages are hidden, so no warning signs are ever shown there
 
 #4 Player sees which inputs starve a building function
-- if a function is starved, in the building panel each input that is not available has its value followed by a warning sign "⚠️"
+- [done] if a function is starved, in the building panel each input that is not available has its value followed by a warning sign "⚠️"
     - the warning sign has the tooltip "Missing"
+- the warning sign marks every input which makes the function inoperable, whatever the reason
+    - the reason is told by the "⚠️ Starved" warning at the top of the function, not by the input's warning sign
+    - starved of a local resource: the local resource inputs the sektor falls short of
+    - building disabled for exceeded import capacity: the imported inputs carried by the exceeded route (inter-city transport hubs or electric resonators)
+        - e.g. a SkyTower disabled for want of electric resonance capacity: EnergyElectric is marked
