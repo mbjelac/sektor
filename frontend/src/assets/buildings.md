@@ -282,11 +282,12 @@ levelNeeded=2
 
 people
 
-# SunCatcher
+# SunFarm
 
 ## Construction
 
-size=2
+duration=1375
+size=1
 
 ## Function
 
