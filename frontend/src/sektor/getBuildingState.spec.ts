@@ -70,6 +70,7 @@ describe("getBuildingState", () => {
           { name: "Flour", value: 3 },
         ],
         starved: false,
+        missingInputs: [],
       }],
       disabled: false,
       unusedPool: 0,

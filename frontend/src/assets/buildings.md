@@ -168,7 +168,7 @@ size=1
 
 WorkTechnical 1
 ->
-EnergyElectric wind/3
+EnergyElectric wind/2
 
 ## Tags
 
@@ -206,7 +206,7 @@ EnergyElectric 4
 WorkAdministrative 2
 WorkMaintenance 2
 ->
-ImportExport 50
+ImportExport 100
 
 ## Properties
 
@@ -228,7 +228,7 @@ size=2
 WorkEngineering 1
 WorkTechnical 2
 ->
-ElectricResonance 20
+ElectricResonance 40
 
 ## Properties
 
@@ -293,7 +293,7 @@ size=1
 
 WorkTechnical 1
 ->
-EnergyElectric insolation/3
+EnergyElectric insolation/2
 
 ## Properties
 

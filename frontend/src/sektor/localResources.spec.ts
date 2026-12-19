@@ -62,6 +62,19 @@ const testDefinitions: BuildingDefinition[] = [
     }],
     properties: {},
   },
+  {
+    name: "Laundry",
+    renderingCodes: ["box s(1,1,1)"],
+    buildingFunctions: [{
+      inputs: [
+        { name: "Care", value: 2 },
+        { name: "Water", value: 2 },
+        { name: "Soap", value: 1 },
+      ],
+      outputs: [{ name: "Work", value: 1 }],
+    }],
+    properties: {},
+  },
 ];
 
 const SEKTOR_SIZE = 5;
@@ -239,5 +252,35 @@ describe("starving on a local resource", () => {
 
     expect(sektor.getBuildingState(homeLocation)!.buildingFunctions.map(functionState => functionState.starved))
       .toEqual([true]);
+  });
+
+  it("tells which inputs a starved function is missing", () => {
+    const sektor = sektorWithBuildings([
+      { type: "Carer", location: carerLocation },
+      { type: "Laundry", location: homeLocation },
+    ]);
+
+    expect(sektor.getBuildingState(homeLocation)!.buildingFunctions.map(functionState => functionState.missingInputs))
+      .toEqual([["Water"]]);
+  });
+
+  it("tells a local resource as missing when what the sektor makes of it is not enough", () => {
+    const sektor = sektorWithBuildings([
+      { type: "Carer", location: carerLocation },
+      { type: "BigHome", location: homeLocation },
+    ]);
+
+    expect(sektor.getBuildingState(homeLocation)!.buildingFunctions.map(functionState => functionState.missingInputs))
+      .toEqual([["Care"]]);
+  });
+
+  it("tells no inputs missing for a running function", () => {
+    const sektor = sektorWithBuildings([
+      { type: "Carer", location: carerLocation },
+      { type: "Home", location: homeLocation },
+    ]);
+
+    expect(sektor.getBuildingState(homeLocation)!.buildingFunctions.map(functionState => functionState.missingInputs))
+      .toEqual([[]]);
   });
 });

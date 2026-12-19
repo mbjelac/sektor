@@ -45,19 +45,21 @@ export function createColumnHeaders(): HTMLElement {
 // amounts, which only a location it stands on can decide, and without the pollution of one.
 // A function starved of a local resource, or of a building disabled for want of imports, consumes
 // and produces nothing, so it is grayed out, marked as starved, and its amounts are shown as what
-// it would consume and produce. Pointing at the mark tells which of the two stopped it.
+// it would consume and produce. Pointing at the mark tells which of the two stopped it. Every input a
+// stopped function cannot get is warned of after its amount, whichever of the two stopped it.
 // A function of a building on the map can have its resources pointed at, which marks where in the
 // sektor each is consumed and produced, as pointing at it in the imports and exports panel does.
 // A function drawing on the pool of a building on the map is shown how much of the pool it draws on.
 // A function of a building on the map which runs is marked as working where a starved one is marked
 // as starved, so every function tells whether it runs. A function drawing on the pool which is done
 // no times over neither runs nor is starved, so it is marked as inactive.
-export function createFunctionDisplay({ buildingFunction, outputAmounts, pollution, pool, starved, disabled, pointAtResources, collapsible, markRunning }: {
+export function createFunctionDisplay({ buildingFunction, outputAmounts, pollution, pool, starved, missingInputs, disabled, pointAtResources, collapsible, markRunning }: {
   buildingFunction: BuildingFunction,
   outputAmounts?: ResourceThroughput[],
   pollution?: number,
   pool?: FunctionPool,
   starved?: boolean,
+  missingInputs?: string[],
   disabled?: boolean,
   pointAtResources?: boolean,
   collapsible?: FunctionCollapsing,
@@ -92,7 +94,7 @@ export function createFunctionDisplay({ buildingFunction, outputAmounts, polluti
   functionBlock.appendChild(functionDisplay);
 
   const multiplier = pool?.multiplier ?? 1;
-  functionDisplay.appendChild(createInputsTable(buildingFunction.inputs, multiplier, pointAtResources ?? false));
+  functionDisplay.appendChild(createInputsTable(buildingFunction.inputs, multiplier, pointAtResources ?? false, missingInputs ?? []));
 
   functionDisplay.appendChild(createOutputColumn(buildingFunction.outputs, outputAmounts, pollution ?? 0, multiplier, pointAtResources ?? false));
 
@@ -118,7 +120,7 @@ export function createConstructionDisplay(buildingSize: number): HTMLElement {
 
   const constructionDisplay = document.createElement("div");
   constructionDisplay.className = "bf-construction";
-  constructionDisplay.appendChild(createInputsTable([{ name: CONSTRUCTION_RESOURCE, value: buildingSize }], 1, false));
+  constructionDisplay.appendChild(createInputsTable([{ name: CONSTRUCTION_RESOURCE, value: buildingSize }], 1, false, []));
   constructionBlock.appendChild(constructionDisplay);
 
   return constructionBlock;
@@ -227,7 +229,7 @@ function createPoolButton(className: string, icon: string, onClick: (() => void)
   return button;
 }
 
-function createInputsTable(inputs: ResourceThroughput[], multiplier: number, pointAtResources: boolean): HTMLElement {
+function createInputsTable(inputs: ResourceThroughput[], multiplier: number, pointAtResources: boolean, missingInputs: string[]): HTMLElement {
   const table = document.createElement("div");
   table.className = "bf-inputs-table";
 
@@ -245,12 +247,21 @@ function createInputsTable(inputs: ResourceThroughput[], multiplier: number, poi
     const amountCell = document.createElement("div");
     amountCell.className = "bf-inputs-cell bf-inputs-amount";
     amountCell.textContent = multipliedAmountText(input.value, multiplier);
+    if (missingInputs.includes(input.name)) amountCell.appendChild(createMissingInputWarning());
     row.appendChild(amountCell);
 
     table.appendChild(row);
   }
 
   return table;
+}
+
+function createMissingInputWarning(): HTMLElement {
+  const warning = document.createElement("span");
+  warning.className = "bf-missing-input";
+  warning.textContent = " ⚠️";
+  warning.dataset.title = "Missing";
+  return warning;
 }
 
 function createOutputColumn(outputs: BuildingFunctionOutput[], outputAmounts: ResourceThroughput[] | undefined, pollution: number, multiplier: number, pointAtResources: boolean): HTMLElement {

@@ -896,6 +896,38 @@ test("tells a function starved of a local resource apart from one of a building 
   });
 });
 
+// Every input of the building panel, with its amount and what the warning after the amount tells
+// when pointed at, if it has one.
+function inputAmounts(page: Page): Promise<{ amount: string, warning: string | null }[]> {
+  return page.locator("#building-panel .bf-inputs-amount").evaluateAll(amountCells => amountCells.map(amountCell => ({
+    amount: amountCell.textContent ?? "",
+    warning: amountCell.querySelector(".bf-missing-input")?.getAttribute("data-title") ?? null,
+  })));
+}
+
+// The Kiln is starved of Clay only: its Coal is not missing.
+test("warns after the amount of every input a starved function is missing", async ({ page }) => {
+  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
+  await page.evaluate(() => {
+    (window as any).showBuildingPanel({
+      name: "Kiln",
+      code: "box s(30,30,30) t(0,0,0) c(#888888)",
+      buildingFunctions: [{
+        buildingFunction: { inputs: [{ name: "Clay", value: 2 }, { name: "Coal", value: 1 }], outputs: [{ name: "Bricks", value: 1 }] },
+        starved: true,
+        missingInputs: ["Clay"],
+      }],
+      floorColor: [200, 200, 100],
+      location: { x: 0, y: 0 },
+    });
+  });
+
+  expect(await inputAmounts(page)).toEqual([
+    { amount: "2 ⚠️", warning: "Missing" },
+    { amount: "1", warning: null },
+  ]);
+});
+
 // What every function of the building panel is marked as in its header: working, starved or inactive.
 function functionStatuses(page: Page): Promise<string[]> {
   return page.locator("#building-panel .bf-function-header").evaluateAll(headers => headers.map(header =>

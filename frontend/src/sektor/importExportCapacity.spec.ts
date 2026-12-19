@@ -69,6 +69,18 @@ const testDefinitions: BuildingDefinition[] = [
     properties: {},
   },
   {
+    name: "LampMill",
+    renderingCodes: ["box s(1,1,1)"],
+    buildingFunctions: [{
+      inputs: [
+        { name: "Wheat", value: 3 },
+        { name: ELECTRICITY_RESOURCE, value: 2 },
+      ],
+      outputs: [{ name: "Flour", value: 1 }],
+    }],
+    properties: {},
+  },
+  {
     name: "Dynamo",
     renderingCodes: ["box s(1,1,1)"],
     buildingFunctions: [{
@@ -115,6 +127,7 @@ const wellLocation: BuildingLocation = { x: 3, y: 3 };
 const quarryLocation: BuildingLocation = { x: 3, y: 0 };
 const mineLocation: BuildingLocation = { x: 0, y: 3 };
 const otherWellLocation: BuildingLocation = { x: 2, y: 4 };
+const resonatorLocation: BuildingLocation = { x: 0, y: 1 };
 
 describe("a sektor without a hub", () => {
   it("disables every importing building, in the order they were built", () => {
@@ -402,5 +415,38 @@ describe("a disabled building", () => {
       nearMill: false,
       farMill: true,
     });
+  });
+
+  it("is missing the imports its hubs cannot carry", () => {
+    const sektor = sektorWithBuildings([
+      { type: "Hub", location: hubLocation },
+      { type: "Mill", location: nearMillLocation },
+      { type: "Mill", location: farMillLocation },
+    ]);
+
+    expect(sektor.getBuildingState(farMillLocation)!.buildingFunctions.map(functionState => functionState.missingInputs))
+      .toEqual([["Wheat"]]);
+  });
+
+  it("is missing the electricity its resonators cannot carry, but not what its hubs can", () => {
+    const sektor = sektorWithBuildings([
+      { type: "Hub", location: hubLocation },
+      { type: "Resonator", location: resonatorLocation },
+      { type: "Lamp", location: nearMillLocation },
+      { type: "LampMill", location: farMillLocation },
+    ]);
+
+    expect(sektor.getBuildingState(farMillLocation)!.buildingFunctions.map(functionState => functionState.missingInputs))
+      .toEqual([[ELECTRICITY_RESOURCE]]);
+  });
+
+  it("is missing nothing while it runs", () => {
+    const sektor = sektorWithBuildings([
+      { type: "Hub", location: hubLocation },
+      { type: "Mill", location: nearMillLocation },
+    ]);
+
+    expect(sektor.getBuildingState(nearMillLocation)!.buildingFunctions.map(functionState => functionState.missingInputs))
+      .toEqual([[]]);
   });
 });

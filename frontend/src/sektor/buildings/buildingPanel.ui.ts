@@ -190,6 +190,7 @@ export function showBuildingPanel({ name, code, modifier, buildingFunctions, unu
           onSetMultiplier: onSetFunctionMultiplier && (multiplier => onSetFunctionMultiplier(functionIndex, multiplier)),
         },
       starved: buildingFunctionState.starved,
+      missingInputs: buildingFunctionState.missingInputs,
       disabled,
       pointAtResources: true,
       markRunning: true,

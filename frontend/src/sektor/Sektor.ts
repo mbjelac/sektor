@@ -96,6 +96,9 @@ export interface BuildingFunctionState {
   buildingFunction: BuildingFunction;
   outputAmounts: ResourceThroughput[];
   starved: boolean;
+  // The inputs a stopped function cannot get, which is what stops it, whether it is starved or its
+  // building is disabled.
+  missingInputs: string[];
   // How many times over a function drawing on the building's pool is done. A function which does
   // not draw on it has none.
   multiplier?: number;
@@ -183,21 +186,51 @@ export class Sektor {
     const buildingDefinition = this.findBuildingDefinition(building.type);
     if (!buildingDefinition) return null;
     const disabledBuildings = this.findDisabledBuildings();
-    const starvedFunctions = this.findStarvedFunctions(this.findFunctionsOfBuildings(disabledBuildings));
+    const disabledFunctions = this.findFunctionsOfBuildings(disabledBuildings);
+    const starvedFunctions = this.findStarvedFunctions(disabledFunctions);
     const functionMultipliers = this.getFunctionMultipliers(building, buildingDefinition);
+    const disabled = includesLocation(disabledBuildings, location);
+    const stoppedFunctions = [...disabledFunctions, ...starvedFunctions];
     return {
       buildingFunctions: buildingDefinition.buildingFunctions.map((buildingFunction, functionIndex) => {
+        const starved = includesFunction(starvedFunctions, location, functionIndex);
         const buildingFunctionState: BuildingFunctionState = {
           buildingFunction: buildingFunction,
           outputAmounts: this.getOutputAmounts(buildingFunction, location),
-          starved: includesFunction(starvedFunctions, location, functionIndex),
+          starved,
+          missingInputs: starved || disabled
+            ? this.findMissingInputs(buildingFunction, this.findOtherStoppedFunctions(stoppedFunctions, location, disabled ? undefined : functionIndex))
+            : [],
         };
         if (buildingFunction.pool) buildingFunctionState.multiplier = functionMultipliers[functionIndex];
         return buildingFunctionState;
       }),
-      disabled: includesLocation(disabledBuildings, location),
+      disabled,
       unusedPool: (buildingDefinition.properties.poolSize ?? 0) - usedPool(buildingDefinition, functionMultipliers),
     };
+  }
+
+  // A building is disabled as a whole, so all of its functions are run together to tell what it is
+  // missing, where a starved function is run alone.
+  private findOtherStoppedFunctions(stoppedFunctions: BuildingFunctionLocation[], location: BuildingLocation, functionIndex: number | undefined): BuildingFunctionLocation[] {
+    return stoppedFunctions.filter(stoppedFunction =>
+      !includesLocation([location], stoppedFunction.buildingLocation)
+      || (functionIndex !== undefined && stoppedFunction.functionIndex !== functionIndex));
+  }
+
+  // A stopped function is missing every input it takes in which the sektor would fall short of, were
+  // the function running while everything else stopped stays stopped: a local resource the sektor
+  // makes too little of, or an import going through hubs or resonators which could not carry it.
+  private findMissingInputs(buildingFunction: BuildingFunction, otherStoppedFunctions: BuildingFunctionLocation[]): string[] {
+    const { totalInputs, totalOutputs } = this.aggregateSektorThroughputs(otherStoppedFunctions);
+    const { imports } = this.findImportsAndExports(totalInputs, totalOutputs);
+    const exceededTransportRoutes = this.findExceededTransportRoutes(otherStoppedFunctions);
+    return buildingFunction.inputs
+      .filter(input => this.localResources.includes(input.name)
+        ? roundToOneDecimal(this.findThroughputValue(totalInputs, input.name) - this.findThroughputValue(totalOutputs, input.name)) > 0
+        : this.findThroughputValue(imports, input.name) > 0
+          && exceededTransportRoutes.some(transportRoute => transportRoute.carriesResource(input.name)))
+      .map(input => input.name);
   }
 
   // A function drawing on the building's pool is done anywhere from no times over up, a whole number
@@ -263,7 +296,7 @@ export class Sektor {
     for (;;) {
       const disabledFunctions = this.findFunctionsOfBuildings(disabledBuildings);
       const stoppedFunctions = [...disabledFunctions, ...this.findStarvedFunctions(disabledFunctions)];
-      const exceededTransportRoute = this.findExceededTransportRoute(stoppedFunctions);
+      const exceededTransportRoute = this.findExceededTransportRoutes(stoppedFunctions)[0];
       if (!exceededTransportRoute) return disabledBuildings;
       const buildingToDisable = this.findBuildingFarthestFromHub(exceededTransportRoute, stoppedFunctions);
       if (!buildingToDisable) return disabledBuildings;
@@ -271,10 +304,10 @@ export class Sektor {
     }
   }
 
-  private findExceededTransportRoute(stoppedFunctions: BuildingFunctionLocation[]): TransportRoute | undefined {
+  private findExceededTransportRoutes(stoppedFunctions: BuildingFunctionLocation[]): TransportRoute[] {
     const { totalOutputs } = this.aggregateSektorThroughputs(stoppedFunctions);
     const imports = this.findImports(stoppedFunctions);
-    return TRANSPORT_ROUTES.find(transportRoute =>
+    return TRANSPORT_ROUTES.filter(transportRoute =>
       sumThroughputValues(imports.filter(importThroughput => transportRoute.carriesResource(importThroughput.name)))
         > this.findThroughputValue(totalOutputs, transportRoute.capacityResource));
   }
