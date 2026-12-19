@@ -59,69 +59,54 @@ async function storeWoodNeededByOtherPlayer(page: Page, reachedLevel: number, re
 }
 
 // On level 2, the processor's points take the player to level 3, which TestTower needs: the toolbar
-// shows it as available at once, and the player is told of it in a notification rather than stopped by
-// a panel.
-test("tells of a building unlocked by a level reached on the map in a notification", async ({ page }) => {
+// shows it as available at once, and the level panel opens to show it, with no notification.
+test("opens the level panel when a level is reached on the map", async ({ page }) => {
   await storeWoodNeededByOtherPlayer(page, 2, 2);
   await placeHub(page);
 
   await placeBuilding(page, "TestProcessor");
 
   expect({
-    notifications: await page.locator(".notification-text").allTextContents(),
-    dialogCount: await page.locator("#functions-unlocked-dialog").count(),
+    notificationCount: await page.locator(".notification").count(),
+    dialogCount: await page.locator("#level-panel").count(),
     towerShown: await page.locator('.building-item[data-building-name="TestTower"]').isVisible(),
   }).toEqual({
-    notifications: ["functionsUnlocked"],
-    dialogCount: 0,
+    notificationCount: 0,
+    dialogCount: 1,
     towerShown: true,
   });
 });
 
-test("tells of buildings unlocked in lime, with an eye in front of the arc", async ({ page }) => {
-  await storeWoodNeededByOtherPlayer(page, 2, 2);
-  await placeHub(page);
-
-  await placeBuilding(page, "TestProcessor");
-
-  await expectScreenshot(page, "functions-unlocked-notification", ".notification");
-});
-
-// The eye shows the buildings unlocked, and a player looking at them is reading at leisure, so the
-// notification stops going away on its own.
+// The level panel is titled by the level reached, and shows what it unlocked.
 // TestTower is the first of the buildings level 3 unlocks.
-test("shows the buildings unlocked when the eye of their notification is clicked", async ({ page }) => {
+test("shows the level reached and the buildings it unlocked", async ({ page }) => {
   await storeWoodNeededByOtherPlayer(page, 2, 2);
   await placeHub(page);
-  await placeBuilding(page, "TestProcessor");
 
-  await showUnlockedFunctions(page);
+  await placeBuilding(page, "TestProcessor");
 
   expect({
-    title: await page.locator("#functions-unlocked-dialog .dialog-title").textContent(),
-    firstBuilding: await page.locator("#functions-unlocked-dialog .functions-unlocked-item").first().evaluate(item => ({
-      type: item.querySelector(".functions-unlocked-type")!.textContent,
-      name: item.querySelector(".functions-unlocked-name")!.textContent,
-      tags: [...item.querySelectorAll(".functions-unlocked-tag-name")].map(tagName => tagName.textContent),
-      outputLabel: item.querySelector(".functions-unlocked-outputs-label")!.textContent,
-      outputs: [...item.querySelectorAll(".functions-unlocked-output")].map(output => output.textContent),
+    title: await page.locator("#level-panel .dialog-title").textContent(),
+    firstBuilding: await page.locator("#level-panel .level-panel-item").first().evaluate(item => ({
+      type: item.querySelector(".level-panel-type")!.textContent,
+      name: item.querySelector(".level-panel-name")!.textContent,
+      tags: [...item.querySelectorAll(".level-panel-tag-name")].map(tagName => tagName.textContent),
+      outputLabel: item.querySelector(".level-panel-outputs-label")!.textContent,
+      outputs: [...item.querySelectorAll(".level-panel-output")].map(output => output.textContent),
     })),
-    notificationKept: await page.locator(".notification-close-button").isVisible(),
   }).toEqual({
-    title: "✨ Functions unlocked! ✨",
+    title: "Level 3",
     firstBuilding: { type: "Building", name: "TestTower", tags: ["Food"], outputLabel: "Produces:", outputs: ["🛠️ Work"] },
-    notificationKept: true,
   });
 });
 
 test("shows the buildings unlocked by a level reached on the map", async ({ page }) => {
   await storeWoodNeededByOtherPlayer(page, 2, 2);
   await placeHub(page);
+
   await placeBuilding(page, "TestProcessor");
 
-  await showUnlockedFunctions(page);
-
-  await expectScreenshot(page, "functions-unlocked-dialog", "#functions-unlocked-dialog");
+  await expectScreenshot(page, "level-panel", "#level-panel");
 });
 
 // The resources a building unlocked makes are set 20 px apart and wrap onto the next line, each picture
@@ -129,11 +114,10 @@ test("shows the buildings unlocked by a level reached on the map", async ({ page
 test("spaces the resources a building unlocked makes apart, wrapping each whole", async ({ page }) => {
   await storeWoodNeededByOtherPlayer(page, 2, 2);
   await placeHub(page);
+
   await placeBuilding(page, "TestProcessor");
 
-  await showUnlockedFunctions(page);
-
-  expect(await page.locator("#functions-unlocked-dialog .functions-unlocked-outputs").first().evaluate(outputs => ({
+  expect(await page.locator("#level-panel .level-panel-outputs").first().evaluate(outputs => ({
     gap: getComputedStyle(outputs).columnGap,
     wrap: getComputedStyle(outputs).flexWrap,
     outputWhiteSpace: getComputedStyle(outputs.firstElementChild!).whiteSpace,
@@ -146,11 +130,10 @@ test("spaces the resources a building unlocked makes apart, wrapping each whole"
 test("shows several buildings unlocked at once, each with all the resources it makes", async ({ page }) => {
   await storeWoodNeededByOtherPlayer(page, 2, 2);
   await placeHub(page);
+
   await placeBuilding(page, "TestProcessor");
 
-  await showUnlockedFunctions(page);
-
-  await expectScreenshot(page, "functions-unlocked-dialog-several", "#functions-unlocked-dialog");
+  await expectScreenshot(page, "level-panel-several", "#level-panel");
 });
 
 // On level 1, the processor's point takes the player to level 2, which unlocks no building, but opens
@@ -158,19 +141,18 @@ test("shows several buildings unlocked at once, each with all the resources it m
 test("shows the biome types unlocked by a level reached on the map", async ({ page }) => {
   await storeWoodNeededByOtherPlayer(page, 1, 1);
   await placeHub(page);
+
   await placeBuilding(page, "TestProcessor");
 
-  await showUnlockedFunctions(page);
-
   expect({
-    notifications: await page.locator(".notification-text").allTextContents(),
-    items: await page.locator("#functions-unlocked-dialog .functions-unlocked-item").evaluateAll(items => items.map(item => ({
-      type: item.querySelector(".functions-unlocked-type")!.textContent,
-      icon: item.querySelector(".functions-unlocked-image")!.textContent,
-      name: item.querySelector(".functions-unlocked-name")!.textContent,
+    title: await page.locator("#level-panel .dialog-title").textContent(),
+    items: await page.locator("#level-panel .level-panel-item").evaluateAll(items => items.map(item => ({
+      type: item.querySelector(".level-panel-type")!.textContent,
+      icon: item.querySelector(".level-panel-image")!.textContent,
+      name: item.querySelector(".level-panel-name")!.textContent,
     }))),
   }).toEqual({
-    notifications: ["functionsUnlocked"],
+    title: "Level 2",
     items: [
       { type: "Biome", icon: "🌳", name: "Forest" },
       { type: "Biome", icon: "🌴", name: "Jungle" },
@@ -181,11 +163,10 @@ test("shows the biome types unlocked by a level reached on the map", async ({ pa
 test("shows a biome type unlocked by its picture where a building's would be, and its name", async ({ page }) => {
   await storeWoodNeededByOtherPlayer(page, 1, 1);
   await placeHub(page);
+
   await placeBuilding(page, "TestProcessor");
 
-  await showUnlockedFunctions(page);
-
-  await expectScreenshot(page, "functions-unlocked-dialog-biomes", "#functions-unlocked-dialog");
+  await expectScreenshot(page, "level-panel-biomes", "#level-panel");
 });
 
 // Level 3 unlocks TestTower, TestPress and TestFoundry, and after them the tundra and taiga biome
@@ -193,58 +174,35 @@ test("shows a biome type unlocked by its picture where a building's would be, an
 test("shows the biome types unlocked after the buildings unlocked", async ({ page }) => {
   await storeWoodNeededByOtherPlayer(page, 2, 2);
   await placeHub(page);
+
   await placeBuilding(page, "TestProcessor");
 
-  await showUnlockedFunctions(page);
-
-  expect(await page.locator("#functions-unlocked-dialog .functions-unlocked-name").allTextContents())
+  expect(await page.locator("#level-panel .level-panel-name").allTextContents())
     .toEqual(["TestTower", "TestPress", "TestFoundry", "Tundra", "Taiga"]);
 });
 
-// Close puts the buildings away, and the notification stays to show them again.
-test("hides the buildings unlocked and keeps their notification when Close is clicked", async ({ page }) => {
+test("closes the level panel when Close is clicked", async ({ page }) => {
   await storeWoodNeededByOtherPlayer(page, 2, 2);
   await placeHub(page);
   await placeBuilding(page, "TestProcessor");
-  await showUnlockedFunctions(page);
 
-  await page.locator("#functions-unlocked-close-button").click();
+  await page.locator("#level-panel-close-button").click();
 
-  expect({
-    dialogCount: await page.locator("#functions-unlocked-dialog").count(),
-    notifications: await page.locator(".notification-text").allTextContents(),
-  }).toEqual({ dialogCount: 0, notifications: ["functionsUnlocked"] });
+  expect(await page.locator("#level-panel").count()).toEqual(0);
 });
 
-// Dismiss is for a player done with the buildings unlocked: it puts them away and closes the
-// notification too.
-test("hides the buildings unlocked and closes their notification when Dismiss is clicked", async ({ page }) => {
-  await storeWoodNeededByOtherPlayer(page, 2, 2);
-  await placeHub(page);
-  await placeBuilding(page, "TestProcessor");
-  await showUnlockedFunctions(page);
-
-  await page.locator("#functions-unlocked-dismiss-button").click();
-
-  expect({
-    dialogCount: await page.locator("#functions-unlocked-dialog").count(),
-    notificationCount: await page.locator(".notification").count(),
-  }).toEqual({ dialogCount: 0, notificationCount: 0 });
-});
-
-// On level 3 already, the processor's points reach no higher level, so nothing is told.
-test("tells of nothing unlocked when the score changed on the map reaches no higher level", async ({ page }) => {
+// On level 3 already, the processor's points reach no higher level, so nothing is shown.
+test("shows nothing when the score changed on the map reaches no higher level", async ({ page }) => {
   await storeWoodNeededByOtherPlayer(page, 3, 2);
   await placeHub(page);
 
   await placeBuilding(page, "TestProcessor");
 
-  expect(await page.locator(".notification").count()).toEqual(0);
+  expect({
+    notificationCount: await page.locator(".notification").count(),
+    dialogCount: await page.locator("#level-panel").count(),
+  }).toEqual({ notificationCount: 0, dialogCount: 0 });
 });
-
-async function showUnlockedFunctions(page: Page) {
-  await page.locator(".notification-details-button").click();
-}
 
 // Whether each building named is shown in the toolbar. All of them have the tag the toolbar opens on.
 function getBuildingVisibility(page: Page, buildingNames: string[]) {

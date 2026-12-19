@@ -900,8 +900,7 @@ body > main {
     cursor: pointer;
 }
 
-.notification-close-button,
-.notification-details-button {
+.notification-close-button {
     flex: none;
     display: flex;
     align-items: center;
@@ -920,8 +919,7 @@ body > main {
     display: none;
 }
 
-.notification-close-button .icon,
-.notification-details-button .icon {
+.notification-close-button .icon {
     width: 24px;
     height: 24px;
 }
@@ -2599,22 +2597,17 @@ body > main {
 
 /* The buildings just unlocked are scrolled through between the title and the button, which stay where
    they are. The bar for doing it is left undrawn. */
-#functions-unlocked-dialog {
+#level-panel {
     box-sizing: border-box;
     width: 600px;
     height: 50vh;
 }
 
-#functions-unlocked-dialog .dialog-title {
+#level-panel .dialog-title {
     text-align: center;
 }
 
-/* Dismiss stands at the bottom left, Close at the bottom right. */
-#functions-unlocked-dialog .dialog-buttons {
-    justify-content: space-between;
-}
-
-.functions-unlocked-list {
+.level-panel-list {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
@@ -2624,73 +2617,73 @@ body > main {
     gap: 8px;
 }
 
-.functions-unlocked-item {
+.level-panel-item {
     display: flex;
     align-items: center;
     gap: 12px;
 }
 
-.functions-unlocked-image {
+.level-panel-image {
     flex-shrink: 0;
     width: 100px;
     height: 70px;
 }
 
 /* A biome type stands where a building's picture would, its picture as big as the room allows. */
-.functions-unlocked-biome-icon {
+.level-panel-biome-icon {
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 48px;
 }
 
-.functions-unlocked-text {
+.level-panel-text {
     font-family: sans-serif;
     color: #fff;
 }
 
-.functions-unlocked-type {
+.level-panel-type {
     color: #aaa;
     font-size: 11px;
     text-align: left;
 }
 
 /* The tags stand beside the name, the resources the building makes beneath both. */
-.functions-unlocked-heading {
+.level-panel-heading {
     display: flex;
     align-items: baseline;
     gap: 8px;
 }
 
-.functions-unlocked-name {
+.level-panel-name {
     font-size: 16px;
     font-weight: bold;
 }
 
-.functions-unlocked-tags {
+.level-panel-tags {
     display: flex;
     gap: 12px;
     font-size: 11px;
 }
 
-.functions-unlocked-tag {
+.level-panel-tag {
     display: flex;
     align-items: center;
     gap: 4px;
     white-space: nowrap;
 }
 
-.functions-unlocked-tag svg {
+.level-panel-tag svg {
     width: 12px;
     height: 12px;
 }
 
-.functions-unlocked-outputs-label {
+.level-panel-outputs-label {
     font-size: 11px;
     margin-top: 4px;
 }
 
-.functions-unlocked-outputs {
+.level-panel-outputs {
     display: flex;
     flex-wrap: wrap;
     column-gap: 20px;
@@ -2699,7 +2692,7 @@ body > main {
     font-size: 12px;
 }
 
-.functions-unlocked-output {
+.level-panel-output {
     white-space: nowrap;
 }
 

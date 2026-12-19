@@ -1,12 +1,12 @@
 Level unlocks are very important - they let the player see what they can do which they couldn't do before.
 
-#1 Achieving a new level opes up the level panel
-- when a player achieves a new level
+#1 [done] Achieving a new level opes up the level panel
+- [done] when a player achieves a new level
     - display level panel
         - use functions-unlocked panel
         - replace title with "Level <new level value>"
         - remove "Dismiss" button
-- remove unlocked functions notification
+- [done] remove unlocked functions notification
 
 #2 Player can see all their level unlocks
 - if current player level is > 1
