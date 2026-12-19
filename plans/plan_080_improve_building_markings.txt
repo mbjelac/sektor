@@ -54,3 +54,7 @@ Every warning sign comes from one of three causes, each with messages that can s
     - clicking again within the 3 seconds starts them anew
 - [done] shown signs look as now: no enlarging or pulsating, their appearing is the marking
 - [done] in view mode (sektor of another player) messages are hidden, so no warning signs are ever shown there
+
+#4 Player sees which inputs starve a building function
+- if a function is starved, in the building panel each input that is not available has its value followed by a warning sign "⚠️"
+    - the warning sign has the tooltip "Missing"
