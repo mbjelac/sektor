@@ -1,0 +1,19 @@
+Effect sounds:
+- place building
+    - each building has it's own sound
+- change building multiplier
+- any click on any button
+- tada! on new level
+
+Background music:
+- sektors have variants of background songs
+- list has it's own music
+
+
+Ideas:
+- public-domain classical music
+- sound controls in sektor map:
+    - mute effects
+    - mute music
+    - next song
+    - previous song
