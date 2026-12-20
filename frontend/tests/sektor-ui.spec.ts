@@ -864,7 +864,7 @@ test("displays building panel with an output produced in a written amount", asyn
   await expectScreenshot(page, "building-panel-written-amount-output", "#building-panel");
 });
 
-// A Workshop making Tools of Ore, and of Wood in a function without a name, which is starved.
+// A Workshop making Tools of Ore, and of Wood in a function of its own, which is starved.
 async function showWorkshopPanel(page: Page) {
   await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
 
@@ -883,6 +883,7 @@ async function showWorkshopPanel(page: Page) {
         },
         {
           buildingFunction: {
+            name: "Carving",
             inputs: [{ name: "Wood", value: 3 }],
             outputs: [{ name: "Tools", value: 3 }],
           },
@@ -941,7 +942,7 @@ test("tells a function starved of a local resource apart from one of a building 
       code: "box s(30,30,30) t(0,0,0) c(#888888)",
       buildingFunctions: [
         { buildingFunction: { name: "Tool making", inputs: [{ name: "Ore", value: 4 }], outputs: [{ name: "Tools", value: 2 }] } },
-        { buildingFunction: { inputs: [{ name: "Wood", value: 3 }], outputs: [{ name: "Tools", value: 3 }] } },
+        { buildingFunction: { name: "Carving", inputs: [{ name: "Wood", value: 3 }], outputs: [{ name: "Tools", value: 3 }] } },
       ],
       disabled: true,
       floorColor: [200, 200, 100],
@@ -1015,6 +1016,39 @@ test("marks every running function of the building panel as working, and one don
   });
 
   expect(await functionStatuses(page)).toEqual(["✅ Working", "⚠️ Starved", "✅ Working", "⏸️ Inactive"]);
+});
+
+// A Habitat with Essentials, and Wellbeing with two functions without a name grouped under it, one
+// of them starved.
+async function showHabitatPanel(page: Page) {
+  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
+  await page.evaluate(() => {
+    (window as any).showBuildingPanel({
+      name: "Habitat",
+      code: "box s(30,30,30) t(0,0,0) c(#888888)",
+      buildingFunctions: [
+        { buildingFunction: { name: "Essentials", inputs: [{ name: "Water", value: 2 }], outputs: [{ name: "Sewage", value: 2 }] } },
+        { buildingFunction: { name: "Wellbeing", inputs: [{ name: "Culture", value: 1 }], outputs: [{ name: "Hapiness", value: 1 }] } },
+        { buildingFunction: { inputs: [{ name: "Recreation", value: 1 }], outputs: [{ name: "Hapiness", value: 1 }] }, starved: true, missingInputs: ["Recreation"] },
+        { buildingFunction: { inputs: [{ name: "Spirituality", value: 1 }], outputs: [{ name: "Hapiness", value: 1 }] } },
+      ],
+      floorColor: [200, 200, 100],
+      location: { x: 0, y: 0 },
+    });
+  });
+}
+
+test("groups functions without a name under the named function before them, starved when any of them is", async ({ page }) => {
+  await showHabitatPanel(page);
+
+  expect(await functionStatuses(page)).toEqual(["✅ Working", "⚠️ Starved"]);
+});
+
+test("displays building panel with functions without a name grouped under a named one", async ({ page }) => {
+  await showHabitatPanel(page);
+  await clickFunctionHeader(page, 1);
+
+  await expectScreenshot(page, "building-panel-grouped-functions", "#building-panel");
 });
 
 // Each working or starved mark of the Workshop is measured from the left of its header row, against
@@ -1129,6 +1163,7 @@ test("keeps the top of the building panel in sight when scrolled", async ({ page
         },
         {
           buildingFunction: {
+            name: "Carving",
             inputs: [{ name: "Wood", value: 3 }],
             outputs: [{ name: "Tools", value: 3 }],
           },

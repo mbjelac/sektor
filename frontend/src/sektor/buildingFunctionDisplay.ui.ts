@@ -26,6 +26,15 @@ export interface FunctionPool {
   onSetMultiplier?: (multiplier: number) => void;
 }
 
+// A function without a name shown as part of the named function before it: what it consumes and
+// produces, and whether it is starved, and of what.
+export interface GroupedFunction {
+  buildingFunction: BuildingFunction;
+  outputAmounts?: ResourceThroughput[];
+  starved?: boolean;
+  missingInputs?: string[];
+}
+
 // Every function of a building consumes and produces in the same two columns, so they are
 // labelled once for all of them, above the first function.
 export function createColumnHeaders(): HTMLElement {
@@ -53,7 +62,9 @@ export function createColumnHeaders(): HTMLElement {
 // A function of a building on the map which runs is marked as working where a starved one is marked
 // as starved, so every function tells whether it runs. A function drawing on the pool which is done
 // no times over neither runs nor is starved, so it is marked as inactive.
-export function createFunctionDisplay({ buildingFunction, outputAmounts, pollution, pool, starved, missingInputs, disabled, pointAtResources, collapsible, markRunning }: {
+// The functions grouped under a function are shown under what it consumes and produces, each grayed
+// out on its own when stopped, and the function is marked as starved when any of them is.
+export function createFunctionDisplay({ buildingFunction, outputAmounts, pollution, pool, starved, missingInputs, disabled, pointAtResources, collapsible, markRunning, groupedFunctions }: {
   buildingFunction: BuildingFunction,
   outputAmounts?: ResourceThroughput[],
   pollution?: number,
@@ -64,15 +75,10 @@ export function createFunctionDisplay({ buildingFunction, outputAmounts, polluti
   pointAtResources?: boolean,
   collapsible?: FunctionCollapsing,
   markRunning?: boolean,
+  groupedFunctions?: GroupedFunction[],
 }): HTMLElement {
   const functionBlock = document.createElement("div");
   functionBlock.className = "bf-function-block";
-  const stopped = (starved ?? false) || (disabled ?? false);
-  // A function drawing on the pool which is done no times over does nothing, so it is grayed out
-  // like a stopped one, without being marked as starved.
-  if (stopped || pool?.multiplier === 0) {
-    functionBlock.classList.add("bf-function-inactive");
-  }
 
   // A collapsible function shows only its header row until it is expanded, so the header row is
   // there even for a function without a name, as high as if it had one.
@@ -81,7 +87,8 @@ export function createFunctionDisplay({ buildingFunction, outputAmounts, polluti
     functionBlock.classList.toggle("bf-function-collapsed", !collapsible.expanded);
   }
 
-  const runningMark = findRunningMark(starved ?? false, disabled ?? false, pool, markRunning ?? false);
+  const groupStarved = (starved ?? false) || (groupedFunctions ?? []).some(groupedFunction => groupedFunction.starved);
+  const runningMark = findRunningMark(groupStarved, disabled ?? false, pool, markRunning ?? false);
 
   if (buildingFunction.name || runningMark || pool || collapsible) {
     const functionHeader = createFunctionHeader(buildingFunction.name, runningMark, pool, collapsible !== undefined);
@@ -89,14 +96,18 @@ export function createFunctionDisplay({ buildingFunction, outputAmounts, polluti
     functionBlock.appendChild(functionHeader);
   }
 
-  const functionDisplay = document.createElement("div");
-  functionDisplay.className = "bf-function";
-  functionBlock.appendChild(functionDisplay);
-
-  const multiplier = pool?.multiplier ?? 1;
-  functionDisplay.appendChild(createInputsTable(buildingFunction.inputs, multiplier, pointAtResources ?? false, missingInputs ?? []));
-
-  functionDisplay.appendChild(createOutputColumn(buildingFunction.outputs, outputAmounts, pollution ?? 0, multiplier, pointAtResources ?? false));
+  // A function drawing on the pool which is done no times over does nothing, so it is grayed out
+  // like a stopped one, without being marked as starved.
+  functionBlock.appendChild(createInputsAndOutputs(
+    { buildingFunction, outputAmounts, starved, missingInputs },
+    pollution ?? 0,
+    pool?.multiplier ?? 1,
+    (disabled ?? false) || pool?.multiplier === 0,
+    pointAtResources ?? false,
+  ));
+  for (const groupedFunction of groupedFunctions ?? []) {
+    functionBlock.appendChild(createInputsAndOutputs(groupedFunction, pollution ?? 0, 1, disabled ?? false, pointAtResources ?? false));
+  }
 
   return functionBlock;
 }
@@ -109,6 +120,18 @@ function toggleOnHeaderClick(functionBlock: HTMLElement, functionHeader: HTMLEle
     const expanded = !functionBlock.classList.toggle("bf-function-collapsed");
     collapsible.onExpandedChange(expanded);
   });
+}
+
+// A stopped function consumes and produces nothing, so it is grayed out.
+function createInputsAndOutputs({ buildingFunction, outputAmounts, starved, missingInputs }: GroupedFunction, pollution: number, multiplier: number, inactive: boolean, pointAtResources: boolean): HTMLElement {
+  const functionDisplay = document.createElement("div");
+  functionDisplay.className = "bf-function";
+  if (inactive || (starved ?? false)) functionDisplay.classList.add("bf-function-inactive");
+
+  functionDisplay.appendChild(createInputsTable(buildingFunction.inputs, multiplier, pointAtResources, missingInputs ?? []));
+  functionDisplay.appendChild(createOutputColumn(buildingFunction.outputs, outputAmounts, pollution, multiplier, pointAtResources));
+
+  return functionDisplay;
 }
 
 // The Construction a building takes in for its size is shown below its functions, set off from them

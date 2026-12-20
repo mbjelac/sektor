@@ -9,6 +9,7 @@ import { BuildingFunctionState, BuildingLocation } from "../Sektor";
 import { POLLUTION_PROPERTY, isAffectedByPollution, pollutedLocationProperties } from "../pollution";
 import { propertyDefinitions } from "../../properties";
 import { formatNumber } from "../../formatNumber";
+import { groupFunctionIndexes } from "./functionGroups";
 
 let panelEl: HTMLElement | null = null;
 let panelLocation: BuildingLocation | null = null;
@@ -162,9 +163,16 @@ export function showBuildingPanel({ name, code, modifier, buildingFunctions, unu
     panelEl.appendChild(createUsedPoolRow(usedPool, poolSize));
   }
 
+  // The unnamed functions grouped under a named one are shown as part of it, so the panel shows a
+  // block for every group, by the index of the function it is shown under.
+  const functionGroups = groupFunctionIndexes(buildingFunctions.map(buildingFunctionState => ({
+    name: buildingFunctionState.buildingFunction.name,
+    multiplier: buildingFunctionState.multiplier,
+  })));
+
   // The one function of a building is in plain sight however much it consumes and produces, so only
   // the functions of a building with several of them can be collapsed to their header rows.
-  const functionsCollapsible = buildingFunctions.length > 1;
+  const functionsCollapsible = functionGroups.length > 1;
 
   // The functions are laid out together, so that whether each is working, starved or inactive is
   // marked one under another, past the longest name of them.
@@ -176,7 +184,8 @@ export function showBuildingPanel({ name, code, modifier, buildingFunctions, unu
     functionsSection.classList.add("bp-functions-unnamed");
   }
 
-  buildingFunctions.forEach((buildingFunctionState, functionIndex) => {
+  for (const [functionIndex, ...groupedFunctionIndexes] of functionGroups) {
+    const buildingFunctionState = buildingFunctions[functionIndex];
     const functionBlock = createFunctionDisplay({
       buildingFunction: buildingFunctionState.buildingFunction,
       outputAmounts: buildingFunctionState.outputAmounts,
@@ -200,10 +209,11 @@ export function showBuildingPanel({ name, code, modifier, buildingFunctions, unu
           onExpandedChange: expanded => setFunctionExpanded(functionIndex, expanded),
         }
         : undefined,
+      groupedFunctions: groupedFunctionIndexes.map(groupedFunctionIndex => buildingFunctions[groupedFunctionIndex]),
     });
     functionBlock.dataset.functionIndex = String(functionIndex);
     functionsSection.appendChild(functionBlock);
-  });
+  }
 
   if (buildingFunctions.length > 0) {
     panelEl.appendChild(functionsSection);

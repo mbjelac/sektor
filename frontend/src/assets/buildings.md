@@ -39,7 +39,7 @@ Sewage 6
 
 ## Function
 
-Name: Health
+Name: Other Essentials
 
 HealthPhysical 3
 ->
@@ -58,8 +58,6 @@ Togetherness 3
 Hapiness 1
 
 ## Function
-
-Name: Childcare
 
 Childcare 2
 ->

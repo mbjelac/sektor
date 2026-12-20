@@ -655,6 +655,14 @@ body > main {
     align-self: stretch;
 }
 
+/* The functions grouped under a function are set off from it, and from one another, by a dashed
+   line, fainter than the one between functions. */
+.bf-function + .bf-function {
+    border-top: 1px dashed #444;
+    margin-top: 4px;
+    padding-top: 4px;
+}
+
 /* The inputs are set off from the outputs by a line in the color of the panel's border. */
 .bf-column-headers > :first-child,
 .bf-function > :first-child {
