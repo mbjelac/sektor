@@ -3,6 +3,7 @@ import { getSektorSummary, SektorSummary } from "../list/sektorSummary";
 import { getNegativeTradableResources, getPositiveTradableResources } from "../resources";
 import { getAvailableBuildings } from "../sektor/buildings/availableBuildings";
 import { BuildingDefinition } from "../sektor/buildings/parseBuildingDefinitions";
+import { HapinessShortage } from "../sektor/Sektor";
 import { pointsToLevelAbove } from "../playerLevel";
 import { scoreOfPlayer } from "./currentPlayerScore";
 import { levelOf } from "./reachLevel";
@@ -18,8 +19,10 @@ export interface ScoreAnalysis {
   directions: ScoreDirection[];
 }
 
-// Worked out from every sektor of the planet as it stands stored, as the score itself is.
-export function currentScoreAnalysis(playerName: string): ScoreAnalysis {
+// Worked out from every sektor of the planet as it stands stored, as the score itself is. Hapiness is
+// made of local resources, which are seen to in one sektor at a time, so what to see to for more of it
+// is told only of the sektor the player is building in, if any.
+export function currentScoreAnalysis(playerName: string, hapinessShortages: HapinessShortage[]): ScoreAnalysis {
   const sektors = getSektorList();
   const sektorSummaries = sektors.map(sektor => getSektorSummary(sektor.id));
   const score = scoreOfPlayer(playerName, sektors, sektorSummaries)!;
@@ -29,15 +32,17 @@ export function currentScoreAnalysis(playerName: string): ScoreAnalysis {
     score,
     level,
     pointsToLevelAbove: pointsToLevelAbove(level, score),
-    directions: scoreDirectionsOf(playerName, sektors, sektorSummaries),
+    directions: scoreDirectionsOf(playerName, sektors, sektorSummaries, hapinessShortages),
   };
 }
 
-// Where the summaries of the sektors are at hand already, they are not worked out again.
+// Where the summaries of the sektors are at hand already, they are not worked out again. What the
+// habitats go without is that of the sektor the player is building in, if any.
 export function scoreDirectionsOf(
   playerName: string,
   sektors: SektorListItem[],
   sektorSummaries: SektorSummary[],
+  hapinessShortages: HapinessShortage[],
 ): ScoreDirection[] {
   return scoreDirections(
     playerName,
@@ -45,6 +50,7 @@ export function scoreDirectionsOf(
     { positiveResourceNames: getPositiveTradableResources(), negativeResourceNames: getNegativeTradableResources() },
     SCORE_PARAMETERS,
     availableResourcesOf(getAvailableBuildings(playerName)),
+    hapinessShortages,
   );
 }
 

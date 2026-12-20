@@ -152,66 +152,15 @@ describe("possible hapiness", () => {
   });
 });
 
-describe("habitat shortages", () => {
-  it("names what a habitat left without its Cheer is going without", () => {
-    const sektor = sektorWithBuildings([{ type: "Habitat", location: { x: 0, y: 0 } }]);
-
-    expect(sektor.getSektorState().habitatShortages).toEqual(["Cheer"]);
-  });
-
-  it("names nothing while every habitat is given all it asks for", () => {
-    const sektor = sektorWithBuildings([
-      { type: "CheerWorks", location: { x: 0, y: 0 } },
-      { type: "Habitat", location: { x: 1, y: 0 } },
-    ]);
-
-    expect(sektor.getSektorState().habitatShortages).toEqual([]);
-  });
-
-  // Only the habitats are complained of: a workshop going without says nothing of how happy
-  // anybody is.
-  it("names nothing of what a building which is no habitat goes without", () => {
-    const sektor = sektorWithBuildings([{ type: "CheerWorkshop", location: { x: 0, y: 0 } }]);
-
-    expect(sektor.getSektorState().habitatShortages).toEqual([]);
-  });
-
-  // Each thing the habitats are short of is named once, however many of them are going without it.
-  it("names a resource once however many habitats are going without it", () => {
-    const sektor = sektorWithBuildings([
-      { type: "Habitat", location: { x: 0, y: 0 } },
-      { type: "Habitat", location: { x: 1, y: 0 } },
-      { type: "Habitat", location: { x: 2, y: 0 } },
-    ]);
-
-    expect(sektor.getSektorState().habitatShortages).toEqual(["Cheer"]);
-  });
-
-  it("names everything the habitats are going without, in the order of their names", () => {
-    const sektor = sektorWithBuildings([
-      { type: "Habitat", location: { x: 0, y: 0 } },
-      { type: "Almshouse", location: { x: 1, y: 0 } },
-    ]);
-
-    expect(sektor.getSektorState().habitatShortages).toEqual(["Bread", "Cheer"]);
-  });
-});
-
 describe("building shortages", () => {
-  // The workshop is no habitat, so what it goes without is no complaint of its people.
+  // The workshop goes without Cheer and the almshouse, a habitat, without Bread, which is not named.
   it("names what a building which is no habitat goes without, and nothing a habitat goes without", () => {
     const sektor = sektorWithBuildings([
       { type: "CheerWorkshop", location: { x: 0, y: 0 } },
-      { type: "Habitat", location: { x: 2, y: 0 } },
+      { type: "Almshouse", location: { x: 2, y: 0 } },
     ]);
 
-    expect({
-      buildingShortages: sektor.getSektorState().buildingShortages,
-      habitatShortages: sektor.getSektorState().habitatShortages,
-    }).toEqual({
-      buildingShortages: ["Cheer"],
-      habitatShortages: ["Cheer"],
-    });
+    expect(sektor.getSektorState().buildingShortages).toEqual(["Cheer"]);
   });
 
   it("names nothing while every building is given all it asks for", () => {
@@ -226,8 +175,8 @@ describe("building shortages", () => {
 
 describe("buildings going without", () => {
   // The SmallCheerWorks gives Cheer enough for the habitat beside it only; the habitat farther away
-  // and the workshop go without.
-  it("tells where the habitats, and the other buildings, going without the resource stand", () => {
+  // goes without too, but only the workshop is told of.
+  it("tells where the buildings which are no habitats going without the resource stand", () => {
     const sektor = sektorWithBuildings([
       { type: "SmallCheerWorks", location: { x: 0, y: 0 } },
       { type: "Habitat", location: { x: 1, y: 0 } },
@@ -236,13 +185,41 @@ describe("buildings going without", () => {
     ]);
 
     expect({
-      habitatsWithoutCheer: sektor.findBuildingsGoingWithout("Cheer", true),
-      otherBuildingsWithoutCheer: sektor.findBuildingsGoingWithout("Cheer", false),
-      habitatsWithoutBread: sektor.findBuildingsGoingWithout("Bread", true),
+      withoutCheer: sektor.findBuildingsGoingWithout("Cheer"),
+      withoutBread: sektor.findBuildingsGoingWithout("Bread"),
     }).toEqual({
-      habitatsWithoutCheer: [{ x: 4, y: 0 }],
-      otherBuildingsWithoutCheer: [{ x: 5, y: 0 }],
-      habitatsWithoutBread: [],
+      withoutCheer: [{ x: 5, y: 0 }],
+      withoutBread: [],
     });
+  });
+});
+
+describe("hapiness shortages", () => {
+  // A habitat makes 5 Hapiness of 2 Cheer, an almshouse 2 of 1 Bread.
+  it("tells what the habitats are going without and how much Hapiness a unit more of it would make", () => {
+    const sektor = sektorWithBuildings([
+      { type: "Habitat", location: { x: 0, y: 0 } },
+      { type: "Almshouse", location: { x: 1, y: 0 } },
+    ]);
+
+    expect(sektor.findHapinessShortages()).toEqual([
+      { resourceName: "Bread", hapinessPerUnit: 2 },
+      { resourceName: "Cheer", hapinessPerUnit: 2.5 },
+    ]);
+  });
+
+  it("tells nothing while every habitat is given all it asks for", () => {
+    const sektor = sektorWithBuildings([
+      { type: "CheerWorks", location: { x: 0, y: 0 } },
+      { type: "Habitat", location: { x: 1, y: 0 } },
+    ]);
+
+    expect(sektor.findHapinessShortages()).toEqual([]);
+  });
+
+  it("tells nothing of what a building which is no habitat goes without", () => {
+    const sektor = sektorWithBuildings([{ type: "CheerWorkshop", location: { x: 0, y: 0 } }]);
+
+    expect(sektor.findHapinessShortages()).toEqual([]);
   });
 });

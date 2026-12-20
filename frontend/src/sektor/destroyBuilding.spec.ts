@@ -97,7 +97,6 @@ describe("destroyBuilding", () => {
       hapiness: 0,
       possibleHapiness: 0,
       ecosystemSupport: 0,
-      habitatShortages: [],
       buildingShortages: [],
       starvedFunctions: [],
       disabledBuildings: [],

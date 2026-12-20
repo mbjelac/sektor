@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { ScoredSektor, ScoreParameters, TradableResources } from "./playerScore";
 import { AvailableResources, directionWording, scoreDirections, ScoreDirection } from "./scoreDirections";
+import { HapinessShortage } from "../sektor/Sektor";
 
 const tradableResources: TradableResources = {
   positiveResourceNames: ["Gold"],
@@ -29,8 +30,12 @@ function sektorOf(owner: string | null, sektor: Partial<ScoredSektor>): ScoredSe
   return { owner, imports: [], exports: [], ecosystemSupport: 0, population: 0, hapiness: 0, ...sektor };
 }
 
-function directionsOfAda(sektors: ScoredSektor[], availableResources: AvailableResources = everyResourceAvailable): ScoreDirection[] {
-  return scoreDirections("Ada", sektors, tradableResources, scoreParameters, availableResources);
+function directionsOfAda(
+  sektors: ScoredSektor[],
+  availableResources: AvailableResources = everyResourceAvailable,
+  hapinessShortages: HapinessShortage[] = [],
+): ScoreDirection[] {
+  return scoreDirections("Ada", sektors, tradableResources, scoreParameters, availableResources, hapinessShortages);
 }
 
 describe("scoreDirections", () => {
@@ -81,11 +86,30 @@ describe("scoreDirections", () => {
     ], noResourceAvailable)).toEqual([]);
   });
 
-  it("ranks increasing population and hapiness by the points they bring, most first", () => {
+  it("ranks increasing population and what the habitats go without by the points they bring, most first", () => {
+    expect(directionsOfAda([
+      sektorOf("Ada", { population: 4, hapiness: 1 }),
+    ], everyResourceAvailable, [{ resourceName: "Cheer", hapinessPerUnit: 1 }])).toEqual([
+      { kind: "hapinessInput", resourceName: "Cheer", points: Math.sqrt(8) - 2 },
+      { kind: "population", points: Math.sqrt(5) - 2 },
+    ]);
+  });
+
+  it("is increasing only that of what the habitats go without which would make the most Hapiness", () => {
+    expect(directionsOfAda([
+      sektorOf("Ada", { population: 4 }),
+    ], noResourceAvailable, [
+      { resourceName: "Bread", hapinessPerUnit: 1 },
+      { resourceName: "Cheer", hapinessPerUnit: 2 },
+    ]).filter(direction => direction.kind === "hapinessInput")).toEqual([
+      { kind: "hapinessInput", resourceName: "Cheer", points: Math.sqrt(8) },
+    ]);
+  });
+
+  it("is no increasing hapiness where the habitats go without nothing", () => {
     expect(directionsOfAda([
       sektorOf("Ada", { population: 4, hapiness: 1 }),
     ])).toEqual([
-      { kind: "happiness", points: Math.sqrt(8) - 2 },
       { kind: "population", points: Math.sqrt(5) - 2 },
     ]);
   });
@@ -103,12 +127,12 @@ describe("directionWording", () => {
       { kind: "claimSektor" },
       { kind: "trade", change: "Decrease", flow: "import", resourceName: "Gold", points: 1 },
       { kind: "population", points: 1 },
-      { kind: "happiness", points: 1 },
+      { kind: "hapinessInput", resourceName: "Cheer", points: 1 },
     ] as ScoreDirection[]).map(directionWording)).toEqual([
       { advice: "Claim a sektor.", resourceName: null },
       { advice: "Decrease import of", resourceName: "Gold" },
       { advice: "Increase population", resourceName: null },
-      { advice: "Increase", resourceName: "Hapiness" },
+      { advice: "Increase", resourceName: "Cheer" },
     ]);
   });
 });

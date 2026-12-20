@@ -2625,8 +2625,7 @@ test("puts the message it has just changed at the top of the stack", async ({ pa
 
   expect(await page.locator(".message").evaluateAll(messages => messages.map(message => message.id)))
     .toEqual([
-      "direction-message-Increase-Hapiness",
-      "habitat-shortage-message-Care",
+      "direction-message-Increase-Care",
       "mandate-message-1",
       "direction-message-Decrease-import-of-Water",
       "direction-message-Decrease-import-of-Ore",
@@ -2653,7 +2652,6 @@ test("flashes a message with something new to say", async ({ page }) => {
     { flashing: true, animation: "message-flash", seconds: "1s", times: "2" },
     { flashing: true, animation: "message-flash", seconds: "1s", times: "2" },
     { flashing: true, animation: "message-flash", seconds: "1s", times: "2" },
-    { flashing: true, animation: "message-flash", seconds: "1s", times: "2" },
   ]);
 });
 
@@ -2667,7 +2665,7 @@ test("names every resource of a message as a thing of its own", async ({ page })
 
   await placeBuilding(page, "TestHabitat");
 
-  expect(await page.locator("#habitat-shortage-message-Care .message-resource")
+  expect(await page.locator("#direction-message-Increase-Care .message-resource")
     .evaluateAll(resources => resources.map(resource => resource.textContent)))
     .toEqual(["Care 🩺"]);
 });
@@ -2796,21 +2794,23 @@ test("warns of what the sektor's buildings other than habitats are going without
     .toHaveText("⚠️ Some buildings are short of Care 🩺");
 });
 
-// A habitat left without what its people need makes them complain, and they complain of the thing
-// itself rather than of something being amiss, so the player knows what to see to.
-test("complains of what the sektor's habitats are going without", async ({ page }) => {
+// What a habitat goes without is told as the direction to increase it, not complained of.
+test("tells what the sektor's habitats are going without only as a direction", async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem("sektors", JSON.stringify([{ id: "Alpha", name: "Alpha", owner: "Tester" }])));
+  await page.goto("/sektor.html?id=Alpha&test=true");
   await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
 
   await placeHub(page);
 
   await placeBuilding(page, "TestHabitat");
 
-  await expect(page.locator('[id^="habitat-shortage-message-"]'))
-    .toHaveText("ℹ️ Citizens are complaining about shortage of Care 🩺");
+  expect(await page.locator(".message").evaluateAll(messages => messages.map(message => message.textContent)))
+    .toEqual(["ℹ️ Increase Care 🩺"]);
 });
 
-// The habitat and the clinic both go without Care, which nothing in the sektor makes. Their warning
-// signs are shown only while the Care of the message telling of them is pointed at.
+// The habitat and the clinic both go without Care, which nothing in the sektor makes. The clinic's
+// warning sign is shown only while the Care of the message telling of it is pointed at; the habitat's
+// is not, as no message of a shortage tells of habitats.
 test("shows the warning signs of the buildings going without the resource of a shortage message while it is pointed at", async ({ page }) => {
   await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
   await placeHub(page);
@@ -2819,7 +2819,7 @@ test("shows the warning signs of the buildings going without the resource of a s
   await deselectEverything(page);
 
   const shownWarningSigns: Record<string, number> = { "nothing pointed at": await page.locator(".warning-sign").count() };
-  for (const messageId of ["habitat-shortage-message-Care", "building-shortage-message-Care"]) {
+  for (const messageId of ["building-shortage-message-Care"]) {
     await page.locator(`#${messageId} .message-resource`).hover();
     await page.waitForTimeout(100);
     shownWarningSigns[messageId] = await page.locator(".warning-sign").count();
@@ -2830,45 +2830,9 @@ test("shows the warning signs of the buildings going without the resource of a s
 
   expect(shownWarningSigns).toEqual({
     "nothing pointed at": 0,
-    "habitat-shortage-message-Care": 1,
     "building-shortage-message-Care": 1,
     "pointed away": 0,
   });
-});
-
-test("shows the warning sign of the habitat going without the resource complained of", async ({ page }) => {
-  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
-  await placeHub(page);
-  await placeBuilding(page, "TestHabitat");
-  await deselectEverything(page);
-
-  await page.locator('[id^="habitat-shortage-message-"] .message-resource').hover();
-  await page.waitForTimeout(200);
-
-  await expectMapScreenshot(page, "habitat-shortage-warning-sign", MIDDLE_OF_MAP);
-});
-
-// A shortage seen to is no longer complained of.
-test("stops complaining once the habitat is given what it was going without", async ({ page }) => {
-  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
-  const canvas = page.locator("#canvas-container > canvas");
-  const canvasBox = await canvas.boundingBox();
-  await placeHub(page);
-  await placeBuildingAt(page, "TestHabitat", { x: canvasBox!.width / 2 + 60, y: canvasBox!.height / 2 - 20 });
-
-  await placeBuildingAt(page, "TestCarer", { x: canvasBox!.width / 2 - 60, y: canvasBox!.height / 2 - 20 });
-
-  await expect(page.locator('[id^="habitat-shortage-message-"]')).toHaveCount(0);
-});
-
-test("complains of nothing in a sektor with no habitat", async ({ page }) => {
-  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
-
-  await placeHub(page);
-
-  await placeBuilding(page, "TestProcessor");
-
-  await expect(page.locator('[id^="habitat-shortage-message-"]')).toHaveCount(0);
 });
 
 // A message says which kind it is before it says anything else: what is worth knowing is told, what
@@ -2890,8 +2854,7 @@ test("tells what is worth knowing apart from what the player is warned of", asyn
     kind: message.className.replace("message ", "").replace(" message-flashing", ""),
     saidFirst: message.textContent!.slice(0, 2).trim(),
   })))).toEqual([
-    { id: "direction-message-Increase-Hapiness", kind: "message-direction", saidFirst: "ℹ️" },
-    { id: "habitat-shortage-message-Care", kind: "message-information", saidFirst: "ℹ️" },
+    { id: "direction-message-Increase-Care", kind: "message-direction", saidFirst: "ℹ️" },
     { id: "pollution-message", kind: "message-warning", saidFirst: "⚠️" },
     { id: "direction-message-Decrease-import-of-Energy", kind: "message-direction", saidFirst: "ℹ️" },
     { id: "mandate-message-1", kind: "message-mandate", saidFirst: "1" },
@@ -2941,7 +2904,7 @@ test("puts a collapse button on the top-most of several messages", async ({ page
     afterBuilding: await getMessageIdsWithCollapseButton(page),
   }).toEqual({
     beforeBuilding: ["mandate-message-1"],
-    afterBuilding: ["direction-message-Increase-Hapiness"],
+    afterBuilding: ["direction-message-Increase-Care"],
   });
 });
 
@@ -2972,8 +2935,7 @@ test("hides all but the top-most message when the collapse button is clicked", a
     id: message.id,
     shown: getComputedStyle(message).display !== "none",
   })))).toEqual([
-    { id: "direction-message-Increase-Hapiness", shown: true },
-    { id: "habitat-shortage-message-Care", shown: false },
+    { id: "direction-message-Increase-Care", shown: true },
     { id: "mandate-message-1", shown: false },
     { id: "direction-message-Decrease-import-of-Water", shown: false },
     { id: "direction-message-Decrease-import-of-Ore", shown: false },
@@ -3012,8 +2974,7 @@ test("shows and flashes a message which changes while the messages are collapsed
     shown: getComputedStyle(message).display !== "none",
     flashing: message.classList.contains("message-flashing"),
   })))).toEqual([
-    { id: "direction-message-Increase-Hapiness", shown: true, flashing: true },
-    { id: "habitat-shortage-message-Care", shown: false, flashing: true },
+    { id: "direction-message-Increase-Care", shown: true, flashing: true },
     { id: "pollution-message", shown: false, flashing: true },
     { id: "direction-message-Decrease-import-of-Energy", shown: false, flashing: true },
     { id: "mandate-message-1", shown: false, flashing: true },
@@ -3053,7 +3014,7 @@ test("puts an expand button on the message left standing once the messages are c
 
   expect(await getShownToggleButtons(page)).toEqual({
     collapse: [],
-    expand: ["direction-message-Increase-Hapiness"],
+    expand: ["direction-message-Increase-Care"],
   });
 });
 
@@ -3091,14 +3052,13 @@ test("shows all messages again when the expand button is clicked", async ({ page
     toggleButtons: await getShownToggleButtons(page),
   }).toEqual({
     shownMessages: [
-      { id: "direction-message-Increase-Hapiness", shown: true },
-      { id: "habitat-shortage-message-Care", shown: true },
+      { id: "direction-message-Increase-Care", shown: true },
       { id: "mandate-message-1", shown: true },
       { id: "direction-message-Decrease-import-of-Water", shown: true },
       { id: "direction-message-Decrease-import-of-Ore", shown: true },
     ],
     toggleButtons: {
-      collapse: ["direction-message-Increase-Hapiness"],
+      collapse: ["direction-message-Increase-Care"],
       expand: [],
     },
   });
@@ -3146,5 +3106,5 @@ test("tells on the expand button how many messages are collapsed", async ({ page
   await page.locator("#messages-collapse-button").click();
 
   expect(await page.locator("#messages-expand-button")
-    .evaluate(button => getComputedStyle(button, "::after").content)).toEqual('"5"');
+    .evaluate(button => getComputedStyle(button, "::after").content)).toEqual('"4"');
 });

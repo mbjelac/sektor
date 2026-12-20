@@ -43,9 +43,9 @@ Counseling (HealthMental)
     - mark starvation warning next to name if any of the functions grouped under it are starved
         - otherwise mark it as Working
 
-#2 Clarify hapiness messages
-- in score analysis calculation (see plan 79) calculate which Hapiness-producing input can be raised for most points
+#2 [done] Clarify hapiness messages
+- [done] in score analysis calculation (see plan 79) calculate which Hapiness-producing input can be raised for most points
     - add it to directions
         - example: "Increase Culture"
-- remove "Citizens are complaining about shortage of ..." messages (together with logic determining whether they appear)
+- [done] remove "Citizens are complaining about shortage of ..." messages (together with logic determining whether they appear)
     - directions now replace them

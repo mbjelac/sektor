@@ -150,23 +150,54 @@ async function storeUnhappyHabitat(page: Page) {
   await storeSektorWithBuildings(page, "Alpha", ["TestHabitat"]);
 }
 
-test("directs a player whose people are unhappy to increase Hapiness", async ({ page }) => {
-  await storeUnhappyHabitat(page);
-  await page.goto("/?test=true");
+// The player's Alpha is opened on the map, where a habitat is put up without the Care it needs. Care is
+// local, so the stored sektor would not be short of it out of test mode, which knows no such resource,
+// and in test mode the stored sektor is not loaded, so the habitat is put up on the map instead.
+async function openAlphaWithUnhappyHabitat(page: Page) {
+  await page.evaluate(currentPlayer => {
+    localStorage.setItem("sektors", JSON.stringify([{ id: "Alpha", name: "Alpha", owner: currentPlayer }]));
+  }, CURRENT_PLAYER);
+  await page.goto("/sektor.html?id=Alpha&test=true");
+  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
+  await placeHabitat(page);
+}
+
+async function placeHabitat(page: Page) {
+  await page.locator('.building-item[data-building-name="TestHabitat"]').click();
+  const canvas = page.locator("#canvas-container > canvas");
+  const canvasBox = await canvas.boundingBox();
+  await canvas.click({ position: { x: canvasBox!.width / 2, y: canvasBox!.height / 2 } });
+  await page.waitForTimeout(200);
+}
+
+// Care is local, so it is seen to in the sektor being built in, which is where the player is directed
+// to increase it.
+test("directs a player whose people are unhappy to increase what their habitats go without on the map", async ({ page }) => {
+  await openAlphaWithUnhappyHabitat(page);
 
   await page.locator("#player-score").click();
 
-  expect(await getDirectionTexts(page)).toEqual(["Increase 😊Hapiness"]);
+  expect(await getDirectionTexts(page)).toEqual(["Increase 🩺Care"]);
 });
 
-test("highlights Hapiness of a direction pointed at", async ({ page }) => {
+// Away from the map no sektor is being built in, so there is nothing to direct the player to see to in
+// one.
+test("directs a player whose people are unhappy to nothing for their Hapiness on the list of sektors", async ({ page }) => {
   await storeUnhappyHabitat(page);
   await page.goto("/?test=true");
 
   await page.locator("#player-score").click();
-  await page.locator(".score-analysis-resource", { hasText: "Hapiness" }).hover();
 
-  await expect(page.locator("#score-analysis-panel")).toHaveScreenshot("score-analysis-hapiness-hovered.png", { maxDiffPixelRatio: 0 });
+  await expect(page.locator(".score-analysis-no-directions")).toHaveText("No directions to take!");
+});
+
+test("highlights the resource the habitats go without of a direction pointed at", async ({ page }) => {
+  await openAlphaWithUnhappyHabitat(page);
+
+  await page.locator("#player-score").click();
+  await page.locator(".score-analysis-resource", { hasText: "Care" }).hover();
+
+  await expect(page.locator("#score-analysis-panel")).toHaveScreenshot("score-analysis-hapiness-input-hovered.png", { maxDiffPixelRatio: 0 });
 });
 
 test("directs a player without sektors to claim one", async ({ page }) => {
@@ -188,20 +219,24 @@ test("tells a player with sektors whom no change would bring points that there a
   await expect(page.locator(".score-analysis-no-directions")).toHaveText("No directions to take!");
 });
 
-// The player's Alpha brings in Energy, Food & Water and sends out Ore & Work, and its people are
-// unhappy, which is more directions to take than the map tells of.
-async function storeSektorWithManyDirections(page: Page) {
+// The player's Beta brings in Energy, Food & Water and sends out Ore & Work, and the habitat put up on
+// their Alpha goes without Care, which is more directions to take than the map tells of.
+async function openSektorWithManyDirections(page: Page) {
   await page.evaluate(currentPlayer => {
-    localStorage.setItem("sektors", JSON.stringify([{ id: "Alpha", name: "Alpha", owner: currentPlayer }]));
+    localStorage.setItem("sektors", JSON.stringify([
+      { id: "Alpha", name: "Alpha", owner: currentPlayer },
+      { id: "Beta", name: "Beta", owner: currentPlayer },
+    ]));
   }, CURRENT_PLAYER);
-  await storeSektorWithBuildings(page, "Alpha", ["TestMine", "TestHouse", "TestHabitat"], 6);
+  await storeSektorWithBuildings(page, "Beta", ["TestMine", "TestHouse"], 6);
+  await page.goto("/sektor.html?id=Alpha&test=true");
+  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
+  await placeHabitat(page);
 }
 
 // Only the 3 best of all the directions in the score analysis are told on the map, the best on top.
 test("tells the 3 directions bringing the most points as messages on the map", async ({ page }) => {
-  await storeSektorWithManyDirections(page);
-  await page.goto("/sektor.html?id=Alpha&test=true");
-  await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
+  await openSektorWithManyDirections(page);
   await page.locator("#player-score").click();
 
   expect({
@@ -209,14 +244,14 @@ test("tells the 3 directions bringing the most points as messages on the map", a
     messages: await page.locator('[id^="direction-message-"]').allTextContents(),
   }).toEqual({
     directions: [
-      "Increase 😊Hapiness",
+      "Increase 🩺Care",
       "Decrease import of ⚡Energy",
       "Decrease export of 🛠️Work",
       "Decrease import of 🥕Food",
       "Decrease import of 💧Water",
     ],
     messages: [
-      "ℹ️ Increase Hapiness 😊",
+      "ℹ️ Increase Care 🩺",
       "ℹ️ Decrease import of Energy ⚡",
       "ℹ️ Decrease export of Work 🛠️",
     ],

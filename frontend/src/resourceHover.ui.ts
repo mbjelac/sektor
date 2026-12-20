@@ -3,15 +3,13 @@
 // marks the buildings the same way whichever it was, so all say it the same way. Pointed at in the
 // building panel, the resource is told as being pointed at from there, as the map then leaves out
 // the building whose panel it is. Pointed at in a message of a shortage, the resource is told as
-// being pointed at from there, and whether the shortage is of habitats or of other buildings, as the
-// map then also shows the warning signs of the buildings going without it.
+// being pointed at from there, as the map then also shows the warning signs of the buildings going
+// without it.
 export interface ResourcePointing {
   resourceName: string;
   fromBuildingPanel: boolean;
-  shortageOf: Shortage | null;
+  fromShortageMessage: boolean;
 }
-
-export type Shortage = "habitats" | "otherBuildings";
 
 let resourceHoverCallback: ((resourcePointing: ResourcePointing | null) => void) | null = null;
 
@@ -25,8 +23,8 @@ export function pointAtResourceWhileHovered(
   element: HTMLElement,
   resourceName: string,
   fromBuildingPanel = false,
-  shortageOf: Shortage | null = null,
+  fromShortageMessage = false,
 ) {
-  element.addEventListener("mouseenter", () => resourceHoverCallback?.({ resourceName, fromBuildingPanel, shortageOf }));
+  element.addEventListener("mouseenter", () => resourceHoverCallback?.({ resourceName, fromBuildingPanel, fromShortageMessage }));
   element.addEventListener("mouseleave", () => resourceHoverCallback?.(null));
 }

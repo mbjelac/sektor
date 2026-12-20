@@ -5,12 +5,21 @@ import { getResourceIcon } from "../resources";
 import { pointAtResourceWhileHovered } from "../resourceHover.ui";
 import { currentScoreAnalysis, ScoreAnalysis } from "./currentScoreAnalysis";
 import { directionWording, ScoreDirection } from "./scoreDirections";
+import { HapinessShortage } from "../sektor/Sektor";
 
 const PANEL_ID = "score-analysis-panel";
 
 // What shows the panel, the player's score, shows and hides it by itself, so a click on it is not one
 // outside the panel.
 const TOGGLE_SELECTOR = "#player-score";
+
+// What the habitats of the sektor the player is building in go without. Away from the map no sektor is
+// being built in, so nothing is.
+let findHapinessShortages: () => HapinessShortage[] = () => [];
+
+export function onHapinessShortagesAsked(hapinessShortagesFinder: () => HapinessShortage[]) {
+  findHapinessShortages = hapinessShortagesFinder;
+}
 
 // The player asks where they stand by clicking their score, and is shown it as the planet's sektors
 // stand at that moment. Clicking it again puts it away. Somebody not logged in has nothing
@@ -22,7 +31,7 @@ export function toggleScoreAnalysisPanel() {
   }
   const playerName = getUsername();
   if (!playerName) return;
-  showScoreAnalysisPanel(currentScoreAnalysis(playerName));
+  showScoreAnalysisPanel(currentScoreAnalysis(playerName, findHapinessShortages()));
 }
 
 // Where the player stands and which way to go to raise their score, in the top right corner of the

@@ -36,10 +36,8 @@ export interface SektorState {
   // How much the sektor supports its ecosystem: all of the support it makes, less what it uses up.
   // It is counted whether or not the support can leave the sektor.
   ecosystemSupport: number;
-  // What the sektor's habitats are going without, which is why their people are not as happy as
-  // they could be.
-  habitatShortages: string[];
-  // What the sektor's other buildings are going without, which is why they stand idle.
+  // What the sektor's buildings other than habitats are going without, which is why they stand idle.
+  // What the habitats go without is told by findHapinessShortages.
   buildingShortages: string[];
   starvedFunctions: BuildingFunctionLocation[];
   // Buildings standing idle because the sektor cannot ship in all it would take to run them.
@@ -102,6 +100,13 @@ export interface BuildingFunctionState {
   // How many times over a function drawing on the building's pool is done. A function which does
   // not draw on it has none.
   multiplier?: number;
+}
+
+// A local resource the sektor's habitats are going without, and how much Hapiness one unit more of
+// it would make: the most of it any habitat function left without it makes of a unit.
+export interface HapinessShortage {
+  resourceName: string;
+  hapinessPerUnit: number;
 }
 
 export interface BuildingState {
@@ -272,8 +277,7 @@ export class Sektor {
         this.findThroughputValue(totalOutputs, ECOSYSTEM_SUPPORT_RESOURCE)
         - this.findThroughputValue(totalInputs, ECOSYSTEM_SUPPORT_RESOURCE)
       )),
-      habitatShortages: this.findShortages(starvedFunctions, true),
-      buildingShortages: this.findShortages(starvedFunctions, false),
+      buildingShortages: this.findShortages(starvedFunctions),
       starvedFunctions,
       disabledBuildings,
       croppedExports: findCroppedExports(uncroppedExports, exports),
@@ -371,32 +375,58 @@ export class Sektor {
     return roundToOneDecimal(possibleHapiness);
   }
 
-  // What the sektor's habitats, or its other buildings, are going without: every local resource asked
-  // for by a function of one of them which has been left starved. Only a local resource can leave
+  // What the sektor's buildings other than habitats are going without: every local resource asked for
+  // by a function of one of them which has been left starved. Only a local resource can leave
   // anything starved, as anything else short is simply brought in from outside.
-  private findShortages(starvedFunctions: BuildingFunctionLocation[], ofHabitats: boolean): string[] {
-    const shortages = new Set(this.findStarvedLocalInputs(starvedFunctions, ofHabitats).map(starvedInput => starvedInput.resourceName));
+  private findShortages(starvedFunctions: BuildingFunctionLocation[]): string[] {
+    const shortages = new Set(this.findStarvedLocalInputs(starvedFunctions).map(starvedInput => starvedInput.resourceName));
     return Array.from(shortages).sort((first, second) => first.localeCompare(second));
   }
 
-  // The habitats, or the other buildings, going without the local resource, which the message of its
+  // The buildings other than habitats going without the local resource, which the message of its
   // shortage is about, each told of once.
-  findBuildingsGoingWithout(resourceName: string, ofHabitats: boolean): BuildingLocation[] {
+  findBuildingsGoingWithout(resourceName: string): BuildingLocation[] {
     const starvedFunctions = this.findStarvedFunctions(this.findFunctionsOfBuildings(this.findDisabledBuildings()));
-    const buildingLocations = this.findStarvedLocalInputs(starvedFunctions, ofHabitats)
+    const buildingLocations = this.findStarvedLocalInputs(starvedFunctions)
       .filter(starvedInput => starvedInput.resourceName === resourceName)
       .map(starvedInput => starvedInput.buildingLocation);
     return buildingLocations.filter((location, locationIndex) =>
       buildingLocations.findIndex(otherLocation => otherLocation.x === location.x && otherLocation.y === location.y) === locationIndex);
   }
 
-  // Every local resource asked for by a starved function of a habitat, or of another building, with
+  // What the sektor's habitats are going without and could make more Hapiness of: every local input a
+  // starved habitat function making Hapiness is missing, in the order of their names.
+  findHapinessShortages(): HapinessShortage[] {
+    const disabledFunctions = this.findFunctionsOfBuildings(this.findDisabledBuildings());
+    const starvedFunctions = this.findStarvedFunctions(disabledFunctions);
+    const stoppedFunctions = [...disabledFunctions, ...starvedFunctions];
+    const hapinessPerUnitOfResource = new Map<string, number>();
+    for (const starvedFunction of starvedFunctions) {
+      const building = this.findBuildingAt(starvedFunction.buildingLocation);
+      const buildingDefinition = building && this.findBuildingDefinition(building.type);
+      if (!buildingDefinition || !isHabitat(buildingDefinition)) continue;
+      const buildingFunction = buildingDefinition.buildingFunctions[starvedFunction.functionIndex];
+      const hapiness = buildingFunction.outputs.find(output => output.name === HAPINESS_RESOURCE)?.value ?? 0;
+      if (hapiness === 0) continue;
+      const otherStoppedFunctions = this.findOtherStoppedFunctions(stoppedFunctions, starvedFunction.buildingLocation, starvedFunction.functionIndex);
+      const missingInputs = this.findMissingInputs(buildingFunction, otherStoppedFunctions);
+      for (const input of buildingFunction.inputs) {
+        if (!missingInputs.includes(input.name) || !this.localResources.includes(input.name)) continue;
+        const hapinessPerUnit = hapiness / input.value;
+        hapinessPerUnitOfResource.set(input.name, Math.max(hapinessPerUnit, hapinessPerUnitOfResource.get(input.name) ?? 0));
+      }
+    }
+    return Array.from(hapinessPerUnitOfResource, ([resourceName, hapinessPerUnit]) => ({ resourceName, hapinessPerUnit }))
+      .sort((first, second) => first.resourceName.localeCompare(second.resourceName));
+  }
+
+  // Every local resource asked for by a starved function of a building other than a habitat, with
   // where the building stands.
-  private findStarvedLocalInputs(starvedFunctions: BuildingFunctionLocation[], ofHabitats: boolean): { buildingLocation: BuildingLocation, resourceName: string }[] {
+  private findStarvedLocalInputs(starvedFunctions: BuildingFunctionLocation[]): { buildingLocation: BuildingLocation, resourceName: string }[] {
     return starvedFunctions.flatMap(starvedFunction => {
       const building = this.findBuildingAt(starvedFunction.buildingLocation);
       const buildingDefinition = building && this.findBuildingDefinition(building.type);
-      if (!buildingDefinition || isHabitat(buildingDefinition) !== ofHabitats) return [];
+      if (!buildingDefinition || isHabitat(buildingDefinition)) return [];
       return buildingDefinition.buildingFunctions[starvedFunction.functionIndex].inputs
         .filter(input => this.localResources.includes(input.name))
         .map(input => ({ buildingLocation: starvedFunction.buildingLocation, resourceName: input.name }));

@@ -1,5 +1,5 @@
 import { resourceNameText } from "./throughputDisplay.ui";
-import { pointAtResourceWhileHovered, Shortage } from "./resourceHover.ui";
+import { pointAtResourceWhileHovered } from "./resourceHover.ui";
 import { checkBadgeIcon, chevronDownIcon, chevronUpIcon, eyeIcon } from "./icons";
 import { selectProperty } from "./sektor/propertyToggler.ui";
 import { POLLUTION_PROPERTY } from "./sektor/pollution";
@@ -26,7 +26,6 @@ const MESSAGE_EMOJI: Record<MessageKind, string | null> = {
 };
 
 // One complaint to a resource, each named after the resource it complains of.
-const HABITAT_SHORTAGE_MESSAGE_ID = "habitat-shortage-message-";
 const BUILDING_SHORTAGE_MESSAGE_ID = "building-shortage-message-";
 const POLLUTION_MESSAGE_ID = "pollution-message";
 const SHOW_POLLUTION_BUTTON_ID = "show-pollution-button";
@@ -59,13 +58,11 @@ export function onWarningSignsShown(callback: (warningSigns: WarningSigns) => vo
 // changes in it. What the planet wants of anybody is not told: what a player works towards is their
 // mandates.
 export function updateMessages(
-  habitatShortages: string[],
   buildingShortages: string[],
   anyBuildingAffectedByPollution: boolean,
   disabledBuildingCount: number,
   wastedExportAmount: number,
 ) {
-  showHabitatShortageMessages(habitatShortages);
   showBuildingShortageMessages(buildingShortages);
   showPollutionMessage(anyBuildingAffectedByPollution);
   showDisabledBuildingsMessage(disabledBuildingCount);
@@ -158,30 +155,6 @@ function createShowMandateButton(mandate: Mandate, onMandateAbandoned: () => voi
   return showMandateButton;
 }
 
-// The people of a sektor complain of each thing their habitats are going without, one complaint to
-// a resource, so that a player reads what to see to rather than that something somewhere is amiss.
-// A shortage seen to is no longer complained of.
-function showHabitatShortageMessages(habitatShortages: string[]) {
-  for (const shownComplaint of document.querySelectorAll(`[id^="${HABITAT_SHORTAGE_MESSAGE_ID}"]`)) {
-    if (!habitatShortages.includes(shortageMessageResource(shownComplaint.id))) shownComplaint.remove();
-  }
-
-  for (const resourceName of habitatShortages) {
-    showMessage(
-      `${HABITAT_SHORTAGE_MESSAGE_ID}${resourceName}`,
-      "information",
-      "Citizens are complaining about shortage of",
-      [resourceName],
-      [],
-      "habitats",
-    );
-  }
-}
-
-function shortageMessageResource(messageId: string): string {
-  return messageId.slice(HABITAT_SHORTAGE_MESSAGE_ID.length);
-}
-
 // Buildings other than habitats going without a local resource stand idle, which the player is
 // warned of, one warning to a resource, until the shortage is seen to.
 function showBuildingShortageMessages(buildingShortages: string[]) {
@@ -196,7 +169,7 @@ function showBuildingShortageMessages(buildingShortages: string[]) {
       "Some buildings are short of",
       [resourceName],
       [],
-      "otherBuildings",
+      true,
     );
   }
 }
@@ -302,15 +275,15 @@ function createTransportHubsLink(): HTMLElement {
 // that the same advice is never on the screen twice over. Advice which has not changed is left
 // exactly as it stands: a player who has read it is not made to read it again.
 // Advice is either plain words, or words with links among them, which take the player to what the
-// advice tells them to do. A message of a shortage tells, as its resources are pointed at, whether
-// the buildings going without them are habitats or other buildings.
+// advice tells them to do. A message of a shortage tells, as its resources are pointed at, that they
+// are pointed at from it.
 function showMessage(
   messageId: string,
   kind: MessageKind,
   advice: string | Node[],
   resourceNames: string[],
   actionButtons: HTMLElement[] = [],
-  shortageOf: Shortage | null = null,
+  shortageMessage = false,
 ) {
   const shownMessage = document.getElementById(messageId);
   const adviceNodes = typeof advice === "string" ? [document.createTextNode(advice)] : advice;
@@ -331,7 +304,7 @@ function showMessage(
   const saidNodes = typeof advice === "string"
     ? [document.createTextNode(said)]
     : [document.createTextNode(saidFirst(kind)), ...adviceNodes, document.createTextNode(" ")];
-  message.replaceChildren(...saidNodes, ...resourceElements(resourceNames, shortageOf), ...actionButtons);
+  message.replaceChildren(...saidNodes, ...resourceElements(resourceNames, shortageMessage), ...actionButtons);
 
   // Something new to say goes to the top of the stack and flashes, so that a player looking at the
   // map rather than at the messages still catches that the advice has changed.
@@ -348,12 +321,12 @@ function saidFirst(kind: MessageKind): string {
 // Every resource a message names is a thing of its own rather than a word of the sentence, so that
 // pointing at it marks the buildings taking it in, exactly as pointing at a row of the sektor's own
 // imports and exports does.
-function resourceElements(resourceNames: string[], shortageOf: Shortage | null): Node[] {
+function resourceElements(resourceNames: string[], shortageMessage: boolean): Node[] {
   return resourceNames.flatMap((resourceName, resourceIndex) => {
     const resource = document.createElement("span");
     resource.className = "message-resource";
     resource.textContent = resourceNameText(resourceName);
-    pointAtResourceWhileHovered(resource, resourceName, false, shortageOf);
+    pointAtResourceWhileHovered(resource, resourceName, false, shortageMessage);
 
     return resourceIndex === 0 ? [resource] : [document.createTextNode(", "), resource];
   });

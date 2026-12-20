@@ -7,7 +7,7 @@ import {BakedBodies, bakeCommands, drawBakedBodies} from "../../../shared/bakeCo
 import {withoutDepthWrites} from "../../../shared/applyCommands";
 import {BLOCK_SIZE} from "../../../shared/constants";
 import {initToolbar, updateToolbarAvailability, getSelectedBuilding, onBuildingSelected, deselectBuilding, getBuildingCode, getBuildingVariantNumber, DESTRUCTION_TOOL} from "./buildingToolbar.ui";
-import { BuildingLocation, BuildingResourceAmounts, Location, Sektor, SektorState } from "./Sektor";
+import { BuildingLocation, BuildingResourceAmounts, HapinessShortage, Location, Sektor, SektorState } from "./Sektor";
 import { buildingDefinitions, everyBuildingDefinition } from "./buildings/buildings";
 import {showBuildingPanel, hideBuildingPanel} from "./buildings/buildingPanel.ui";
 import { randomVariantIndex } from "./buildings/buildingVariant";
@@ -56,6 +56,7 @@ import { renderMandateList } from "../mandates/mandateList.ui";
 import { scoreOfPlayer } from "../score/currentPlayerScore";
 import { getSektorSummary } from "../list/sektorSummary";
 import { scoreDirectionsOf } from "../score/currentScoreAnalysis";
+import { onHapinessShortagesAsked } from "../score/scoreAnalysisPanel.ui";
 import { showPlayerScore } from "../score/playerScore.ui";
 import { levelOf, reachLevel } from "../score/reachLevel";
 import { showPlayerLevel } from "../score/playerLevel.ui";
@@ -65,7 +66,6 @@ installTooltips();
 requireLogin();
 showUser();
 showMandateButton();
-showScore();
 
 const FLOOR_PROPERTY = "soil";
 const sektorId = new URLSearchParams(window.location.search).get("id");
@@ -408,7 +408,8 @@ function saveState() {
 }
 
 // The score of the player looking at the map, whoever's sektor it is, the level it reaches them, and
-// the changes which would raise it the most.
+// the changes which would raise it the most. What the habitats go without counts towards the player's
+// Hapiness only in a sektor of their own.
 function showScore() {
   const sektors = getSektorList();
   const sektorSummaries = sektors.map(sektorListItem => getSektorSummary(sektorListItem.id));
@@ -417,7 +418,11 @@ function showScore() {
   showPlayerScore(score);
   showPlayerLevel(level);
   const playerName = getUsername();
-  if (playerName) showDirectionMessages(scoreDirectionsOf(playerName, sektors, sektorSummaries));
+  if (playerName) showDirectionMessages(scoreDirectionsOf(playerName, sektors, sektorSummaries, findOwnHapinessShortages()));
+}
+
+function findOwnHapinessShortages(): HapinessShortage[] {
+  return getSektorOwnerName() === getUsername() ? sektor.findHapinessShortages() : [];
 }
 
 // The level the player building here was on when last told what their level unlocks: the level they
@@ -489,7 +494,6 @@ function updateSektorState() {
   pointAtResource(hoveredResource);
   const buildingsWithOutputDecreasedByPollution = sektor.findBuildingsWithOutputDecreasedByPollution();
   updateMessages(
-    sektorState.habitatShortages,
     sektorState.buildingShortages,
     buildingsWithOutputDecreasedByPollution.length > 0,
     sektorState.disabledBuildings.length,
@@ -599,8 +603,8 @@ function pointAtResource(resourcePointing: ResourcePointing | null) {
   hoveredResourceAmounts = resourcePointing
     ? sektor.getBuildingResourceAmounts(resourcePointing.resourceName)
     : [];
-  pointedAtWarningSignLocations = resourcePointing?.shortageOf
-    ? sektor.findBuildingsGoingWithout(resourcePointing.resourceName, resourcePointing.shortageOf === "habitats")
+  pointedAtWarningSignLocations = resourcePointing?.fromShortageMessage
+    ? sektor.findBuildingsGoingWithout(resourcePointing.resourceName)
     : [];
 }
 // Clicked again while they are shown, the signs are shown for the whole while anew.
@@ -1677,6 +1681,7 @@ document.getElementById("messages")!.addEventListener("click", event => {
 });
 onResourceHover(pointAtResource);
 onWarningSignsShown(showWarningSigns);
+onHapinessShortagesAsked(findOwnHapinessShortages);
 if (!isTestMode) {
   loadSavedState();
 }
@@ -1684,12 +1689,14 @@ if (!isTestMode) {
 // they have built anything at all.
 const openedSektorState = sektor.getSektorState();
 updateMessages(
-  openedSektorState.habitatShortages,
   openedSektorState.buildingShortages,
   sektor.findBuildingsWithOutputDecreasedByPollution().length > 0,
   openedSektorState.disabledBuildings.length,
   openedSektorState.wastedExportAmount,
 );
+// The score is shown once the sektor is loaded, as what its habitats go without is among the
+// directions to raise it.
+showScore();
 showPlayerMandates();
 // However the mandates change — a sektor changed, a mandate or a sektor claimed or given up — what is
 // told of them on the map is told anew.
