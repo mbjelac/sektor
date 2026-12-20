@@ -46,9 +46,9 @@ is there.
     gap/overlap), trees centred within 3 of an edge (~12% expected), and duplicate positions.
 - `tools/sgl/generator/terrain/tropical_elevations.py` — rewrites every
   `frontend/src/assets/terrain/tropical/elevations/forested/<edge|middle>/*.sgl` from the temperate file of
-  the same name: `pri5` rocks become `sph` boulders (same `s`/`t`/`r`, colour ×0.6), trees grow
+  the same name: `pri5` rocks become `pri6` rocks (same `s`/`t`/`r`, colour ×0.6), trees grow
   ×1.5 with colours from #3dbf00–#51ff00, and roof trees (`t` z ≥ 1) are reset onto the highest
-  boulder top under them (looking at all four files of the variant), sunk 15% of their height.
+  `pri6` roof under them (looking at all four files of the variant).
   Fixed seed; rerunning reproduces the files.
 - `tools/sgl/generator/terrain/polar_forests.py` — rewrites every
   `frontend/src/assets/terrain/polar/forests/<variant>.sgl` from the temperate forest of the same
@@ -75,9 +75,9 @@ is there.
   doubled twice (run `forested` twice, ×4); the grasslands ones ran `grasslands` once. `forested` doubles the trees: each gets a new tree of
   its size next to it (0.7–1.1× the two radii away, never closer than 0.5×, colour of another tree
   of the file), on the same kind of spot — open ground at the same `t` z, or a roof (pri5 roof or
-  tropical boulder top) at the same height above it — and inside the file's own triangle
+  tropical pri6 roof) at the same height above it — and inside the file's own triangle
   (n: y ≤ −|x|, s: y ≥ |x|, e: x ≥ |y|, w: x ≤ −|y|). `grasslands` keeps each tree with chance ½.
-  Rocks (pri5 without `sh(`, tropical `sph` with `r(`) are never touched. The other elevation
+  Rocks (pri5 without `sh(`, tropical pri6) are never touched. The other elevation
   generators above write/read the `forested` folders, which since then hold the doubled trees —
   rerunning them means re-copying to `grasslands` and rerunning this script.
 - `tools/sgl/generator/terrain/outcrop.py` — shared helpers: random core rocks, rock palette,

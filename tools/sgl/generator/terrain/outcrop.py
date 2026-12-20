@@ -1,5 +1,5 @@
 # Building blocks for generating grassy rocky outcrops in SGL (Sektor Graphics Language):
-# pri5 rocks, sph trees, and the geometry needed to place trees on the ground or on rock roofs.
+# pri5 rocks (pri6 in the tropics), sph trees, and the geometry needed to place trees on the ground or on rock roofs.
 # The geometry mirrors shared/applyCommands.ts and shared/primitive/*: a body's base stands on its t point, heights
 # are measured from the top of the ground, and rotation turns a body about its centre, halfway up above its base.
 import math
@@ -97,9 +97,9 @@ def roof_height(top, x, y):
     return first[2] - (normal_x * (x - first[0]) + normal_y * (y - first[1])) / normal_z
 
 
-def rock_geometry(scale, position, rotation):
+def rock_geometry(scale, position, rotation, sides=5):
     # Returns the rock's top face corners, bottom face corners (x, y, height) and its ground-plane outline.
-    angles = [-math.pi / 2 + math.pi / 4 + 2 * math.pi * index / 5 for index in range(5)]
+    angles = [-math.pi / 2 + math.pi / 4 + 2 * math.pi * index / sides for index in range(sides)]
     top = [world((50 * math.cos(angle), -100, 50 * math.sin(angle)), scale, position, rotation) for angle in angles]
     bottom = [world((50 * math.cos(angle), 0, 50 * math.sin(angle)), scale, position, rotation) for angle in angles]
     return top, bottom, hull(top + bottom)

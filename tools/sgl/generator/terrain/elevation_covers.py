@@ -3,7 +3,7 @@
 #
 # Both start as copies of the same elevations. Forested ones get twice as many trees: every tree gets a new one next to
 # it, of its size and in the colour of another tree of the file, standing on the same kind of place as it — the
-# ground, or a rock roof at the same height above the roof — and inside the triangle of the square its file draws.
+# ground, or a rock roof (pri5, pri6 in the tropics) at the same height above the roof — and inside the triangle of the square its file draws.
 # Grassland ones keep a random half of their trees. Rocks are never touched. A tree in one triangle can stand on a
 # rock kept in a neighbouring triangle, so the rocks of all four files of a variant are looked at.
 #
@@ -18,7 +18,7 @@ import re
 import sys
 
 from outcrop import rock_geometry, roof_under, roof_height, inside, circle
-from tropical_elevations import parse, number, boulder_top
+from tropical_elevations import parse, number, ROCK_SIDES
 
 SEED = 4417
 BIOMES = ['polar', 'temperate', 'tropical']
@@ -58,12 +58,12 @@ def main():
 
 
 def is_rock(line):
-    # Rocks are pri5 bodies (not the snow caps lying on them) or, in the tropics, turned sph boulders.
-    return (line.startswith('pri5 ') and ' sh(' not in line) or (line.startswith('sph ') and ' r(' in line)
+    # Rocks are pri5 bodies (not the snow caps lying on them) or, in the tropics, pri6 bodies.
+    return (line.startswith('pri5 ') and ' sh(' not in line) or line.startswith('pri6 ')
 
 
 def is_tree(line):
-    return line.startswith('sph ') and ' r(' not in line
+    return line.startswith('sph ')
 
 
 def count_trees(lines):
@@ -130,38 +130,26 @@ def in_triangle(side, x, y, radius):
 
 
 class Ground:
-    # The rocks of a variant, and what stands on them: pri5 roofs, or in the tropics the tops of sph boulders.
+    # The rocks of a variant and the roofs on them: pri5 rocks, or pri6 in the tropics.
 
     def __init__(self, biome, rock_lines):
-        self.rocks = [parse(line) for line in rock_lines]
-        self.boulders = biome == 'tropical'
-        self.geometry = [] if self.boulders else [rock_geometry(*rock[:3]) for rock in self.rocks]
+        sides = ROCK_SIDES if biome == 'tropical' else 5
+        self.geometry = [rock_geometry(*parse(line)[:3], sides) for line in rock_lines]
 
     def roof_at(self, x, y):
         # Height of the highest roof straight under (x, y); 0 when (x, y) is over no roof at all.
-        if self.boulders:
-            return max([boulder_top(rock, x, y) for rock in self.rocks] + [0])
         roofs = ([roof_height(top, x, y) for top, bottom, rock_hull in self.geometry if inside(top, x, y)]
                  or [roof_height(top, x, y) for top, bottom, rock_hull in self.geometry if inside(rock_hull, x, y)])
         return max(roofs, default=0)
 
     def roof_under(self, x, y, radius):
         # Height of the roof under a crown of this radius at (x, y), or None when its footprint is not all on rock.
-        if self.boulders:
-            if not all(max([boulder_top(rock, sample_x, sample_y) for rock in self.rocks], default=0) > ROOF_TREE_HEIGHT
-                       for sample_x, sample_y in circle(x, y, radius)):
-                return None
-            return self.roof_at(x, y)
         return roof_under(self.geometry, x, y, radius)
 
     def is_open(self, x, y, radius):
         # Whether a crown of this radius at (x, y) stands on the ground clear of every rock.
-        samples = circle(x, y, radius)
-        if self.boulders:
-            return all(boulder_top(rock, sample_x, sample_y) <= 0
-                       for rock in self.rocks for sample_x, sample_y in samples)
         return not any(inside(rock_hull, sample_x, sample_y)
-                       for top, bottom, rock_hull in self.geometry for sample_x, sample_y in samples)
+                       for top, bottom, rock_hull in self.geometry for sample_x, sample_y in circle(x, y, radius))
 
 
 if __name__ == '__main__':
