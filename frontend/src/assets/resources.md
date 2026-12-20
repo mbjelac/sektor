@@ -17,7 +17,7 @@ HealthPhysical 🫀 #F03818 local people
 Togetherness 🧑🏽‍🤝‍🧑🏽 #F0B618 local people
 Spirituality 🧘🏻‍♀️ #cf21c0 local people
 Culture 🎭 #b1f054 local people
-Play 🎭 #b1f054 local people
+Play ⚽ #b1f054 local people
 KnowledgeGeneral 🦉 #f0c37a local people
 Fertilizer 🌱 #ad8257
 Chemicals 🧪 #eb52d9
