@@ -14,7 +14,11 @@ OreMineral 🟣 #b52b2b
 OreUranium 🟡 #e3ed21
 HealthMental 🧠 #FFD4FA local people
 HealthPhysical 🫀 #F03818 local people
-HealthSocial 🧑🏽‍🤝‍🧑🏽 #F0B618 local people
+Togetherness 🧑🏽‍🤝‍🧑🏽 #F0B618 local people
+Spirituality 🧘🏻‍♀️ #cf21c0 local people
+Culture 🎭 #b1f054 local people
+Play 🎭 #b1f054 local people
+KnowledgeGeneral 🦉 #f0c37a local people
 Fertilizer 🌱 #ad8257
 Chemicals 🧪 #eb52d9
 Metals ⚓ #c5c9c9
@@ -27,7 +31,7 @@ Hapiness ☺️ #ffd1f4 local
 EcosystemSupport 🌳 #2e8b3a local
 ImportExport 📦 #ffedc2 local
 ElectricResonance 🌩 #d9f1ff local
-EducationGeneral 🍎 #e63535
+EducationElementary 🍎 #e63535
 EducationSocial 👥 #6363eb
 EducationMathematical 📈 #f5f5f5
 EducationTechnical ⚙️ #915b27

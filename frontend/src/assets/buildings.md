@@ -27,19 +27,19 @@ size=2
 
 ## Function
 
-Name: Basic needs
+Name: Essentials
 
 Water 2
 FoodRaw 5
 FoodProcessed 3
 EnergyElectric 4
-EducationGeneral 3
+EducationElementary 3
 ->
 Sewage 6
 
 ## Function
 
-Name: Physical health
+Name: Health
 
 HealthPhysical 3
 ->
@@ -47,17 +47,13 @@ Hapiness 1
 
 ## Function
 
-Name: Mental health
-
 HealthMental 3
 ->
 Hapiness 1
 
 ## Function
 
-Name: Social health
-
-HealthSocial 3
+Togetherness 3
 ->
 Hapiness 1
 
@@ -68,6 +64,31 @@ Name: Childcare
 Childcare 2
 ->
 Hapiness 1
+
+## Function
+
+Spirituality 3
+->
+Hapiness 1
+
+## Function
+
+Culture 3
+->
+Hapiness 1
+
+## Function
+
+Play 3
+->
+Hapiness 1
+
+## Function
+
+KnowledgeGeneral 3
+->
+Hapiness 1
+
 
 ## Function
 
@@ -181,9 +202,9 @@ energy
 Water 3
 WorkMaintenance 2
 ->
-HealthPhysical 1 pollution
-HealthMental 1 pollution
-HealthSocial 3 pollution
+Play 2 pollution
+Spirituality 1 pollution
+Togetherness 3 pollution
 
 ## Tags
 
@@ -271,7 +292,9 @@ EnergyElectric 1
 WorkEducational 1
 WorkAdministrative 1
 ->
-HealthMental 6
+Culture 1
+KnowledgeGeneral 3
+Togetherness 1
 
 ## Properties
 
@@ -316,7 +339,8 @@ WorkMaintenance 2
 EnergyElectric 1
 Water 2
 ->
-HealthSocial 8 pollution
+Togetherness 8 pollution
+Play 1 pollution
 
 ## Properties
 
@@ -415,7 +439,7 @@ size=2
 EnergyElectric 10
 WorkAdministrative 2
 ->
-HealthSocial 20
+Togetherness 20
 
 ## Properties
 
@@ -467,7 +491,7 @@ EnergyElectric 4
 Water 4
 WorkMaintenance 1
 ->
-EducationGeneral 12
+EducationElementary 12
 Sewage 2
 
 ## Properties
@@ -606,8 +630,9 @@ Water 6
 WorkMaintenance 4
 WorkAdministrative 1
 ->
-HealthSocial 4
+Togetherness 4
 HealthPhysical 8
+Play 6
 
 ## Properties
 
