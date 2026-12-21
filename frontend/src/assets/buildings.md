@@ -564,8 +564,8 @@ size=3
 
 Name: Basic operations
 
-WorkTechnical 2
-EnergyElectric 3
+WorkTechnical 3
+WorkEngineering 2
 ->
 
 ## Function
@@ -595,10 +595,8 @@ Minerals 2
 Name: Uranium
 Pool: true
 
-WorkTechnical 1
-WorkEngineering 1
-EnergyElectric 5
-Water 4
+EnergyElectric 1
+Water 2
 OreUranium 1
 ->
 Uranium 2
