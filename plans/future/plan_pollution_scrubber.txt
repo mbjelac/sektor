@@ -1,0 +1,1 @@
+A building which has an area of effect and the effect is that all squares in the area have their pollution location property set to 0%.
