@@ -46,6 +46,6 @@ Counseling (HealthMental)
 #2 [done] Clarify hapiness messages
 - [done] in score analysis calculation (see plan 79) calculate which Hapiness-producing input can be raised for most points
     - add it to directions
-        - example: "Increase Culture"
+        - example: "Citizens request more Culture"
 - [done] remove "Citizens are complaining about shortage of ..." messages (together with logic determining whether they appear)
     - directions now replace them
