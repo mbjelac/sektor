@@ -170,14 +170,13 @@ async function placeHabitat(page: Page) {
   await page.waitForTimeout(200);
 }
 
-// Care is local, so it is seen to in the sektor being built in, which is where the player is directed
-// to increase it.
+// Care is local, so it is seen to in the sektor being built in, whose citizens request more of it.
 test("directs a player whose people are unhappy to increase what their habitats go without on the map", async ({ page }) => {
   await openAlphaWithUnhappyHabitat(page);
 
   await page.locator("#player-score").click();
 
-  expect(await getDirectionTexts(page)).toEqual(["Increase 🩺Care"]);
+  expect(await getDirectionTexts(page)).toEqual(["Citizens request more 🩺Care"]);
 });
 
 // Away from the map no sektor is being built in, so there is nothing to direct the player to see to in
@@ -244,14 +243,14 @@ test("tells the 3 directions bringing the most points as messages on the map", a
     messages: await page.locator('[id^="direction-message-"]').allTextContents(),
   }).toEqual({
     directions: [
-      "Increase 🩺Care",
+      "Citizens request more 🩺Care",
       "Decrease import of ⚡Energy",
       "Decrease export of 🛠️Work",
       "Decrease import of 🥕Food",
       "Decrease import of 💧Water",
     ],
     messages: [
-      "ℹ️ Increase Care 🩺",
+      "ℹ️ Citizens request more Care 🩺",
       "ℹ️ Decrease import of Energy ⚡",
       "ℹ️ Decrease export of Work 🛠️",
     ],

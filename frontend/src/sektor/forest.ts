@@ -22,8 +22,9 @@ export const FOREST_DEFINITION: BuildingDefinition = {
     inputs: [],
     outputs: [
       { name: "HealthPhysical", value: 2, affectedByPollution: true },
-      { name: "HealthSocial", value: 2, affectedByPollution: true },
-      { name: "HealthMental", value: 2, affectedByPollution: true },
+      { name: "Togetherness", value: 2, affectedByPollution: true },
+      { name: "Spirituality", value: 1, affectedByPollution: true },
+      { name: "Play", value: 1, affectedByPollution: true },
       { name: ECOSYSTEM_SUPPORT_RESOURCE, value: 5, affectedByPollution: true },
     ],
   }],

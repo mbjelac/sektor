@@ -132,7 +132,7 @@ describe("directionWording", () => {
       { advice: "Claim a sektor.", resourceName: null },
       { advice: "Decrease import of", resourceName: "Gold" },
       { advice: "Increase population", resourceName: null },
-      { advice: "Increase", resourceName: "Cheer" },
+      { advice: "Citizens request more", resourceName: "Cheer" },
     ]);
   });
 });

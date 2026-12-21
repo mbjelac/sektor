@@ -111,6 +111,6 @@ export function directionWording(direction: ScoreDirection): DirectionWording {
     case "population":
       return { advice: "Increase population", resourceName: null };
     case "hapinessInput":
-      return { advice: "Increase", resourceName: direction.resourceName };
+      return { advice: "Citizens request more", resourceName: direction.resourceName };
   }
 }
