@@ -1,39 +1,34 @@
 import { ResourceThroughput } from "../../../shared/sektorData";
 import { findThroughputValue, globalImportsAndExports, ImportsAndExports } from "../globalImportsAndExports";
 
-// What the score is weighed by: how much a unit sent out to cover what others bring in is worth, how
-// much a unit sent off the planet is worth, how much a unit brought in costs, and the curves by which
-// an amount earns less and less, or costs more and more, the larger it gets.
+// What the score is weighed by: how much a building at work is worth, were the player's sektors
+// wholly efficient, and how much a unit of Hapiness is worth.
 export interface ScoreParameters {
-  coveredExportPoints: number;
-  uncoveredExportPoints: number;
-  importPenaltyPoints: number;
-  diminishingReturns: (amount: number) => number;
-  increasingReturns: (amount: number) => number;
+  operationalBuildingPoints: number;
+  hapinessPoints: number;
 }
 
-// What a sektor does that counts towards the score of whoever owns it.
+// What a sektor does that counts towards the score of whoever owns it. Its imports and exports are
+// what it would move were none of its buildings disabled and none of its exports cropped.
 export interface ScoredSektor {
   owner: string | null;
   imports: ResourceThroughput[];
   exports: ResourceThroughput[];
-  ecosystemSupport: number;
-  population: number;
+  tradableThroughput: number;
+  operationalBuildingCount: number;
   hapiness: number;
 }
 
-// The resources the score weighs sent out and brought in: positive ones, doing good, and negative
-// ones, the waste, doing harm.
+// The resources which can leave a sektor, and so be brought in from or sent off the planet: positive
+// ones, doing good, and negative ones, the waste, doing harm.
 export interface TradableResources {
   positiveResourceNames: string[];
   negativeResourceNames: string[];
 }
 
-// A player scores by what they give, less what they take. They give by sending out what others bring
-// in, and less by sending it off the planet, by taking in the waste others send out, by housing happy
-// people, and by keeping their forests standing and clean. They take by bringing in what they do not
-// make, and by sending out their waste. Only the score is rounded to a whole number, never what goes
-// into it, so that nothing is lost by rounding.
+// A player scores by every building of theirs at work, worth as much as their sektors are efficient,
+// and by every unit of Hapiness their people have, whether their sektors are efficient or not. Only
+// the score is rounded to a whole number, never what goes into it, so that nothing is lost by rounding.
 export function playerScore(
   playerName: string,
   sektors: ScoredSektor[],
@@ -51,24 +46,34 @@ export function unroundedPlayerScore(
   scoreParameters: ScoreParameters,
 ): number {
   const playerSektors = sektors.filter(sektor => sektor.owner === playerName);
+  const operationalBuildingCount = playerSektors.map(sektor => sektor.operationalBuildingCount).reduce(sum, 0);
+  const hapiness = playerSektors.map(sektor => sektor.hapiness).reduce(sum, 0);
+
+  return operationalBuildingCount * scoreParameters.operationalBuildingPoints * playerEfficiency(playerName, sektors, tradableResources)
+    + hapiness * scoreParameters.hapinessPoints;
+}
+
+// How little the player's sektors burden the planet, between nothing and wholly. What they bring in
+// from off the planet, or send off it, is a burden, told against all they take in and give out. What
+// they trade with other players, or make for themselves, is none. A player taking in and giving out
+// nothing is not efficient at all.
+function playerEfficiency(
+  playerName: string,
+  sektors: ScoredSektor[],
+  tradableResources: TradableResources,
+): number {
+  const playerSektors = sektors.filter(sektor => sektor.owner === playerName);
+  const tradableThroughput = playerSektors.map(sektor => sektor.tradableThroughput).reduce(sum, 0);
+  if (tradableThroughput === 0) return 0;
+
   const player = globalImportsAndExports(playerSektors);
   const otherTraders = tradersOf(sektors.filter(sektor => sektor.owner !== playerName));
   const traders = [player, ...otherTraders];
-
-  const positiveResourcePoints = tradableResources.positiveResourceNames
-    .map(resourceName => positiveResourcePointsOf(resourceName, player, traders, otherTraders, scoreParameters))
+  const uncoveredAmount = [...tradableResources.positiveResourceNames, ...tradableResources.negativeResourceNames]
+    .map(resourceName => uncoveredAmountOf(resourceName, player, traders, otherTraders))
     .reduce(sum, 0);
-  const negativeResourcePoints = tradableResources.negativeResourceNames
-    .map(resourceName => negativeResourcePointsOf(resourceName, player, traders, otherTraders, scoreParameters))
-    .reduce(sum, 0);
-  const population = playerSektors.map(sektor => sektor.population).reduce(sum, 0);
-  const hapiness = playerSektors.map(sektor => sektor.hapiness).reduce(sum, 0);
-  const ecosystemSupport = playerSektors.map(sektor => sektor.ecosystemSupport).reduce(sum, 0);
 
-  return positiveResourcePoints
-    + negativeResourcePoints
-    + scoreParameters.diminishingReturns(population * hapiness)
-    + scoreParameters.diminishingReturns(ecosystemSupport);
+  return Math.min(1, Math.max(0, 1 - uncoveredAmount / tradableThroughput));
 }
 
 // Every player brings in and sends out what their sektors do between them, one sektor's imports set
@@ -86,18 +91,16 @@ function tradersOf(sektors: ScoredSektor[]): ImportsAndExports[] {
   return [...sektorsByOwner.values(), ...unownedSektors].map(traderSektors => globalImportsAndExports(traderSektors));
 }
 
-// What the player sends out of a positive resource covers what others bring in of it, as far as it
-// goes. Where all who send it out together send out more than others need, each covers a share of
-// the need as large as their share of what is sent out. The rest goes off the planet, earning less,
-// and less again for every unit more. What the player brings in is covered the same way, as far as
-// others send it out, and costs nothing: it is a trade between players. Only the rest, brought in from
-// off the planet, costs them, and more for every unit more.
-function positiveResourcePointsOf(
+// What the player sends out of a resource covers what others bring in of it, as far as it goes.
+// Where all who send it out together send out more than others need, each covers a share of the need
+// as large as their share of what is sent out. What the player brings in is covered the same way, as
+// far as others send it out. A waste is no different: taking in what others send out of it covers it.
+// The rest goes off the planet, or comes from off it.
+function uncoveredAmountOf(
   resourceName: string,
   player: ImportsAndExports,
   traders: ImportsAndExports[],
   otherTraders: ImportsAndExports[],
-  scoreParameters: ScoreParameters,
 ): number {
   const playerExport = findThroughputValue(player.exports, resourceName);
   const playerImport = findThroughputValue(player.imports, resourceName);
@@ -106,32 +109,8 @@ function positiveResourcePointsOf(
   const allSent = totalOf(traders, trader => trader.exports, resourceName);
   const allNeed = totalOf(traders, trader => trader.imports, resourceName);
 
-  const coveredExport = coveredShare(playerExport, othersNeed, allSent);
-  const uncoveredExport = playerExport - coveredExport;
-  const uncoveredImport = playerImport - coveredShare(playerImport, othersSent, allNeed);
-
-  return coveredExport * scoreParameters.coveredExportPoints
-    + scoreParameters.diminishingReturns(uncoveredExport) * scoreParameters.uncoveredExportPoints
-    - scoreParameters.increasingReturns(uncoveredImport) * scoreParameters.importPenaltyPoints;
-}
-
-// What the player takes in of a waste covers what others send out of it, as far as it goes, shared
-// out among all who take it in as what they send out is. Waste taken in from off the planet earns
-// nothing. What the player sends out of their waste costs them, and more for every unit more.
-function negativeResourcePointsOf(
-  resourceName: string,
-  player: ImportsAndExports,
-  traders: ImportsAndExports[],
-  otherTraders: ImportsAndExports[],
-  scoreParameters: ScoreParameters,
-): number {
-  const playerIntake = findThroughputValue(player.imports, resourceName);
-  const playerOutput = findThroughputValue(player.exports, resourceName);
-  const othersOutput = totalOf(otherTraders, trader => trader.exports, resourceName);
-  const allTakenIn = totalOf(traders, trader => trader.imports, resourceName);
-
-  return coveredShare(playerIntake, othersOutput, allTakenIn) * scoreParameters.coveredExportPoints
-    - scoreParameters.increasingReturns(playerOutput) * scoreParameters.importPenaltyPoints;
+  return playerExport - coveredShare(playerExport, othersNeed, allSent)
+    + playerImport - coveredShare(playerImport, othersSent, allNeed);
 }
 
 function totalOf(

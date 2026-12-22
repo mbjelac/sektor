@@ -4,16 +4,13 @@ import { AvailableResources, directionWording, scoreDirections, ScoreDirection }
 import { HapinessShortage } from "../sektor/Sektor";
 
 const tradableResources: TradableResources = {
-  positiveResourceNames: ["Gold"],
+  positiveResourceNames: ["Gold", "Silver"],
   negativeResourceNames: ["Slag"],
 };
 
 const scoreParameters: ScoreParameters = {
-  coveredExportPoints: 1,
-  uncoveredExportPoints: 0.5,
-  importPenaltyPoints: 2,
-  diminishingReturns: Math.sqrt,
-  increasingReturns: amount => amount * amount,
+  operationalBuildingPoints: 10,
+  hapinessPoints: 2,
 };
 
 const everyResourceAvailable: AvailableResources = {
@@ -27,7 +24,7 @@ const noResourceAvailable: AvailableResources = {
 };
 
 function sektorOf(owner: string | null, sektor: Partial<ScoredSektor>): ScoredSektor {
-  return { owner, imports: [], exports: [], ecosystemSupport: 0, population: 0, hapiness: 0, ...sektor };
+  return { owner, imports: [], exports: [], tradableThroughput: 0, operationalBuildingCount: 0, hapiness: 0, ...sektor };
 }
 
 function directionsOfAda(
@@ -38,6 +35,11 @@ function directionsOfAda(
   return scoreDirections("Ada", sektors, tradableResources, scoreParameters, availableResources, hapinessShortages);
 }
 
+// Ada's 2 buildings at work move 1 unit, the Silver brought in from off the planet, so Ada is not
+// efficient at all. A unit more made or taken in which is not off the planet's makes Ada half
+// efficient, worth 10 points, and one which also does away with the Silver wholly efficient, worth 20.
+const inefficientAda = sektorOf("Ada", { operationalBuildingCount: 2, tradableThroughput: 1, imports: [{ name: "Silver", value: 1 }] });
+
 describe("scoreDirections", () => {
   it("is claiming a sektor for a player without sektors", () => {
     expect(directionsOfAda([
@@ -45,72 +47,82 @@ describe("scoreDirections", () => {
     ])).toEqual([{ kind: "claimSektor" }]);
   });
 
-  it("is increasing exports of a resource the planet imports", () => {
+  it("ranks decreasing imports the player brings in and increasing exports of what the planet imports by the points they bring, most first", () => {
     expect(directionsOfAda([
-      sektorOf("Ada", { exports: [{ name: "Gold", value: 1 }] }),
+      inefficientAda,
       sektorOf("Bob", { imports: [{ name: "Gold", value: 4 }] }),
-    ])).toEqual([{ kind: "trade", change: "Increase", flow: "export", resourceName: "Gold", points: 1 }]);
+    ])).toEqual([
+      { kind: "trade", change: "Decrease", flow: "import", resourceName: "Silver", points: 20 },
+      { kind: "trade", change: "Increase", flow: "export", resourceName: "Gold", points: 10 },
+    ]);
   });
 
-  it("is no increasing exports of a resource no building available to the player makes", () => {
+  it("is decreasing imports whatever buildings are available, but no increasing exports of a resource no building available to the player makes", () => {
     expect(directionsOfAda([
-      sektorOf("Ada", { exports: [{ name: "Gold", value: 1 }] }),
+      inefficientAda,
       sektorOf("Bob", { imports: [{ name: "Gold", value: 4 }] }),
-    ], noResourceAvailable)).toEqual([]);
+    ], noResourceAvailable)).toEqual([
+      { kind: "trade", change: "Decrease", flow: "import", resourceName: "Silver", points: 20 },
+    ]);
   });
 
-  it("is decreasing imports of a resource the player imports, whatever buildings are available", () => {
+  it("is decreasing exports of a waste nobody on the planet takes in", () => {
     expect(directionsOfAda([
-      sektorOf("Ada", { imports: [{ name: "Gold", value: 3 }] }),
-    ], noResourceAvailable)).toEqual([{ kind: "trade", change: "Decrease", flow: "import", resourceName: "Gold", points: 10 }]);
+      sektorOf("Ada", { operationalBuildingCount: 2, tradableThroughput: 1, exports: [{ name: "Slag", value: 1 }] }),
+    ], noResourceAvailable)).toEqual([
+      { kind: "trade", change: "Decrease", flow: "export", resourceName: "Slag", points: 20 },
+    ]);
   });
 
-  it("is decreasing exports of a waste the player exports, even if the planet imports it", () => {
+  it("is no decreasing exports of a waste another player takes in", () => {
     expect(directionsOfAda([
-      sektorOf("Ada", { exports: [{ name: "Slag", value: 2 }] }),
-      sektorOf("Bob", { imports: [{ name: "Slag", value: 5 }] }),
-    ], noResourceAvailable)).toEqual([{ kind: "trade", change: "Decrease", flow: "export", resourceName: "Slag", points: 6 }]);
+      sektorOf("Ada", { operationalBuildingCount: 2, tradableThroughput: 2, exports: [{ name: "Slag", value: 1 }] }),
+      sektorOf("Bob", { imports: [{ name: "Slag", value: 1 }] }),
+    ])).toEqual([]);
   });
 
   it("is increasing imports of a waste the planet exports", () => {
     expect(directionsOfAda([
-      sektorOf("Ada", {}),
+      inefficientAda,
       sektorOf("Bob", { exports: [{ name: "Slag", value: 3 }] }),
-    ])).toEqual([{ kind: "trade", change: "Increase", flow: "import", resourceName: "Slag", points: 1 }]);
+    ])).toEqual([
+      { kind: "trade", change: "Decrease", flow: "import", resourceName: "Silver", points: 20 },
+      { kind: "trade", change: "Increase", flow: "import", resourceName: "Slag", points: 10 },
+    ]);
   });
 
   it("is no increasing imports of a waste no building available to the player takes in", () => {
     expect(directionsOfAda([
-      sektorOf("Ada", {}),
+      inefficientAda,
       sektorOf("Bob", { exports: [{ name: "Slag", value: 3 }] }),
-    ], noResourceAvailable)).toEqual([]);
+    ], noResourceAvailable)).toEqual([
+      { kind: "trade", change: "Decrease", flow: "import", resourceName: "Silver", points: 20 },
+    ]);
   });
 
-  it("ranks increasing population and what the habitats go without by the points they bring, most first", () => {
+  it("is no trading where the player has no building at work", () => {
     expect(directionsOfAda([
-      sektorOf("Ada", { population: 4, hapiness: 1 }),
+      sektorOf("Ada", { tradableThroughput: 1, imports: [{ name: "Silver", value: 1 }] }),
+      sektorOf("Bob", { imports: [{ name: "Gold", value: 4 }] }),
+    ])).toEqual([]);
+  });
+
+  it("is increasing what the habitats go without by the points the Hapiness it makes brings", () => {
+    expect(directionsOfAda([
+      sektorOf("Ada", { hapiness: 1 }),
     ], everyResourceAvailable, [{ resourceName: "Cheer", hapinessPerUnit: 1 }])).toEqual([
-      { kind: "hapinessInput", resourceName: "Cheer", points: Math.sqrt(8) - 2 },
-      { kind: "population", points: Math.sqrt(5) - 2 },
+      { kind: "hapinessInput", resourceName: "Cheer", points: 2 },
     ]);
   });
 
   it("is increasing only that of what the habitats go without which would make the most Hapiness", () => {
     expect(directionsOfAda([
-      sektorOf("Ada", { population: 4 }),
+      sektorOf("Ada", {}),
     ], noResourceAvailable, [
       { resourceName: "Bread", hapinessPerUnit: 1 },
       { resourceName: "Cheer", hapinessPerUnit: 2 },
-    ]).filter(direction => direction.kind === "hapinessInput")).toEqual([
-      { kind: "hapinessInput", resourceName: "Cheer", points: Math.sqrt(8) },
-    ]);
-  });
-
-  it("is no increasing hapiness where the habitats go without nothing", () => {
-    expect(directionsOfAda([
-      sektorOf("Ada", { population: 4, hapiness: 1 }),
     ])).toEqual([
-      { kind: "population", points: Math.sqrt(5) - 2 },
+      { kind: "hapinessInput", resourceName: "Cheer", points: 4 },
     ]);
   });
 
@@ -126,12 +138,10 @@ describe("directionWording", () => {
     expect(([
       { kind: "claimSektor" },
       { kind: "trade", change: "Decrease", flow: "import", resourceName: "Gold", points: 1 },
-      { kind: "population", points: 1 },
       { kind: "hapinessInput", resourceName: "Cheer", points: 1 },
     ] as ScoreDirection[]).map(directionWording)).toEqual([
       { advice: "Claim a sektor.", resourceName: null },
       { advice: "Decrease import of", resourceName: "Gold" },
-      { advice: "Increase population", resourceName: null },
       { advice: "Citizens request more", resourceName: "Cheer" },
     ]);
   });

@@ -59,6 +59,6 @@ Left for later:
 - resources differ in amounts (e.g. Constructor makes 100 Construction, a habitat function 1 Hapiness), so big-amount resources weigh more in efficiency
 - efficiency depends on other players: another player covering the same imports lowers the player's efficiency, and the score with it
 
-#1 Player score is calculated by new formula
-- replace current algorithm for player score with one outlined above
-- adjust creating & ranking directions to new scoring algorithm
+#1 [done] Player score is calculated by new formula
+- [done] replace current algorithm for player score with one outlined above
+- [done] adjust creating & ranking directions to new scoring algorithm

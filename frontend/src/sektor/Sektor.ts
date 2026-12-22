@@ -559,6 +559,26 @@ export class Sektor {
     });
   }
 
+  // A building is at work while what it runs takes in or gives out anything which can leave the
+  // sektor. One disabled, starved, or doing nothing but local work, is not. What went into building
+  // it does not count, as it is taken in whether the building runs or not.
+  findOperationalBuildingCount(): number {
+    const stoppedFunctions = this.findStoppedFunctions();
+    return this.buildings.filter(building =>
+      [...this.getInputs(building, stoppedFunctions), ...this.getOutputs(building, stoppedFunctions)]
+        .some(throughput => throughput.value > 0 && !this.localResources.includes(throughput.name))
+    ).length;
+  }
+
+  // Everything the sektor's buildings take in and give out which could be brought in or sent out,
+  // what went into building them included, told as it would be were none of them disabled, as the
+  // uncropped imports are.
+  findTradableThroughput(): number {
+    const { totalInputs, totalOutputs } = this.aggregateSektorThroughputs(this.findStarvedFunctions([]));
+    return sumThroughputValues([...totalInputs, ...totalOutputs]
+      .filter(throughput => !this.localResources.includes(throughput.name)));
+  }
+
   private findStoppedFunctionsOf(building: Building, stoppedFunctions: BuildingFunctionLocation[]): BuildingFunction[] {
     return (this.findBuildingDefinition(building.type)?.buildingFunctions ?? [])
       .filter((_, functionIndex) => includesFunction(stoppedFunctions, building.location, functionIndex));

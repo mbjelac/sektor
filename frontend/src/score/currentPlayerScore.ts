@@ -1,7 +1,7 @@
 import { SektorListItem } from "../list/sektorList.api";
 import { SektorSummary } from "../list/sektorSummary";
 import { getNegativeTradableResources, getPositiveTradableResources } from "../resources";
-import { playerScore } from "./playerScore";
+import { playerScore, ScoredSektor } from "./playerScore";
 import { SCORE_PARAMETERS } from "./scoreParameters";
 
 // A player's score is worked out anew from every sektor of the planet as it stands stored, whoever
@@ -15,11 +15,24 @@ export function scoreOfPlayer(
   if (!playerName) return null;
   return playerScore(
     playerName,
-    sektorSummaries.map((sektorSummary, sektorIndex) => ({ ...sektorSummary, owner: sektors[sektorIndex].owner })),
+    scoredSektorsOf(sektors, sektorSummaries),
     {
       positiveResourceNames: getPositiveTradableResources(),
       negativeResourceNames: getNegativeTradableResources(),
     },
     SCORE_PARAMETERS,
   );
+}
+
+// A sektor is scored by what it would move were none of its buildings disabled and none of its
+// exports cropped, so that what it falls short of and wastes counts against its owner's efficiency.
+export function scoredSektorsOf(sektors: SektorListItem[], sektorSummaries: SektorSummary[]): ScoredSektor[] {
+  return sektorSummaries.map((sektorSummary, sektorIndex) => ({
+    owner: sektors[sektorIndex].owner,
+    imports: sektorSummary.uncroppedImports,
+    exports: sektorSummary.uncroppedExports,
+    tradableThroughput: sektorSummary.tradableThroughput,
+    operationalBuildingCount: sektorSummary.operationalBuildingCount,
+    hapiness: sektorSummary.hapiness,
+  }));
 }

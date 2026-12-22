@@ -126,9 +126,9 @@ test("marks the buildings moving the resource of a direction pointed at on the m
   await expect(page).toHaveScreenshot("score-analysis-resource-hovered-on-map.png", { maxDiffPixelRatio: 0 });
 });
 
-// Gamma's house needs Water & Food nobody sends out, so every unit more the player sends out covers
-// it: a point each. The player's mine brings in Energy from off the planet, and one unit less of it
-// saves less than that.
+// The player's mine brings in Energy from off the planet, so one unit less of it makes the player's
+// sektors more efficient than one unit more of the Water or Food Gamma's house needs, which only
+// adds to what they already move without burdening the planet.
 test("ranks the directions by the points they bring, most first", async ({ page }) => {
   await storePlanet(page);
   await page.goto("/?test=true");
@@ -136,9 +136,9 @@ test("ranks the directions by the points they bring, most first", async ({ page 
   await page.locator("#player-score").click();
 
   expect(await getDirectionTexts(page)).toEqual([
+    "Decrease import of ⚡Energy",
     "Increase export of 💧Water",
     "Increase export of 🥕Food",
-    "Decrease import of ⚡Energy",
   ]);
 });
 
@@ -234,6 +234,8 @@ async function openSektorWithManyDirections(page: Page) {
 }
 
 // Only the 3 best of all the directions in the score analysis are told on the map, the best on top.
+// Every unit less brought in from or sent off the planet brings as many points, so those stand in the
+// order of the resources.
 test("tells the 3 directions bringing the most points as messages on the map", async ({ page }) => {
   await openSektorWithManyDirections(page);
   await page.locator("#player-score").click();
@@ -244,15 +246,15 @@ test("tells the 3 directions bringing the most points as messages on the map", a
   }).toEqual({
     directions: [
       "Citizens request more 🩺Care",
-      "Decrease import of ⚡Energy",
-      "Decrease export of 🛠️Work",
-      "Decrease import of 🥕Food",
       "Decrease import of 💧Water",
+      "Decrease import of ⚡Energy",
+      "Decrease import of 🥕Food",
+      "Decrease export of 🛠️Work",
     ],
     messages: [
       "ℹ️ Citizens request more Care 🩺",
+      "ℹ️ Decrease import of Water 💧",
       "ℹ️ Decrease import of Energy ⚡",
-      "ℹ️ Decrease export of Work 🛠️",
     ],
   });
 });

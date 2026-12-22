@@ -8,7 +8,6 @@ export type ScoreDirection = { kind: "claimSektor" } | RankedScoreDirection;
 
 export type RankedScoreDirection =
   | { kind: "trade"; change: "Increase" | "Decrease"; flow: "export" | "import"; resourceName: string; points: number }
-  | { kind: "population"; points: number }
   | { kind: "hapinessInput"; resourceName: string; points: number };
 
 // What the buildings the player can put up make and take in: a resource none of them makes cannot be
@@ -22,7 +21,7 @@ export interface AvailableResources {
 // of one thing, the player's sektors taken together, while every other player's stay as they are:
 // sending out one unit more of what the planet brings in, or bringing in one unit less of it where the
 // player brings it in themselves; taking in one unit more of a waste the planet sends out, or sending
-// out one unit less of their own; one person more; or one unit more of what the habitats of the sektor
+// out one unit less of their own; or one unit more of what the habitats of the sektor
 // the player is building in go without, whichever of those would make the most Hapiness. A change
 // bringing no points is no direction to take.
 export function scoreDirections(
@@ -45,7 +44,7 @@ export function scoreDirections(
   const positiveResourceDirections: RankedScoreDirection[] = tradableResources.positiveResourceNames
     .filter(resourceName => findThroughputValue(planet.imports, resourceName) > 0)
     .flatMap((resourceName): RankedScoreDirection[] => {
-      const points = pointsOf({ exports: [{ name: resourceName, value: 1 }] });
+      const points = pointsOf({ exports: [{ name: resourceName, value: 1 }], tradableThroughput: 1 });
       if (findThroughputValue(player.imports, resourceName) > 0) {
         return [{ kind: "trade", change: "Decrease", flow: "import", resourceName, points }];
       }
@@ -55,7 +54,7 @@ export function scoreDirections(
 
   const negativeResourceDirections: RankedScoreDirection[] = tradableResources.negativeResourceNames
     .flatMap((resourceName): RankedScoreDirection[] => {
-      const points = pointsOf({ imports: [{ name: resourceName, value: 1 }] });
+      const points = pointsOf({ imports: [{ name: resourceName, value: 1 }], tradableThroughput: 1 });
       if (findThroughputValue(player.exports, resourceName) > 0) {
         return [{ kind: "trade", change: "Decrease", flow: "export", resourceName, points }];
       }
@@ -67,7 +66,6 @@ export function scoreDirections(
   const rankedDirections: RankedScoreDirection[] = [
     ...positiveResourceDirections,
     ...negativeResourceDirections,
-    { kind: "population", points: pointsOf({ population: 1 }) },
     ...bestHapinessInputDirection(hapinessShortages, hapiness => pointsOf({ hapiness })),
   ];
   return rankedDirections
@@ -91,9 +89,11 @@ function bestHapinessInputDirection(hapinessShortages: HapinessShortage[], point
 }
 
 // A change to the player's sektors is counted as one sektor more of theirs, doing nothing but the
-// change, which is set against their other sektors as they are against each other.
+// change, which is set against their other sektors as they are against each other. A unit more of a
+// resource made or taken in is a unit more the player's buildings move, which no building more
+// is put up for.
 function changeOf(playerName: string, change: Partial<ScoredSektor>): ScoredSektor {
-  return { owner: playerName, imports: [], exports: [], ecosystemSupport: 0, population: 0, hapiness: 0, ...change };
+  return { owner: playerName, imports: [], exports: [], tradableThroughput: 0, operationalBuildingCount: 0, hapiness: 0, ...change };
 }
 
 // What a direction says, and the resource it names, if any, which is said after the words.
@@ -108,8 +108,6 @@ export function directionWording(direction: ScoreDirection): DirectionWording {
       return { advice: "Claim a sektor.", resourceName: null };
     case "trade":
       return { advice: `${direction.change} ${direction.flow} of`, resourceName: direction.resourceName };
-    case "population":
-      return { advice: "Increase population", resourceName: null };
     case "hapinessInput":
       return { advice: "Citizens request more", resourceName: direction.resourceName };
   }

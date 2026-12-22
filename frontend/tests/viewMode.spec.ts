@@ -307,16 +307,16 @@ test("leaves the sektor unclaimed when claiming from the map is cancelled", asyn
   expect(sektors).toEqual([{ id: "Gamma", name: "Sunset Flats", owner: null }]);
 });
 
-// The player owns Alpha already and is on level 1, which allows them no sektor more.
+// The player owns Alpha & Delta already and is on level 1, which allows them no sektor more.
 test("offers no Claim button on a sektor nobody holds while the player owns as many sektors as they are allowed", async ({ page }) => {
-  await storeSektorsOwnedByPlayerAndNobody(page, 1);
+  await storeSektorsOwnedByPlayerAndNobody(page, 1, ["Alpha", "Delta"]);
 
   await page.goto("/sektor.html?id=Gamma");
 
   await expect(page.locator("#map-claim-button")).toHaveCount(0);
 });
 
-// The player owns Alpha already and is on level 2, which allows them one sektor more.
+// The player owns Alpha already and is on level 2, which allows them more.
 test("offers the Claim button on a sektor nobody holds once the player's level allows one more", async ({ page }) => {
   await storeSektorsOwnedByPlayerAndNobody(page, 2);
 
@@ -339,13 +339,14 @@ test("offers no Claim button on a sektor nobody holds of a biome type the player
   await expect(page.locator("#map-claim-button")).toHaveCount(0);
 });
 
-async function storeSektorsOwnedByPlayerAndNobody(page: Page, level: number) {
+async function storeSektorsOwnedByPlayerAndNobody(page: Page, level: number, ownedSektorIds: string[] = ["Alpha"]) {
   await storeSektor(page, "Gamma", null);
-  await page.evaluate(([currentPlayer, level]) => {
+  await page.evaluate(([currentPlayer, level, ownedSektorIds]) => {
     const sektors = JSON.parse(localStorage.getItem("sektors")!);
-    localStorage.setItem("sektors", JSON.stringify([{ id: "Alpha", name: "Alpha", owner: currentPlayer }, ...sektors]));
+    const ownedSektors = ownedSektorIds.map(sektorId => ({ id: sektorId, name: sektorId, owner: currentPlayer }));
+    localStorage.setItem("sektors", JSON.stringify([...ownedSektors, ...sektors]));
     localStorage.setItem("reachedLevels", JSON.stringify({ [currentPlayer]: level }));
-  }, [CURRENT_PLAYER, level] as [string, number]);
+  }, [CURRENT_PLAYER, level, ownedSektorIds] as [string, number, string[]]);
 }
 
 test("offers the whole toolbar for building once the sektor is claimed", async ({ page }) => {

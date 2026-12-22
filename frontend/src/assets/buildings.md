@@ -275,7 +275,6 @@ Fertilizer 5
 
 ## Tags
 
-food
 industry
 
 # Library
@@ -712,7 +711,6 @@ pollutionArea=1
 
 ## Tags
 
-food
 industry
 
 # Academy
@@ -739,7 +737,7 @@ Pool: true
 
 WorkEducational 2
 ->
-EducationSocial 10
+EducationSocial 12
 
 ## Function
 
@@ -748,7 +746,7 @@ Pool: true
 
 WorkEducational 2
 ->
-EducationMathematical 10
+EducationMathematical 12
 
 ## Function
 
@@ -757,7 +755,7 @@ Pool: true
 
 WorkEducational 2
 ->
-EducationTechnical 10
+EducationTechnical 12
 
 ## Tags
 

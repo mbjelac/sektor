@@ -38,17 +38,20 @@ async function storeReachedLevel(page: Page, level: number) {
 }
 
 // Alpha is the player's, who has reached a level already, and Bob's Beta brings in 2 Wood for every
-// refinery in it. The processor's 3 Wood, sent out once it is put up beside a hub, cover what Bob
-// brings in, less the 2 Food it brings in itself: 1 point with one refinery, which reaches level 2 of
-// the test levels, and 2 points with two, which reaches level 3.
+// refinery in it and sends out 2 Food. The processor, put up beside a hub, takes in Bob's 2 Food and
+// sends out 3 Wood: with one refinery 1 Wood of the 5 the processor moves goes off the planet, which
+// makes it worth 4 points and reaches level 2 of the test levels, and with two none does, worth 5
+// points, which reaches level 3.
 async function storeWoodNeededByOtherPlayer(page: Page, reachedLevel: number, refineryCount: number) {
   await page.evaluate(([level, count]) => {
     const emptyGrid = Array.from({ length: 10 }, () => Array.from({ length: 10 }, () => 0));
+    const soilGrid = emptyGrid.map((column, x) => column.map((_, y) => x === 1 && y === 0 ? 2 : 0));
     localStorage.setItem("sektors", JSON.stringify([{ id: "Alpha", name: "Alpha", owner: "Tester" }, { id: "Beta", name: "Beta", owner: "Bob" }]));
     localStorage.setItem("sektor_Beta", JSON.stringify({
-      locationProperties: { soil: emptyGrid, groundwater: emptyGrid, ore: emptyGrid, insolation: emptyGrid, wind: emptyGrid },
+      locationProperties: { soil: soilGrid, groundwater: emptyGrid, ore: emptyGrid, insolation: emptyGrid, wind: emptyGrid },
       buildings: [
         { type: "TestHub", location: { x: 0, y: 0 } },
+        { type: "TestFactory", location: { x: 1, y: 0 } },
         ...Array.from({ length: count }, (_, index) => ({ type: "TestRefinery", location: { x: 3 + 2 * index, y: 5 } })),
       ],
     }));
@@ -138,7 +141,7 @@ test("shows several buildings unlocked at once, each with all the resources it m
   await expectScreenshot(page, "level-panel-several", "#level-panel");
 });
 
-// On level 1, the processor's point takes the player to level 2, which unlocks no building, but opens
+// On level 1, the processor's points take the player to level 2, which unlocks no building, but opens
 // the forest and jungle biome types, each told with what it is like.
 test("shows the biome types unlocked by a level reached on the map", async ({ page }) => {
   await storeWoodNeededByOtherPlayer(page, 1, 1);
@@ -2628,7 +2631,7 @@ test("puts the message it has just changed at the top of the stack", async ({ pa
       "direction-message-Citizens-request-more-Care",
       "mandate-message-1",
       "direction-message-Decrease-import-of-Water",
-      "direction-message-Decrease-import-of-Ore",
+      "direction-message-Decrease-import-of-Energy",
     ]);
 });
 
@@ -2856,9 +2859,9 @@ test("tells what is worth knowing apart from what the player is warned of", asyn
   })))).toEqual([
     { id: "direction-message-Citizens-request-more-Care", kind: "message-direction", saidFirst: "ℹ️" },
     { id: "pollution-message", kind: "message-warning", saidFirst: "⚠️" },
-    { id: "direction-message-Decrease-import-of-Energy", kind: "message-direction", saidFirst: "ℹ️" },
     { id: "mandate-message-1", kind: "message-mandate", saidFirst: "1" },
     { id: "direction-message-Decrease-import-of-Water", kind: "message-direction", saidFirst: "ℹ️" },
+    { id: "direction-message-Decrease-import-of-Energy", kind: "message-direction", saidFirst: "ℹ️" },
   ]);
 });
 
@@ -2938,7 +2941,7 @@ test("hides all but the top-most message when the collapse button is clicked", a
     { id: "direction-message-Citizens-request-more-Care", shown: true },
     { id: "mandate-message-1", shown: false },
     { id: "direction-message-Decrease-import-of-Water", shown: false },
-    { id: "direction-message-Decrease-import-of-Ore", shown: false },
+    { id: "direction-message-Decrease-import-of-Energy", shown: false },
   ]);
 });
 
@@ -2976,9 +2979,9 @@ test("shows and flashes a message which changes while the messages are collapsed
   })))).toEqual([
     { id: "direction-message-Citizens-request-more-Care", shown: true, flashing: true },
     { id: "pollution-message", shown: false, flashing: true },
-    { id: "direction-message-Decrease-import-of-Energy", shown: false, flashing: true },
     { id: "mandate-message-1", shown: false, flashing: true },
     { id: "direction-message-Decrease-import-of-Water", shown: false, flashing: true },
+    { id: "direction-message-Decrease-import-of-Energy", shown: false, flashing: true },
   ]);
 });
 
@@ -3055,7 +3058,7 @@ test("shows all messages again when the expand button is clicked", async ({ page
       { id: "direction-message-Citizens-request-more-Care", shown: true },
       { id: "mandate-message-1", shown: true },
       { id: "direction-message-Decrease-import-of-Water", shown: true },
-      { id: "direction-message-Decrease-import-of-Ore", shown: true },
+      { id: "direction-message-Decrease-import-of-Energy", shown: true },
     ],
     toggleButtons: {
       collapse: ["direction-message-Citizens-request-more-Care"],

@@ -29,9 +29,15 @@ test("shows the owner of every sektor", async ({ page }) => {
   await expect(page.locator("#sektor-list")).toHaveScreenshot("sektor-list-owners.png", { maxDiffPixelRatio: 0 });
 });
 
-// The player owns Alpha and is on level 1, which allows them no sektor more, and scores nothing, 100
-// points short of level 2, which would allow them one.
+// The player owns Alpha & Gamma and is on level 1, which allows them no sektor more, and scores
+// nothing, 100 points short of level 2, which would allow them more.
 test("tells the player below the name of the list that they can claim no more, and how many points would allow one more", async ({ page }) => {
+  await page.evaluate(currentPlayer => {
+    const sektors = JSON.parse(localStorage.getItem("sektors")!);
+    localStorage.setItem("sektors", JSON.stringify(sektors.map((sektor: { id: string }) => sektor.id === "Gamma" ? { ...sektor, owner: currentPlayer } : sektor)));
+  }, CURRENT_PLAYER);
+  await page.reload();
+
   await expect(page.locator("#sektor-allowance-notice")).toHaveScreenshot("sektor-allowance-notice.png", { maxDiffPixelRatio: 0 });
 });
 

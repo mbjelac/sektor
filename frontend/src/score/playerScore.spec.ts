@@ -7,15 +7,12 @@ const tradableResources: TradableResources = {
 };
 
 const scoreParameters: ScoreParameters = {
-  coveredExportPoints: 1,
-  uncoveredExportPoints: 0.5,
-  importPenaltyPoints: 2,
-  diminishingReturns: Math.sqrt,
-  increasingReturns: amount => amount * amount,
+  operationalBuildingPoints: 10,
+  hapinessPoints: 2,
 };
 
 function sektorOf(owner: string | null, sektor: Partial<ScoredSektor>): ScoredSektor {
-  return { owner, imports: [], exports: [], ecosystemSupport: 0, population: 0, hapiness: 0, ...sektor };
+  return { owner, imports: [], exports: [], tradableThroughput: 0, operationalBuildingCount: 0, hapiness: 0, ...sektor };
 }
 
 function scoreOfAda(sektors: ScoredSektor[]): number {
@@ -27,130 +24,119 @@ describe("playerScore", () => {
     expect(scoreOfAda([])).toEqual(0);
   });
 
-  it("earns fully for exports covering another player's imports", () => {
+  it("earns fully for every building at work in sektors bringing in and sending out nothing", () => {
     expect(scoreOfAda([
-      sektorOf("Ada", { exports: [{ name: "Gold", value: 10 }] }),
-      sektorOf("Bob", { imports: [{ name: "Gold", value: 10 }] }),
+      sektorOf("Ada", { operationalBuildingCount: 3, tradableThroughput: 10 }),
+    ])).toEqual(30);
+  });
+
+  it("adds up buildings at work in all the player's sektors", () => {
+    expect(scoreOfAda([
+      sektorOf("Ada", { operationalBuildingCount: 3, tradableThroughput: 10 }),
+      sektorOf("Ada", { operationalBuildingCount: 2, tradableThroughput: 10 }),
+    ])).toEqual(50);
+  });
+
+  it("does not count buildings of other players", () => {
+    expect(scoreOfAda([
+      sektorOf("Ada", { operationalBuildingCount: 1, tradableThroughput: 10 }),
+      sektorOf("Bob", { operationalBuildingCount: 4, tradableThroughput: 10 }),
     ])).toEqual(10);
   });
 
-  it("earns less, and less for every unit more, for exports nobody needs", () => {
+  it("earns nothing for buildings in sektors taking in and giving out nothing which can leave them", () => {
     expect(scoreOfAda([
-      sektorOf("Ada", { exports: [{ name: "Gold", value: 16 }] }),
-    ])).toEqual(2);
+      sektorOf("Ada", { operationalBuildingCount: 3 }),
+    ])).toEqual(0);
   });
 
-  it("earns fully for the part of exports covering imports, and less for the rest", () => {
+  it("earns fully for exports covering another player's imports", () => {
     expect(scoreOfAda([
-      sektorOf("Ada", { exports: [{ name: "Gold", value: 13 }] }),
-      sektorOf("Bob", { imports: [{ name: "Gold", value: 4 }] }),
-    ])).toEqual(6);
+      sektorOf("Ada", { operationalBuildingCount: 2, tradableThroughput: 20, exports: [{ name: "Gold", value: 10 }] }),
+      sektorOf("Bob", { imports: [{ name: "Gold", value: 10 }] }),
+    ])).toEqual(20);
   });
 
+  // 5 of the 20 Ada takes in and gives out goes off the planet, so Ada is three quarters efficient.
+  it("earns less for exports nobody on the planet needs", () => {
+    expect(scoreOfAda([
+      sektorOf("Ada", { operationalBuildingCount: 2, tradableThroughput: 20, exports: [{ name: "Gold", value: 5 }] }),
+    ])).toEqual(15);
+  });
+
+  it("earns less for imports nobody on the planet supplies", () => {
+    expect(scoreOfAda([
+      sektorOf("Ada", { operationalBuildingCount: 2, tradableThroughput: 20, imports: [{ name: "Gold", value: 5 }] }),
+    ])).toEqual(15);
+  });
+
+  it("earns fully for imports another player's exports supply", () => {
+    expect(scoreOfAda([
+      sektorOf("Ada", { operationalBuildingCount: 2, tradableThroughput: 20, imports: [{ name: "Gold", value: 5 }] }),
+      sektorOf("Bob", { exports: [{ name: "Gold", value: 5 }] }),
+    ])).toEqual(20);
+  });
+
+  // Ada sends out 18 of the 24 Gold sent out, so covers 9 of the 12 Bob needs: 9 of the 36 Ada
+  // moves go off the planet.
   it("shares imports out among exporters by how much each exports", () => {
     expect(scoreOfAda([
-      sektorOf("Ada", { exports: [{ name: "Gold", value: 18 }] }),
+      sektorOf("Ada", { operationalBuildingCount: 4, tradableThroughput: 36, exports: [{ name: "Gold", value: 18 }] }),
       sektorOf("Cy", { exports: [{ name: "Gold", value: 6 }] }),
       sektorOf("Bob", { imports: [{ name: "Gold", value: 12 }] }),
-    ])).toEqual(11);
+    ])).toEqual(30);
   });
 
   it("counts imports of a sektor nobody owns as needed", () => {
     expect(scoreOfAda([
-      sektorOf("Ada", { exports: [{ name: "Gold", value: 10 }] }),
+      sektorOf("Ada", { operationalBuildingCount: 2, tradableThroughput: 20, exports: [{ name: "Gold", value: 10 }] }),
       sektorOf(null, { imports: [{ name: "Gold", value: 10 }] }),
-    ])).toEqual(10);
-  });
-
-  it("costs more for every unit more imported", () => {
-    expect(scoreOfAda([
-      sektorOf("Ada", { imports: [{ name: "Gold", value: 3 }] }),
-    ])).toEqual(-18);
-  });
-
-  it("costs nothing for imports another player's exports supply", () => {
-    expect(scoreOfAda([
-      sektorOf("Ada", { imports: [{ name: "Gold", value: 3 }] }),
-      sektorOf("Bob", { exports: [{ name: "Gold", value: 3 }] }),
-    ])).toEqual(0);
-  });
-
-  // Bob supplies 1 of the 4 Gold Ada imports, so the 3 left come from off the planet: 9 times 2.
-  it("costs only for the part of imports nobody on the planet supplies", () => {
-    expect(scoreOfAda([
-      sektorOf("Ada", { imports: [{ name: "Gold", value: 4 }] }),
-      sektorOf("Bob", { exports: [{ name: "Gold", value: 1 }] }),
-    ])).toEqual(-18);
-  });
-
-  // Bob's 6 Gold supply half of the 12 Ada and Cy import between them: Ada's 8 are covered by 4, and
-  // the 4 left cost 16 times 2.
-  it("shares other players' exports out among importers by how much each imports", () => {
-    expect(scoreOfAda([
-      sektorOf("Ada", { imports: [{ name: "Gold", value: 8 }] }),
-      sektorOf("Cy", { imports: [{ name: "Gold", value: 4 }] }),
-      sektorOf("Bob", { exports: [{ name: "Gold", value: 6 }] }),
-    ])).toEqual(-32);
-  });
-
-  // Ada's Alpha imports 5 Gold, which her Beta's 5 supply: she earns nothing for covering herself,
-  // and pays nothing either.
-  it("earns nothing and costs nothing for the player covering their own imports", () => {
-    expect(scoreOfAda([
-      sektorOf("Ada", { imports: [{ name: "Gold", value: 5 }] }),
-      sektorOf("Ada", { exports: [{ name: "Gold", value: 5 }] }),
-      sektorOf("Bob", { imports: [{ name: "Gold", value: 5 }] }),
-    ])).toEqual(0);
+    ])).toEqual(20);
   });
 
   it("sets the player's sektors against each other", () => {
     expect(scoreOfAda([
-      sektorOf("Ada", { imports: [{ name: "Gold", value: 5 }] }),
-      sektorOf("Ada", { exports: [{ name: "Gold", value: 5 }] }),
+      sektorOf("Ada", { operationalBuildingCount: 1, tradableThroughput: 10, exports: [{ name: "Gold", value: 5 }] }),
+      sektorOf("Ada", { operationalBuildingCount: 1, tradableThroughput: 10, imports: [{ name: "Gold", value: 5 }] }),
+    ])).toEqual(20);
+  });
+
+  it("earns less for waste nobody on the planet takes in", () => {
+    expect(scoreOfAda([
+      sektorOf("Ada", { operationalBuildingCount: 2, tradableThroughput: 20, exports: [{ name: "Slag", value: 5 }] }),
+    ])).toEqual(15);
+  });
+
+  it("earns fully for waste another player takes in", () => {
+    expect(scoreOfAda([
+      sektorOf("Ada", { operationalBuildingCount: 2, tradableThroughput: 20, exports: [{ name: "Slag", value: 5 }] }),
+      sektorOf("Bob", { imports: [{ name: "Slag", value: 5 }] }),
+    ])).toEqual(20);
+  });
+
+  it("earns fully for taking in waste another player sends out", () => {
+    expect(scoreOfAda([
+      sektorOf("Ada", { operationalBuildingCount: 2, tradableThroughput: 20, imports: [{ name: "Slag", value: 5 }] }),
+      sektorOf("Bob", { exports: [{ name: "Slag", value: 5 }] }),
+    ])).toEqual(20);
+  });
+
+  it("earns for Hapiness, however efficient the player's sektors are", () => {
+    expect(scoreOfAda([
+      sektorOf("Ada", { operationalBuildingCount: 3, tradableThroughput: 20, imports: [{ name: "Gold", value: 20 }], hapiness: 7 }),
+    ])).toEqual(14);
+  });
+
+  it("earns nothing for buildings, never less, where more goes off and comes from off the planet than the sektors move", () => {
+    expect(scoreOfAda([
+      sektorOf("Ada", { operationalBuildingCount: 3, tradableThroughput: 10, imports: [{ name: "Gold", value: 30 }] }),
     ])).toEqual(0);
   });
 
-  it("earns for waste taken in from another player", () => {
+  // Ada is two thirds efficient: the one building earns 6.67 points, rounded to 7.
+  it("is rounded to a whole number", () => {
     expect(scoreOfAda([
-      sektorOf("Ada", { imports: [{ name: "Slag", value: 6 }] }),
-      sektorOf("Bob", { exports: [{ name: "Slag", value: 6 }] }),
-    ])).toEqual(6);
-  });
-
-  it("earns nothing for waste nobody sends out", () => {
-    expect(scoreOfAda([
-      sektorOf("Ada", { imports: [{ name: "Slag", value: 6 }] }),
-    ])).toEqual(0);
-  });
-
-  it("costs more for every unit more of waste sent out", () => {
-    expect(scoreOfAda([
-      sektorOf("Ada", { exports: [{ name: "Slag", value: 2 }] }),
-    ])).toEqual(-8);
-  });
-
-  it("earns less, and less for every one more, for happy people", () => {
-    expect(scoreOfAda([
-      sektorOf("Ada", { population: 4, hapiness: 1 }),
-      sektorOf("Ada", { population: 4, hapiness: 1 }),
-    ])).toEqual(4);
-  });
-
-  it("earns less, and less for every unit more, for ecosystem support", () => {
-    expect(scoreOfAda([
-      sektorOf("Ada", { ecosystemSupport: 25 }),
-    ])).toEqual(5);
-  });
-
-  it("rounds only the whole score, not what goes into it", () => {
-    expect(scoreOfAda([
-      sektorOf("Ada", { exports: [{ name: "Gold", value: 1 }], ecosystemSupport: 0.25 }),
-    ])).toEqual(1);
-  });
-
-  it("ignores what other players' sektors house and support", () => {
-    expect(scoreOfAda([
-      sektorOf("Bob", { population: 4, hapiness: 4, ecosystemSupport: 25 }),
-    ])).toEqual(0);
+      sektorOf("Ada", { operationalBuildingCount: 1, tradableThroughput: 3, exports: [{ name: "Gold", value: 1 }] }),
+    ])).toEqual(7);
   });
 });
