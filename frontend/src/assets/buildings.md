@@ -273,6 +273,10 @@ WorkTechnical 1
 ->
 Fertilizer 5
 
+## Properties
+
+levelNeeded=2
+
 ## Tags
 
 industry
@@ -296,7 +300,7 @@ Togetherness 1
 ## Properties
 
 mandatesNeeded=2
-levelNeeded=2
+levelNeeded=3
 
 ## Tags
 
@@ -318,7 +322,7 @@ EnergyElectric insolation/2
 ## Properties
 
 mandatesNeeded=2
-levelNeeded=1
+levelNeeded=2
 
 ## Tags
 
@@ -342,7 +346,7 @@ Play 1 pollution
 ## Properties
 
 mandatesNeeded=2
-levelNeeded=2
+levelNeeded=4
 
 ## Tags
 
@@ -365,7 +369,7 @@ Water 10
 ## Properties
 
 mandatesNeeded=2
-levelNeeded=1
+levelNeeded=2
 
 ## Tags
 
@@ -396,7 +400,7 @@ food
 ## Properties
 
 mandatesNeeded=2
-levelNeeded=2
+levelNeeded=3
 pollutionArea=1
 
 # Aquaplot
@@ -423,7 +427,7 @@ food
 
 marine=true
 mandatesNeeded=4
-levelNeeded=3
+levelNeeded=5
 
 # Arena
 
@@ -441,7 +445,7 @@ Togetherness 20
 ## Properties
 
 mandatesNeeded=4
-levelNeeded=3
+levelNeeded=5
 
 ## Tags
 
@@ -494,7 +498,7 @@ Sewage 2
 ## Properties
 
 mandatesNeeded=4
-levelNeeded=1
+levelNeeded=2
 
 ## Tags
 
@@ -544,7 +548,7 @@ OreUranium uranium
 ## Properties
 
 mandatesNeeded=7
-levelNeeded=1
+levelNeeded=3
 showFloor=false
 pollutionArea=3
 poolSize=4
@@ -603,7 +607,7 @@ Uranium 2
 ## Properties
 
 mandatesNeeded=7
-levelNeeded=2
+levelNeeded=3
 pollutionArea=4
 poolSize=6
 
@@ -632,7 +636,7 @@ Play 6
 ## Properties
 
 mandatesNeeded=7
-levelNeeded=5
+levelNeeded=7
 
 ## Tags
 
@@ -658,7 +662,7 @@ Sewage 2
 
 ## Properties
 
-levelNeeded=2
+levelNeeded=4
 pollutionArea=3
 
 ## Tags
@@ -680,7 +684,7 @@ Minerals seawater/4
 ## Properties
 
 marine=true
-levelNeeded=3
+levelNeeded=6
 pollutionArea=2
 
 ## Tags
@@ -706,7 +710,7 @@ Fertilizer 12
 ## Properties
 
 mandatesNeeded=10
-levelNeeded=3
+levelNeeded=4
 pollutionArea=1
 
 ## Tags
@@ -764,7 +768,7 @@ education
 ## Properties
 
 mandatesNeeded=10
-levelNeeded=1
+levelNeeded=3
 poolSize=8
 
 # BioReactor
@@ -788,7 +792,7 @@ Composites 15
 ## Properties
 
 mandatesNeeded=10
-levelNeeded=4
+levelNeeded=7
 
 ## Tags
 
@@ -811,7 +815,7 @@ EnergyElectric 8
 ## Properties
 
 mandatesNeeded=14
-levelNeeded=3
+levelNeeded=5
 pollutionArea=1
 
 ## Tags
@@ -841,7 +845,7 @@ Structurals 15
 ## Properties
 
 mandatesNeeded=14
-levelNeeded=3
+levelNeeded=6
 
 ## Tags
 
@@ -868,7 +872,7 @@ WasteNuclear 2
 ## Properties
 
 mandatesNeeded=18
-levelNeeded=5
+levelNeeded=8
 
 ## Tags
 
@@ -891,7 +895,7 @@ EnergyElectric 1
 ## Properties
 
 mandatesNeeded=18
-levelNeeded=5
+levelNeeded=8
 
 ## Tags
 
@@ -922,7 +926,7 @@ industry
 
 ## Properties
 
-levelNeeded=5
+levelNeeded=9
 
 
 # Constructor
@@ -950,4 +954,4 @@ industry
 
 ## Properties
 
-levelNeeded=5
+levelNeeded=9
