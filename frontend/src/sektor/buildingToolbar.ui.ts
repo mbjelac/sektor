@@ -64,10 +64,6 @@ function showToolbarFunctionPanel(building: BuildingDefinition) {
   buildingTitle.textContent = building.name;
   toolbarFunctionPanel.appendChild(buildingTitle);
 
-  if (building.properties.poolSize) {
-    toolbarFunctionPanel.appendChild(createPoolSizeRow(building.properties.poolSize));
-  }
-
   toolbarFunctionPanel.appendChild(createColumnHeaders());
 
   // Only the functions scroll, so the building's name and the column headers stay in sight above
@@ -75,7 +71,10 @@ function showToolbarFunctionPanel(building: BuildingDefinition) {
   const functionsContent = document.createElement("div");
   functionsContent.className = "fp-content";
   for (const buildingFunction of building.buildingFunctions) {
-    functionsContent.appendChild(createFunctionDisplay({ buildingFunction: buildingFunction }));
+    functionsContent.appendChild(createFunctionDisplay({
+      buildingFunction: buildingFunction,
+      poolSizePreview: buildingFunction.pool ? building.properties.poolSize : undefined,
+    }));
   }
   if (building.buildingSize !== undefined) {
     functionsContent.appendChild(createConstructionDisplay(building.buildingSize));
@@ -90,23 +89,6 @@ function showToolbarFunctionPanel(building: BuildingDefinition) {
   const constructionPanelRect = constructionPanel.getBoundingClientRect();
   toolbarFunctionPanel.style.left = `${constructionPanelRect.right + TOOLBAR_FUNCTION_PANEL_MARGIN}px`;
   toolbarFunctionPanel.style.top = `${constructionPanelRect.top}px`;
-}
-
-function createPoolSizeRow(poolSize: number): HTMLElement {
-  const poolSizeRow = document.createElement("div");
-  poolSizeRow.className = "fp-pool-size";
-
-  const poolSizeLabel = document.createElement("span");
-  poolSizeLabel.className = "fp-pool-size-label";
-  poolSizeLabel.textContent = "MultiBlock: ";
-  poolSizeRow.appendChild(poolSizeLabel);
-
-  const poolSizeValue = document.createElement("span");
-  poolSizeValue.className = "fp-pool-size-value";
-  poolSizeValue.textContent = String(poolSize);
-  poolSizeRow.appendChild(poolSizeValue);
-
-  return poolSizeRow;
 }
 
 function hideToolbarFunctionPanel() {

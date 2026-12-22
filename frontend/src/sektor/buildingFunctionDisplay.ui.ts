@@ -59,16 +59,18 @@ export function createColumnHeaders(): HTMLElement {
 // A function of a building on the map can have its resources pointed at, which marks where in the
 // sektor each is consumed and produced, as pointing at it in the imports and exports panel does.
 // A function drawing on the pool of a building on the map is shown how much of the pool it draws on.
+// A function drawing on the pool of a building not on the map yet is shown how big the whole pool is.
 // A function of a building on the map which runs is marked as working where a starved one is marked
 // as starved, so every function tells whether it runs. A function drawing on the pool which is done
 // no times over neither runs nor is starved, so it is marked as inactive.
 // The functions grouped under a function are shown under what it consumes and produces, each grayed
 // out on its own when stopped, and the function is marked as starved when any of them is.
-export function createFunctionDisplay({ buildingFunction, outputAmounts, pollution, pool, starved, missingInputs, disabled, pointAtResources, collapsible, markRunning, groupedFunctions }: {
+export function createFunctionDisplay({ buildingFunction, outputAmounts, pollution, pool, poolSizePreview, starved, missingInputs, disabled, pointAtResources, collapsible, markRunning, groupedFunctions }: {
   buildingFunction: BuildingFunction,
   outputAmounts?: ResourceThroughput[],
   pollution?: number,
   pool?: FunctionPool,
+  poolSizePreview?: number,
   starved?: boolean,
   missingInputs?: string[],
   disabled?: boolean,
@@ -90,8 +92,8 @@ export function createFunctionDisplay({ buildingFunction, outputAmounts, polluti
   const groupStarved = (starved ?? false) || (groupedFunctions ?? []).some(groupedFunction => groupedFunction.starved);
   const runningMark = findRunningMark(groupStarved, disabled ?? false, pool, markRunning ?? false);
 
-  if (buildingFunction.name || runningMark || pool || collapsible) {
-    const functionHeader = createFunctionHeader(buildingFunction.name, runningMark, pool, collapsible !== undefined);
+  if (buildingFunction.name || runningMark || pool || poolSizePreview || collapsible) {
+    const functionHeader = createFunctionHeader(buildingFunction.name, runningMark, pool, poolSizePreview, collapsible !== undefined);
     if (collapsible) toggleOnHeaderClick(functionBlock, functionHeader, collapsible);
     functionBlock.appendChild(functionHeader);
   }
@@ -171,7 +173,7 @@ function findRunningMark(starved: boolean, disabled: boolean, pool: FunctionPool
 
 // The name of the function goes on the left of the header row and its pool on the right, and whether
 // it runs is marked right after its name, a starved function telling why it is starved when pointed at.
-function createFunctionHeader(name: string | undefined, runningMark: RunningMark | undefined, pool: FunctionPool | undefined, keepNameRow: boolean): HTMLElement {
+function createFunctionHeader(name: string | undefined, runningMark: RunningMark | undefined, pool: FunctionPool | undefined, poolSizePreview: number | undefined, keepNameRow: boolean): HTMLElement {
   const functionHeader = document.createElement("div");
   functionHeader.className = "bf-function-header";
 
@@ -192,6 +194,8 @@ function createFunctionHeader(name: string | undefined, runningMark: RunningMark
 
   if (pool) {
     functionHeader.appendChild(createPoolWidget(pool));
+  } else if (poolSizePreview) {
+    functionHeader.appendChild(createPoolSizePreview(poolSizePreview));
   }
 
   return functionHeader;
@@ -233,6 +237,26 @@ function createPoolWidget({ multiplier, unusedPool, poolSize, onSetMultiplier }:
     taken.className = "bf-pool-taken";
     taken.innerHTML = poolTakenIcon;
     circles.appendChild(taken);
+  }
+  poolWidget.appendChild(circles);
+
+  return poolWidget;
+}
+
+// A building not on the map yet is shown an empty circle for every share of its whole pool, which
+// cannot be clicked.
+function createPoolSizePreview(poolSize: number): HTMLElement {
+  const poolWidget = document.createElement("div");
+  poolWidget.className = "bf-pool";
+
+  const circles = document.createElement("div");
+  circles.className = "bf-pool-circles";
+  circles.style.setProperty("--pool-circle-slots", String(poolSize));
+  for (let circleIndex = 0; circleIndex < poolSize; circleIndex++) {
+    const circle = document.createElement("span");
+    circle.className = "bf-pool-preview";
+    circle.innerHTML = poolUnusedIcon;
+    circles.appendChild(circle);
   }
   poolWidget.appendChild(circles);
 

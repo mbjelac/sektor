@@ -1503,7 +1503,7 @@ test("displays function panel when building tool is selected", async ({ page }) 
 });
 
 // TestKiln has a size of 4, shown below its functions as the Construction it takes in, and its
-// functions share a pool of 5, shown as its pool size under its name.
+// functions share a pool of 5, shown as five empty circles beside the name of every function.
 test("displays function panel with the building's pool size and what goes into building it", async ({ page }) => {
   await page.locator('#canvas-container[data-rendered="true"]').waitFor({ timeout: 5000 });
   await page.locator('.building-item[data-building-name="TestKiln"]').click();
