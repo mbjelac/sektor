@@ -328,6 +328,53 @@ levelNeeded=2
 
 energy
 
+# Methanizer
+
+## Construction
+
+size=1
+
+## Function
+
+Sewage 8
+WorkTechnical 1
+WorkMaintenance 1
+->
+EnergyElectric 12
+Fertilizer 2
+
+## Properties
+
+levelNeeded=3
+pollutionArea=1
+
+## Tags
+
+energy
+
+# HydroCell
+
+## Construction
+
+size=2
+
+## Function
+
+Water 6
+Chemicals 2
+WorkTechnical 2
+WorkEngineering 1
+->
+EnergyElectric 20
+
+## Properties
+
+levelNeeded=4
+
+## Tags
+
+energy
+
 # TownSquare
 
 ## Construction
@@ -822,6 +869,52 @@ pollutionArea=1
 
 energy
 
+
+# MagmaTap
+
+## Construction
+
+size=2
+
+## Function
+
+Water 4
+WorkTechnical 2
+WorkEngineering 2
+->
+EnergyElectric geothermal
+
+## Properties
+
+levelNeeded=6
+pollutionArea=1
+
+## Tags
+
+energy
+
+# HaloArray
+
+## Construction
+
+size=3
+
+## Function
+
+Composites 3
+WorkScientific 2
+WorkEngineering 2
+WorkTechnical 2
+->
+EnergyElectric 50
+
+## Properties
+
+levelNeeded=7
+
+## Tags
+
+energy
 
 # Metallurgy
 

@@ -1,3 +1,70 @@
 Planet is geologically active.
 Powerplant running on geothermal power.
-Needs geothermal location propery and also global area marks (see plan 66).
+
+Geothermal location property:
+- defined on planetary scale, like ores (plan 66)
+    - heat rises where the crust is thin: along ocean coastlines, where land meets sea
+    - planet's coastline areas are marked as geothermally active, at random
+    - only sektors in marked areas hold geothermal heat, all others hold none
+- both land & sea locations of a marked sektor hold heat
+    - so a marine geothermal building is possible, not only MagmaTap on land
+- a much stronger property than any other: up to 36, where every other property goes up to 12
+    - so one MagmaTap gives as much as three buildings on the richest ground of another property
+    - wherever a property value is measured against the most there can be of it, geothermal is measured against 36
+        - location quality of a building's drawing
+        - color of the property shown on the sektor's map
+
+Geothermal marks:
+- a coastline area is
+    - a land area with at least one sea neighbour
+    - a sea area with at least one land neighbour
+- every coastline area is marked with a chance of 40%
+- no other area is ever marked
+- a geothermal mark is separate from ore marks: an area can be rich in an ore & geothermally active
+
+Generation:
+- sektor in a geothermally active area
+    - 1 to 3 hotspots, randomly
+    - no two hotspots on the same square
+    - a hotspot holds 10-36, randomly
+    - every square away from a hotspot holds 4 less, measured as the straight distance, rounded
+    - where hotspots reach the same square, it holds the most any of them gives it
+    - land & sea squares alike
+- sektor in an area not geothermally active: every square holds 0
+- sektors created before the property existed have no geothermal values, so nothing in them is geothermal
+
+#1 [done] Sektors have geothermal location property
+- [done] add geothermal to properties.md, color #ff6a00
+- [done] generate geothermal location property matrix from vents, the same in every sektor (replaced in #5)
+- [done] measure geothermal against 36 in location quality & map color
+
+#2 [done] MagmaTap powerplant
+- [done] add MagmaTap to buildings.md as described above
+- [done] draw MagmaTap's 0.sgl
+
+#3 Planet's coastline areas are given geothermal marks
+- generate marks as described in Geothermal marks
+    - in a tool next to tools/planet/generateOreMarks.ts
+    - write the mark into planet.md: "geothermal" at the end of a marked area's line, after the ore it is rich in, if any
+    - describe the mark in the About section of planet.md
+- parse the mark along with the other data of an area
+- player can see geothermal activity on globe
+    - in list view, show on globe which area is geothermally active
+        - display this as a ring (circle outline) in geothermal color, so it shows together with an ore's filled circle
+        - same centre & diameter as the ore circle
+    - on area mouse over, display geothermal activity in bottom data row
+        - after ore, with same spacing as between biome & ore
+        - display: "<swatch> geothermal"
+
+#4 Sektor list displays geothermal mark
+- next to ore column add a geothermal column
+    - header icon: fire (heroicons)
+        - adjust size & color to match other header icons
+        - tooltip: "Geothermal activity"
+    - value: geothermal ring mark same as on globe
+        - tooltip: "geothermal"
+    - if area not geothermally active, display nothing
+
+#5 Geothermally active area has geothermal heat in its locations
+- when generating a sektor's location property matrix for geothermal, generate as described in Generation
+    - replaces generation from vents of #1

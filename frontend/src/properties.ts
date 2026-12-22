@@ -1,6 +1,6 @@
 import propertiesMd from "./assets/properties.md?raw";
 import testPropertiesMd from "./assets/properties.test.md?raw";
-import { MODIFIER_MIN, MODIFIER_MAX } from "../../shared/modifierLimits";
+import { MODIFIER_MIN, MODIFIER_MAX, propertyMaximum } from "../../shared/modifierLimits";
 import { isTestMode } from "./testMode";
 import { MOST_POLLUTION, POLLUTION_PROPERTY } from "./sektor/pollution";
 import { TerrainStyle } from "./sektor/terrainStyle";
@@ -59,10 +59,11 @@ export function propertyValueColor(propertyName: string, value: number): [number
 }
 
 // Pollution is a percentage of the ground fouled, not an amount the ground holds as every other
-// property is, so it is measured against ground fouled all the way.
+// property is, so it is measured against ground fouled all the way. Every other property is
+// measured against the most the ground can hold of it.
 function propertyValueFraction(propertyName: string, value: number): number {
   if (propertyName === POLLUTION_PROPERTY) return value / MOST_POLLUTION;
-  return valueFraction(value);
+  return (value - MODIFIER_MIN) / (propertyMaximum(propertyName) - MODIFIER_MIN);
 }
 
 export function valueFraction(value: number): number {
