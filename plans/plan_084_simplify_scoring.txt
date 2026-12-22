@@ -1,0 +1,64 @@
+The score of plan "replace mandates with score" is replaced by a simpler one.
+
+Why:
+- playtesting: level 2 is reached somewhat easily, level 3 hardly at all
+    - growing past level 2 even lowered the score (100 dropped to 75)
+    - raising IMPORT_STEEPNESS did not help
+- the current formula gains at most linearly with growth (population × hapiness, covered exports), while it loses ever faster (imports, waste output & Construction on the increasing returns curve)
+    - so for a given share of imports, more buildings at some point bring a lower score
+    - the bigger the player, the less imbalance they are allowed: every new building has to be brought into equilibrium with all others
+- the formula is hard to read & hard to tune: H, L, P, D & I, all against each other
+- weighing points by number of buildings was considered & rejected
+    - it only moves the peak further out, it does not remove it
+    - it rewards cramming in cheap or idle buildings
+    - it punishes improving: replacing two weak buildings with one good one lowers the score
+
+New score formula:
+- score = operational buildings × building multiplier × efficiency + hapiness × hapiness multiplier
+- the multipliers are configuration parameters, weighing building points against hapiness points
+- linear: at the same efficiency, every next building is worth as much as the previous one
+    - so levels can be calibrated as a number of good buildings, e.g. level 3 ≈ 150 operational buildings at efficiency 0.7
+
+Operational buildings:
+- a building counts by the share of its functions which run
+    - a fully running building counts 1, a disabled or fully starved one counts 0
+    - e.g. a building with 2 functions, 1 starved, counts 0.5
+- prevents cramming sektors with buildings which do nothing, e.g. Parks (size 0) or buildings disabled for lack of a hub
+
+Efficiency:
+- a number between 0 & 1 telling how little the player's sektors burden the planet
+- planetary self-sufficiency matters, not the player's own
+    - what goes to or comes from off the planet is inefficient
+    - trade between players is efficient, as is the player using what their own sektors make
+- efficiency = 1 − (uncovered imports + uncovered exports) / total throughput
+    - uncovered: not covered by other players, per resource, as in the current score
+        - positive resources: exports not covering others' net imports, imports not covered by others' net exports
+        - negative resources (waste): taking in waste others send out covers it, sending out waste nobody takes in is uncovered
+    - total throughput: everything the player's buildings take in & put out
+        - grows with the player, so a bigger player is not held to a stricter balance
+    - imports & exports as they would be with nothing disabled & no exports cropped (uncroppedImports & uncroppedExports of the sektor state)
+        - what disabled buildings would need lowers efficiency
+        - surplus wasted for lack of hub capacity lowers efficiency
+- an isolated sektor (no hub) imports & exports nothing: only a truly closed economy runs in it, which is efficient
+- Construction goes through hubs like everything else, so efficiency is always slightly below 1
+- hapiness is not weighed by efficiency: people are happy regardless of economic efficiency
+    - revisited if playtesting bumps into problems
+
+Taken out of the score:
+- population: a prerequisite of hapiness, so already counted through it
+- pollution: already lowers outputs (soil, groundwater, seawater, forests & various buildings) & so hapiness & efficiency
+- EcosystemSupport: forests no longer bring points
+    - may return later, as bonus points with their own multiplier, like hapiness
+- covered & uncovered export points, import penalties, D & I curves
+
+Score directions (plan "score analysis"):
+- the algorithm getting & ranking directions is rewritten for the new formula
+- the score analysis panel stays as it is
+
+Left for later:
+- resources differ in amounts (e.g. Constructor makes 100 Construction, a habitat function 1 Hapiness), so big-amount resources weigh more in efficiency
+- efficiency depends on other players: another player covering the same imports lowers the player's efficiency, and the score with it
+
+#1 Player score is calculated by new formula
+- replace current algorithm for player score with one outlined above
+- adjust creating & ranking directions to new scoring algorithm
