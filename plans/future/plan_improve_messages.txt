@@ -1,3 +1,4 @@
 Message panels too long for text and when there are more than 2, they cover bottom of map.
-
 They can be shorter and laid out left-to-right from Geography panel all the way to import/export panel.
+
+Wording for imports & exports unnecessarily complex. Instead of "Increase export of X" & "Decrease import of X" it's simpler to just say "Produce more X".
