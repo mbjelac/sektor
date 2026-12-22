@@ -67,11 +67,11 @@ Unit multiplication for all functions uses the same pool. The total sum of all m
 
 #3 [done] Player can see number of used & total function multipliers on constructed building
 - [done] display number of used & total multipliers in building panel
-    - display row "Used blocks: <used> / <total>"
+    - display row with label "Capacity:" followed by <total> circles
         - used = sum of applied multipliers across all building functions
         - total = poolSize
+        - circles same as in function pool widgets: <used> of them filled with white dots (0), the rest empty (O)
         - display directly below building image
-        - center horizontally
-        - text light gray
-        - values bold white
+        - label light gray, aligned left
+        - horizontally, circles aligned same as circles in pool function title panels, directly above them
 - [done] update values when multipliers changed

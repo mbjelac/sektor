@@ -1304,21 +1304,24 @@ test("keeps the functions expanded while the panel of the building is refreshed"
 });
 
 // TestKiln has three functions drawing on a pool of 5, of which none is used when it is built.
-test("tells how much of a building's pool its functions use, as their circles are clicked", async ({ page }) => {
+// The capacity is read as a row of characters: 0 for a used share of the pool and O for an unused one.
+test("shows how much of a building's pool its functions use, as their circles are clicked", async ({ page }) => {
   await placeHub(page);
   await placeKiln(page);
-  const usedPool = () => page.locator("#building-panel .bp-used-pool").textContent();
+  const capacity = () => page.locator("#building-panel .bp-used-pool .bf-pool-circles > span").evaluateAll(circles =>
+    circles.map(circle => circle.classList.contains("bp-used-pool-used") ? "0" : "O").join("")
+  );
 
-  const initially = await usedPool();
+  const initially = await capacity();
   await clickPoolButton(page, 0, 2);
-  const afterThirdCircleOfFirst = await usedPool();
+  const afterThirdCircleOfFirst = await capacity();
   await clickPoolButton(page, 1, 0);
-  const afterFirstCircleOfSecond = await usedPool();
+  const afterFirstCircleOfSecond = await capacity();
 
   expect({ initially, afterThirdCircleOfFirst, afterFirstCircleOfSecond }).toEqual({
-    initially: "Used blocks: 0 / 5",
-    afterThirdCircleOfFirst: "Used blocks: 3 / 5",
-    afterFirstCircleOfSecond: "Used blocks: 4 / 5",
+    initially: "OOOOO",
+    afterThirdCircleOfFirst: "000OO",
+    afterFirstCircleOfSecond: "0000O",
   });
 });
 
@@ -1327,6 +1330,21 @@ test("displays the used pool of a building under its picture", async ({ page }) 
   await placeKiln(page);
   await clickPoolButton(page, 0, 2);
   await expectScreenshot(page, "used-pool", "#building-panel .bp-used-pool");
+});
+
+test("stands the capacity circles of a building right above the circles of its functions' pools", async ({ page }) => {
+  await placeHub(page);
+  await placeKiln(page);
+  await clickPoolButton(page, 0, 2);
+  const horizontalPlace = async (selector: string) => {
+    const box = (await page.locator(selector).boundingBox())!;
+    return { left: box.x, width: box.width };
+  };
+
+  const capacity = await horizontalPlace("#building-panel .bp-used-pool .bf-pool-circles");
+  const firstFunctionPool = await horizontalPlace('#building-panel .bf-function-block[data-function-index="0"] .bf-pool-circles');
+
+  expect(capacity).toEqual(firstFunctionPool);
 });
 
 test("displays the pool of a function in the top-right corner of the function", async ({ page }) => {

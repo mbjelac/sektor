@@ -3,7 +3,7 @@ import { parseCommands } from "../../../../shared/parseCommands";
 import { BakedBodies, bakeCommands, drawBakedBodies } from "../../../../shared/bakeCommands";
 import { drawFloor, drawFloorWireframe } from "../../../../shared/drawFloor";
 import { BLOCK_SIZE } from "../../../../shared/constants";
-import { trashIcon } from "../../icons";
+import { poolUnusedIcon, poolUsedIcon, trashIcon } from "../../icons";
 import { createFunctionDisplay } from "../buildingFunctionDisplay.ui";
 import { BuildingFunctionState, BuildingLocation } from "../Sektor";
 import { POLLUTION_PROPERTY, isAffectedByPollution, pollutedLocationProperties } from "../pollution";
@@ -154,7 +154,7 @@ export function showBuildingPanel({ name, code, modifier, buildingFunctions, unu
   previewContainer.className = "bf-preview";
   panelEl.appendChild(previewContainer);
 
-  // A building whose functions draw on a pool tells under its picture how much of the pool they draw
+  // A building whose functions draw on a pool shows under its picture how much of the pool they draw
   // on between them, out of all of it.
   const poolFunctionStates = buildingFunctions.filter(buildingFunctionState => buildingFunctionState.multiplier !== undefined);
   const usedPool = poolFunctionStates.reduce((total, buildingFunctionState) => total + buildingFunctionState.multiplier!, 0);
@@ -279,18 +279,29 @@ function setFunctionExpanded(functionIndex: number, expanded: boolean) {
   }
 }
 
+// The capacity is a circle for every share of the pool, those the functions draw on filled, standing
+// right above the circles of the functions' pools.
 function createUsedPoolRow(usedPool: number, poolSize: number): HTMLElement {
   const usedPoolRow = document.createElement("div");
   usedPoolRow.className = "bp-used-pool";
-  usedPoolRow.append("Used blocks: ", createUsedPoolValue(usedPool), " / ", createUsedPoolValue(poolSize));
-  return usedPoolRow;
-}
 
-function createUsedPoolValue(poolAmount: number): HTMLElement {
-  const value = document.createElement("span");
-  value.className = "bp-used-pool-value";
-  value.textContent = String(poolAmount);
-  return value;
+  const label = document.createElement("span");
+  label.textContent = "Capacity:";
+  usedPoolRow.appendChild(label);
+
+  const circles = document.createElement("div");
+  circles.className = "bf-pool-circles";
+  circles.style.setProperty("--pool-circle-slots", String(poolSize));
+  for (let circleIndex = 0; circleIndex < poolSize; circleIndex++) {
+    const circle = document.createElement("span");
+    const used = circleIndex < usedPool;
+    circle.className = used ? "bp-used-pool-used" : "bp-used-pool-unused";
+    circle.innerHTML = used ? poolUsedIcon : poolUnusedIcon;
+    circles.appendChild(circle);
+  }
+  usedPoolRow.appendChild(circles);
+
+  return usedPoolRow;
 }
 
 // A property not described in properties.md comes after all those that are.
