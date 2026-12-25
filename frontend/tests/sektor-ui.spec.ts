@@ -2632,9 +2632,9 @@ function getGlobalDialogResourceNames(page: Page) {
     .evaluateAll(cells => cells.map(cell => cell.textContent));
 }
 
-// Advice a player has already read is left exactly where it is, and advice with something new to
-// say goes to the top of the stack, so that the newest is always the one read first.
-test("puts the message it has just changed at the top of the stack", async ({ page }) => {
+// Messages stand in the order of their kinds, whenever they came: a mandate still to be done before
+// the directions, and every direction there is, the one bringing the most points first.
+test("puts a mandate before every direction, the directions in the order of their ranks", async ({ page }) => {
   await storeSektorMovingManyResources(page, "Beta");
   await storeMandateNeverCompleted(page);
   await page.goto("/sektor.html?id=Alpha&test=true");
@@ -2646,10 +2646,14 @@ test("puts the message it has just changed at the top of the stack", async ({ pa
 
   expect(await page.locator(".message").evaluateAll(messages => messages.map(message => message.id)))
     .toEqual([
-      "direction-message-Citizens-request-more-Care",
       "mandate-message-1",
+      "direction-message-Citizens-request-more-Care",
       "direction-message-Decrease-import-of-Water",
       "direction-message-Decrease-import-of-Energy",
+      "direction-message-Decrease-import-of-Food",
+      "direction-message-Decrease-import-of-Ore",
+      "direction-message-Decrease-import-of-Stone",
+      "direction-message-Decrease-export-of-Work",
     ]);
 });
 
@@ -2670,6 +2674,10 @@ test("flashes a message with something new to say", async ({ page }) => {
     seconds: getComputedStyle(message).animationDuration,
     times: getComputedStyle(message).animationIterationCount,
   })))).toEqual([
+    { flashing: true, animation: "message-flash", seconds: "1s", times: "2" },
+    { flashing: true, animation: "message-flash", seconds: "1s", times: "2" },
+    { flashing: true, animation: "message-flash", seconds: "1s", times: "2" },
+    { flashing: true, animation: "message-flash", seconds: "1s", times: "2" },
     { flashing: true, animation: "message-flash", seconds: "1s", times: "2" },
     { flashing: true, animation: "message-flash", seconds: "1s", times: "2" },
     { flashing: true, animation: "message-flash", seconds: "1s", times: "2" },
@@ -2875,11 +2883,15 @@ test("tells what is worth knowing apart from what the player is warned of", asyn
     kind: message.className.replace("message ", "").replace(" message-flashing", ""),
     saidFirst: message.textContent!.slice(0, 2).trim(),
   })))).toEqual([
-    { id: "direction-message-Citizens-request-more-Care", kind: "message-direction", saidFirst: "ℹ️" },
     { id: "pollution-message", kind: "message-warning", saidFirst: "⚠️" },
     { id: "mandate-message-1", kind: "message-mandate", saidFirst: "1" },
+    { id: "direction-message-Citizens-request-more-Care", kind: "message-direction", saidFirst: "ℹ️" },
     { id: "direction-message-Decrease-import-of-Water", kind: "message-direction", saidFirst: "ℹ️" },
     { id: "direction-message-Decrease-import-of-Energy", kind: "message-direction", saidFirst: "ℹ️" },
+    { id: "direction-message-Decrease-import-of-Food", kind: "message-direction", saidFirst: "ℹ️" },
+    { id: "direction-message-Decrease-import-of-Ore", kind: "message-direction", saidFirst: "ℹ️" },
+    { id: "direction-message-Decrease-import-of-Stone", kind: "message-direction", saidFirst: "ℹ️" },
+    { id: "direction-message-Decrease-export-of-Work", kind: "message-direction", saidFirst: "ℹ️" },
   ]);
 });
 

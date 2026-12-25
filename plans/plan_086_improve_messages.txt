@@ -17,8 +17,8 @@ Messages ordered by arrival time: Last arrived is first in queue. They should be
     - if they don't all fit in one row, put in more rows
 - [done] remove collapse/expand button: all messages always shown
 
-#2 Improve message ordering
-- remove last-arrival-first rule
-- warnings first (pollution, import/export capacity, etc.)
-- directions, ordered by descending rank
+#2 [done] Improve message ordering
+- [done] remove last-arrival-first rule
+- [done] warnings first (pollution, import/export capacity, etc.)
+- [done] directions, ordered by descending rank
     - do not filter directions, put all of them

@@ -25,6 +25,10 @@ const MESSAGE_EMOJI: Record<MessageKind, string | null> = {
   direction: "\u2139\ufe0f",
 };
 
+// What the player is warned of is read first, then what they still have to do, and last which way
+// to go.
+const MESSAGE_KIND_ORDER: MessageKind[] = ["warning", "information", "mandate", "direction"];
+
 // One complaint to a resource, each named after the resource it complains of.
 const BUILDING_SHORTAGE_MESSAGE_ID = "building-shortage-message-";
 const POLLUTION_MESSAGE_ID = "pollution-message";
@@ -37,8 +41,6 @@ const TRANSPORT_BUILDING_TAG = "transport";
 const MANDATE_MESSAGE_ID = "mandate-message-";
 // One message to a direction, each named after the change it directs the player to make.
 const DIRECTION_MESSAGE_ID = "direction-message-";
-// Only the directions bringing the most points are told on the map; the rest wait in the score analysis.
-const DIRECTION_MESSAGE_COUNT = 3;
 const SHOW_DISABLED_BUILDINGS_BUTTON_ID = "show-disabled-buildings-button";
 const SHOW_IMPORT_CAPACITY_BUTTON_ID = "show-import-capacity-button";
 
@@ -66,6 +68,7 @@ export function updateMessages(
   showDisabledBuildingsMessage(disabledBuildingCount);
   showImportCapacityMessage(disabledBuildingCount);
   showExportCapacityMessage(wastedExportAmount);
+  orderMessages();
 }
 
 // Every mandate the player has claimed and not completed yet is a thing still to be done, so each is
@@ -91,32 +94,54 @@ export function showMandateMessages(uncompletedMandates: Mandate[], onMandateAba
     mandateMessage.dataset.criteriaCompleted = criteriaCompleted;
     mandateMessage.dataset.mandateCategory = mandateCategory(mandate);
   }
+  orderMessages();
 }
 
-// The changes which would raise the player's score the most are told on the map, so that the player
-// sees which way to go while building. They are ranked anew whenever anything changes, and a direction
-// which falls out of the best ones is no longer told of. A direction still among them is left as it
-// stands. Messages are only told to the owner of the sektor, who has a sektor already, so they are
-// never told to claim one.
+// Every change which would raise the player's score is told on the map, so that the player sees
+// which way to go while building, the one bringing the most points first. They are ranked anew
+// whenever anything changes, and a direction which no longer brings points is no longer told of. A
+// direction still among them is left as it stands, moved only if its rank changed. Messages are only
+// told to the owner of the sektor, who has a sektor already, so they are never told to claim one.
 export function showDirectionMessages(directions: ScoreDirection[]) {
-  const bestDirections = directions
-    .filter(direction => direction.kind !== "claimSektor")
-    .slice(0, DIRECTION_MESSAGE_COUNT);
-  const bestDirectionIds = bestDirections.map(directionMessageId);
+  const rankedDirections = directions.filter(direction => direction.kind !== "claimSektor");
+  const rankedDirectionIds = rankedDirections.map(directionMessageId);
   for (const shownDirectionMessage of document.querySelectorAll(`[id^="${DIRECTION_MESSAGE_ID}"]`)) {
-    if (!bestDirectionIds.includes(shownDirectionMessage.id)) shownDirectionMessage.remove();
+    if (!rankedDirectionIds.includes(shownDirectionMessage.id)) shownDirectionMessage.remove();
   }
 
-  // Each message told anew goes to the top, so the best direction is told last, to stand above the others.
-  for (const direction of [...bestDirections].reverse()) {
+  rankedDirections.forEach((direction, directionRank) => {
     const wording = directionWording(direction);
-    showMessage(directionMessageId(direction), "direction", wording.advice, wording.resourceName === null ? [] : [wording.resourceName]);
-  }
+    const messageId = directionMessageId(direction);
+    showMessage(messageId, "direction", wording.advice, wording.resourceName === null ? [] : [wording.resourceName]);
+    document.getElementById(messageId)!.dataset.directionRank = String(directionRank);
+  });
+  orderMessages();
 }
 
 function directionMessageId(direction: ScoreDirection): string {
   const wording = directionWording(direction);
   return `${DIRECTION_MESSAGE_ID}${wording.advice}-${wording.resourceName ?? ""}`.replaceAll(" ", "-");
+}
+
+// The messages stand in the order of their kinds, directions in the order of their ranks. Only a
+// message out of place is moved, as a message moved is put up anew, and other messages of a kind keep
+// the order they came in.
+function orderMessages() {
+  const messages = document.getElementById("messages")!;
+  const orderedMessages = Array.from(messages.children as HTMLCollectionOf<HTMLElement>)
+    .sort((message, otherMessage) =>
+      kindOrderOf(message) - kindOrderOf(otherMessage) || directionRankOf(message) - directionRankOf(otherMessage));
+  orderedMessages.forEach((message, messageIndex) => {
+    if (messages.children[messageIndex] !== message) messages.insertBefore(message, messages.children[messageIndex]);
+  });
+}
+
+function kindOrderOf(message: HTMLElement): number {
+  return MESSAGE_KIND_ORDER.indexOf(message.dataset.kind as MessageKind);
+}
+
+function directionRankOf(message: HTMLElement): number {
+  return Number(message.dataset.directionRank ?? 0);
 }
 
 // A mandate is told of on a single line: its badge and number, and then what it asks for, every
@@ -299,9 +324,10 @@ function showMessage(
     : [document.createTextNode(saidFirst(kind)), ...adviceNodes, document.createTextNode(" ")];
   message.replaceChildren(...saidNodes, ...resourceElements(resourceNames, shortageMessage), ...actionButtons);
 
-  // Something new to say goes to the top of the stack and flashes, so that a player looking at the
-  // map rather than at the messages still catches that the advice has changed.
-  document.getElementById("messages")!.prepend(message);
+  // Something new to say flashes, so that a player looking at the map rather than at the messages
+  // still catches that the advice has changed. A message changed stays where it stands; where a new
+  // one stands is up to the order of the messages.
+  if (!shownMessage) document.getElementById("messages")!.append(message);
   flash(message);
 }
 
@@ -329,6 +355,7 @@ function createMessage(messageId: string, kind: MessageKind): HTMLElement {
   const message = document.createElement("div");
   message.id = messageId;
   message.className = `message message-${kind}`;
+  message.dataset.kind = kind;
   return message;
 }
 

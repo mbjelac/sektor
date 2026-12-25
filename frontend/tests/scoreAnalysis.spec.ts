@@ -233,10 +233,10 @@ async function openSektorWithManyDirections(page: Page) {
   await placeHabitat(page);
 }
 
-// Only the 3 best of all the directions in the score analysis are told on the map, the best on top.
-// Every unit less brought in from or sent off the planet brings as many points, so those stand in the
-// order of the resources.
-test("tells the 3 directions bringing the most points as messages on the map", async ({ page }) => {
+// Every direction in the score analysis is told on the map too, the best first. Every unit less
+// brought in from or sent off the planet brings as many points, so those stand in the order of the
+// resources.
+test("tells every direction as a message on the map, the one bringing the most points first", async ({ page }) => {
   await openSektorWithManyDirections(page);
   await page.locator("#player-score").click();
 
@@ -255,6 +255,8 @@ test("tells the 3 directions bringing the most points as messages on the map", a
       "ℹ️ Citizens request more Care 🩺",
       "ℹ️ Decrease import of Water 💧",
       "ℹ️ Decrease import of Energy ⚡",
+      "ℹ️ Decrease import of Food 🥕",
+      "ℹ️ Decrease export of Work 🛠️",
     ],
   });
 });
