@@ -6,6 +6,7 @@
     /* What a sektor moves and what the planet moves are shown at the same width, one at the side of
        the map and the other in the middle of it. */
     --import-export-panel-width: 300px;
+    --left-panels-width: 166px;
     --building-panel-top-row-height: 36px;
     /* What lies behind an opened dialog is blurred, so that the dialog stands out of it. */
     --dialog-backdrop-filter: blur(8px);
@@ -55,7 +56,7 @@ body > main {
     /* Wide enough for the column of building tags beside a building thumbnail and what it is
        framed by, so that the panels are as wide as what they hold rather than as wide as the name
        of the sektor above them, which is as long as the player made it. */
-    width: 166px;
+    width: var(--left-panels-width);
 }
 
 #sektor-header {
@@ -2246,28 +2247,37 @@ body > main {
     color: #fff;
 }
 
-/* What would most help the planet is told to the player along the bottom of the map, in the middle
-   of it where it is read at a glance without standing in the way of what they are building. One
-   message stands under the last, so that several are read as a list rather than laid over another. */
+/* What would most help the planet is told to the player along the bottom of the map, between the
+   geography panel and the sektor's imports & exports, where it is read at a glance without standing
+   in the way of what they are building. Messages stand side by side from the left, as many to a row
+   as fit, and rows that do not fit go above, so that several cover as little of the map as they can.
+   The space between the messages is see-through, so the map can still be dragged there. */
 #messages {
     position: fixed;
     bottom: 16px;
-    left: 50%;
-    transform: translateX(-50%);
+    left: calc(16px + var(--left-panels-width) + 16px);
+    right: calc(16px + var(--import-export-panel-width) + 16px);
     z-index: 150;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
     gap: 8px;
+    pointer-events: none;
 }
 
-/* Every message is the same width whatever it says, so that the ones after the first do not shift
-   about under the eye of somebody reading down them. Its colour says which kind it is before a word
-   of it is read: something worth knowing, or something the player is doing. That colour is
-   see-through, blurring the map under it, as a panel is. Picked out by the list it stands in, so
-   that a mandate message stands on its see-through colour rather than on the solid colour of a
-   mandate. */
+#messages > * {
+    pointer-events: auto;
+}
+
+/* Every message is as wide as what it says, so that a short message covers no more of the map than
+   it needs to. Its colour says which kind it is before a word of it is read: something worth
+   knowing, or something the player is doing. That colour is see-through, blurring the map under it,
+   as a panel is. Picked out by the list it stands in, so that a mandate message stands on its
+   see-through colour rather than on the solid colour of a mandate. */
 #messages .message {
-    width: 800px;
+    width: fit-content;
+    max-width: 100%;
     background: var(--message-background);
     -webkit-backdrop-filter: var(--panel-backdrop-filter);
     backdrop-filter: var(--panel-backdrop-filter);
@@ -2381,40 +2391,8 @@ body > main {
     animation: message-flash 1s ease-out 2;
 }
 
-/* The button on the top-most message which puts the messages away or brings them back, standing at
-   its right end so that it never comes between the player and what the message says. */
-.messages-toggle-button {
-    float: right;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    margin-left: 8px;
-    padding: 2px 6px;
-    border: none;
-    border-radius: 3px;
-    background: #444;
-    color: #fff;
-    cursor: pointer;
-}
-
 /* Nobody but the owner of the sektor is shown its messages. */
 #messages[hidden] {
-    display: none;
-}
-
-#messages-expand-button::after {
-    content: attr(data-collapsed-message-count);
-    font-size: 11px;
-    font-weight: bold;
-    color: #fff;
-}
-
-/* Put away, the messages leave only the newest standing, so that the player still reads the latest
-   advice as it comes; the button which put them away has nothing left to put away, and the one
-   which brings them back takes its place. */
-.messages-collapsed .message:not(:first-child),
-.messages-collapsed #messages-collapse-button,
-#messages:not(.messages-collapsed) #messages-expand-button {
     display: none;
 }
 

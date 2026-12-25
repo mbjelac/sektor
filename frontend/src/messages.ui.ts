@@ -1,6 +1,6 @@
 import { resourceNameText } from "./throughputDisplay.ui";
 import { pointAtResourceWhileHovered } from "./resourceHover.ui";
-import { checkBadgeIcon, chevronDownIcon, chevronUpIcon, eyeIcon } from "./icons";
+import { checkBadgeIcon, eyeIcon } from "./icons";
 import { selectProperty } from "./sektor/propertyToggler.ui";
 import { POLLUTION_PROPERTY } from "./sektor/pollution";
 import { selectBuildingTag } from "./sektor/buildingToolbar.ui";
@@ -41,8 +41,6 @@ const DIRECTION_MESSAGE_ID = "direction-message-";
 const DIRECTION_MESSAGE_COUNT = 3;
 const SHOW_DISABLED_BUILDINGS_BUTTON_ID = "show-disabled-buildings-button";
 const SHOW_IMPORT_CAPACITY_BUTTON_ID = "show-import-capacity-button";
-const COLLAPSE_BUTTON_ID = "messages-collapse-button";
-const EXPAND_BUTTON_ID = "messages-expand-button";
 
 // The warning signs a message naming no resource is about: those of the buildings disabled for want
 // of imports, or those of the buildings pollution makes give less.
@@ -68,7 +66,6 @@ export function updateMessages(
   showDisabledBuildingsMessage(disabledBuildingCount);
   showImportCapacityMessage(disabledBuildingCount);
   showExportCapacityMessage(wastedExportAmount);
-  showToggleButtons();
 }
 
 // Every mandate the player has claimed and not completed yet is a thing still to be done, so each is
@@ -94,8 +91,6 @@ export function showMandateMessages(uncompletedMandates: Mandate[], onMandateAba
     mandateMessage.dataset.criteriaCompleted = criteriaCompleted;
     mandateMessage.dataset.mandateCategory = mandateCategory(mandate);
   }
-
-  showToggleButtons();
 }
 
 // The changes which would raise the player's score the most are told on the map, so that the player
@@ -117,8 +112,6 @@ export function showDirectionMessages(directions: ScoreDirection[]) {
     const wording = directionWording(direction);
     showMessage(directionMessageId(direction), "direction", wording.advice, wording.resourceName === null ? [] : [wording.resourceName]);
   }
-
-  showToggleButtons();
 }
 
 function directionMessageId(direction: ScoreDirection): string {
@@ -350,44 +343,4 @@ function flash(message: HTMLElement) {
 
 function hideMessage(messageId: string) {
   document.getElementById(messageId)?.remove();
-}
-
-// Several messages stand over a good part of the map, so the one on top carries a button which
-// puts them all away but the newest, and one which brings them back. Which of the two the player
-// sees is up to whether the messages are put away already. A single message carries neither: there
-// is little of the map behind it to get back, and nothing else to bring back.
-function showToggleButtons() {
-  document.getElementById(COLLAPSE_BUTTON_ID)?.remove();
-  document.getElementById(EXPAND_BUTTON_ID)?.remove();
-
-  const messages = document.getElementById("messages")!;
-  if (messages.children.length <= 1) return;
-
-  const expandButton = createToggleButton(EXPAND_BUTTON_ID, chevronUpIcon, expandMessages);
-  // How many messages are put away, told beside the arrow so that the player knows what they would
-  // be bringing back. Told from the button's look rather than as words of its own, so that what the
-  // message says is still exactly what it says.
-  expandButton.dataset.collapsedMessageCount = String(messages.children.length - 1);
-
-  messages.firstElementChild!.prepend(
-    createToggleButton(COLLAPSE_BUTTON_ID, chevronDownIcon, collapseMessages),
-    expandButton,
-  );
-}
-
-function createToggleButton(buttonId: string, icon: string, toggleMessages: () => void): HTMLElement {
-  const toggleButton = document.createElement("button");
-  toggleButton.id = buttonId;
-  toggleButton.className = "messages-toggle-button";
-  toggleButton.innerHTML = icon;
-  toggleButton.addEventListener("click", toggleMessages);
-  return toggleButton;
-}
-
-function collapseMessages() {
-  document.getElementById("messages")!.classList.add("messages-collapsed");
-}
-
-function expandMessages() {
-  document.getElementById("messages")!.classList.remove("messages-collapsed");
 }
