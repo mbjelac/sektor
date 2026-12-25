@@ -14,7 +14,7 @@ const scoreParameters: ScoreParameters = {
 };
 
 const everyResourceAvailable: AvailableResources = {
-  outputResourceNames: ["Gold"],
+  outputResourceNames: ["Gold", "Silver", "Bread", "Cheer"],
   inputResourceNames: ["Slag"],
 };
 
@@ -47,22 +47,22 @@ describe("scoreDirections", () => {
     ])).toEqual([{ kind: "claimSektor" }]);
   });
 
-  it("ranks decreasing imports the player brings in and increasing exports of what the planet imports by the points they bring, most first", () => {
+  it("ranks producing more of what the player brings in and of what the planet imports by the points it brings, most first", () => {
     expect(directionsOfAda([
       inefficientAda,
       sektorOf("Bob", { imports: [{ name: "Gold", value: 4 }] }),
     ])).toEqual([
-      { kind: "trade", change: "Decrease", flow: "import", resourceName: "Silver", points: 20 },
-      { kind: "trade", change: "Increase", flow: "export", resourceName: "Gold", points: 10 },
+      { kind: "produce", resourceName: "Silver", points: 20 },
+      { kind: "produce", resourceName: "Gold", points: 10 },
     ]);
   });
 
-  it("is decreasing imports whatever buildings are available, but no increasing exports of a resource no building available to the player makes", () => {
+  it("is no producing more of a resource no building available to the player makes, even one the player brings in", () => {
     expect(directionsOfAda([
       inefficientAda,
       sektorOf("Bob", { imports: [{ name: "Gold", value: 4 }] }),
-    ], noResourceAvailable)).toEqual([
-      { kind: "trade", change: "Decrease", flow: "import", resourceName: "Silver", points: 20 },
+    ], { outputResourceNames: ["Gold"], inputResourceNames: [] })).toEqual([
+      { kind: "produce", resourceName: "Gold", points: 10 },
     ]);
   });
 
@@ -86,7 +86,7 @@ describe("scoreDirections", () => {
       inefficientAda,
       sektorOf("Bob", { exports: [{ name: "Slag", value: 3 }] }),
     ])).toEqual([
-      { kind: "trade", change: "Decrease", flow: "import", resourceName: "Silver", points: 20 },
+      { kind: "produce", resourceName: "Silver", points: 20 },
       { kind: "trade", change: "Increase", flow: "import", resourceName: "Slag", points: 10 },
     ]);
   });
@@ -95,8 +95,8 @@ describe("scoreDirections", () => {
     expect(directionsOfAda([
       inefficientAda,
       sektorOf("Bob", { exports: [{ name: "Slag", value: 3 }] }),
-    ], noResourceAvailable)).toEqual([
-      { kind: "trade", change: "Decrease", flow: "import", resourceName: "Silver", points: 20 },
+    ], { outputResourceNames: ["Silver"], inputResourceNames: [] })).toEqual([
+      { kind: "produce", resourceName: "Silver", points: 20 },
     ]);
   });
 
@@ -118,11 +118,22 @@ describe("scoreDirections", () => {
   it("is increasing only that of what the habitats go without which would make the most Hapiness", () => {
     expect(directionsOfAda([
       sektorOf("Ada", {}),
-    ], noResourceAvailable, [
+    ], everyResourceAvailable, [
       { resourceName: "Bread", hapinessPerUnit: 1 },
       { resourceName: "Cheer", hapinessPerUnit: 2 },
     ])).toEqual([
       { kind: "hapinessInput", resourceName: "Cheer", points: 4 },
+    ]);
+  });
+
+  it("is no increasing what the habitats go without where no building available to the player makes it", () => {
+    expect(directionsOfAda([
+      sektorOf("Ada", {}),
+    ], { outputResourceNames: ["Bread"], inputResourceNames: [] }, [
+      { resourceName: "Bread", hapinessPerUnit: 1 },
+      { resourceName: "Cheer", hapinessPerUnit: 2 },
+    ])).toEqual([
+      { kind: "hapinessInput", resourceName: "Bread", points: 2 },
     ]);
   });
 
@@ -137,11 +148,13 @@ describe("directionWording", () => {
   it("says what every direction is, and names the resource it is about", () => {
     expect(([
       { kind: "claimSektor" },
-      { kind: "trade", change: "Decrease", flow: "import", resourceName: "Gold", points: 1 },
+      { kind: "produce", resourceName: "Gold", points: 1 },
+      { kind: "trade", change: "Decrease", flow: "export", resourceName: "Slag", points: 1 },
       { kind: "hapinessInput", resourceName: "Cheer", points: 1 },
     ] as ScoreDirection[]).map(directionWording)).toEqual([
       { advice: "Claim a sektor.", resourceName: null },
-      { advice: "Decrease import of", resourceName: "Gold" },
+      { advice: "Produce more", resourceName: "Gold" },
+      { advice: "Decrease export of", resourceName: "Slag" },
       { advice: "Citizens request more", resourceName: "Cheer" },
     ]);
   });

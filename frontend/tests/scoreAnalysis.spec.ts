@@ -136,9 +136,9 @@ test("ranks the directions by the points they bring, most first", async ({ page 
   await page.locator("#player-score").click();
 
   expect(await getDirectionTexts(page)).toEqual([
-    "Decrease import of ⚡Energy",
-    "Increase export of 💧Water",
-    "Increase export of 🥕Food",
+    "Produce more ⚡Energy",
+    "Produce more 💧Water",
+    "Produce more 🥕Food",
   ]);
 });
 
@@ -246,16 +246,16 @@ test("tells every direction as a message on the map, the one bringing the most p
   }).toEqual({
     directions: [
       "Citizens request more 🩺Care",
-      "Decrease import of 💧Water",
-      "Decrease import of ⚡Energy",
-      "Decrease import of 🥕Food",
+      "Produce more 💧Water",
+      "Produce more ⚡Energy",
+      "Produce more 🥕Food",
       "Decrease export of 🛠️Work",
     ],
     messages: [
       "ℹ️ Citizens request more Care 🩺",
-      "ℹ️ Decrease import of Water 💧",
-      "ℹ️ Decrease import of Energy ⚡",
-      "ℹ️ Decrease import of Food 🥕",
+      "ℹ️ Produce more Water 💧",
+      "ℹ️ Produce more Energy ⚡",
+      "ℹ️ Produce more Food 🥕",
       "ℹ️ Decrease export of Work 🛠️",
     ],
   });

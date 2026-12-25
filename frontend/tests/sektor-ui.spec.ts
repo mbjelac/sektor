@@ -2648,11 +2648,10 @@ test("puts a mandate before every direction, the directions in the order of thei
     .toEqual([
       "mandate-message-1",
       "direction-message-Citizens-request-more-Care",
-      "direction-message-Decrease-import-of-Water",
-      "direction-message-Decrease-import-of-Energy",
-      "direction-message-Decrease-import-of-Food",
-      "direction-message-Decrease-import-of-Ore",
-      "direction-message-Decrease-import-of-Stone",
+      "direction-message-Produce-more-Water",
+      "direction-message-Produce-more-Energy",
+      "direction-message-Produce-more-Food",
+      "direction-message-Produce-more-Ore",
       "direction-message-Decrease-export-of-Work",
     ]);
 });
@@ -2674,7 +2673,6 @@ test("flashes a message with something new to say", async ({ page }) => {
     seconds: getComputedStyle(message).animationDuration,
     times: getComputedStyle(message).animationIterationCount,
   })))).toEqual([
-    { flashing: true, animation: "message-flash", seconds: "1s", times: "2" },
     { flashing: true, animation: "message-flash", seconds: "1s", times: "2" },
     { flashing: true, animation: "message-flash", seconds: "1s", times: "2" },
     { flashing: true, animation: "message-flash", seconds: "1s", times: "2" },
@@ -2886,11 +2884,10 @@ test("tells what is worth knowing apart from what the player is warned of", asyn
     { id: "pollution-message", kind: "message-warning", saidFirst: "⚠️" },
     { id: "mandate-message-1", kind: "message-mandate", saidFirst: "1" },
     { id: "direction-message-Citizens-request-more-Care", kind: "message-direction", saidFirst: "ℹ️" },
-    { id: "direction-message-Decrease-import-of-Water", kind: "message-direction", saidFirst: "ℹ️" },
-    { id: "direction-message-Decrease-import-of-Energy", kind: "message-direction", saidFirst: "ℹ️" },
-    { id: "direction-message-Decrease-import-of-Food", kind: "message-direction", saidFirst: "ℹ️" },
-    { id: "direction-message-Decrease-import-of-Ore", kind: "message-direction", saidFirst: "ℹ️" },
-    { id: "direction-message-Decrease-import-of-Stone", kind: "message-direction", saidFirst: "ℹ️" },
+    { id: "direction-message-Produce-more-Water", kind: "message-direction", saidFirst: "ℹ️" },
+    { id: "direction-message-Produce-more-Energy", kind: "message-direction", saidFirst: "ℹ️" },
+    { id: "direction-message-Produce-more-Food", kind: "message-direction", saidFirst: "ℹ️" },
+    { id: "direction-message-Produce-more-Ore", kind: "message-direction", saidFirst: "ℹ️" },
     { id: "direction-message-Decrease-export-of-Work", kind: "message-direction", saidFirst: "ℹ️" },
   ]);
 });

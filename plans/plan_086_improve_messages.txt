@@ -23,7 +23,7 @@ Messages ordered by arrival time: Last arrived is first in queue. They should be
 - [done] directions, ordered by descending rank
     - do not filter directions, put all of them
 
-#3 Improve direction message wording
-- replace "Increase export of X" & "Decrease import of X" with "Produce more X"
-- this impacts filtering rules
+#3 [done] Improve direction message wording
+- [done] replace "Increase export of X" & "Decrease import of X" with "Produce more X"
+- [done] this impacts filtering rules
     - do not show messages/directions requiring production or consumption of resource which the player cannot follow because those buildings are locked

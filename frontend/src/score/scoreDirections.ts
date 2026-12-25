@@ -7,11 +7,12 @@ import { ScoredSektor, ScoreParameters, TradableResources, unroundedPlayerScore 
 export type ScoreDirection = { kind: "claimSektor" } | RankedScoreDirection;
 
 export type RankedScoreDirection =
+  | { kind: "produce"; resourceName: string; points: number }
   | { kind: "trade"; change: "Increase" | "Decrease"; flow: "export" | "import"; resourceName: string; points: number }
   | { kind: "hapinessInput"; resourceName: string; points: number };
 
 // What the buildings the player can put up make and take in: a resource none of them makes cannot be
-// sent out more of, and a waste none of them takes in cannot be taken in more of.
+// made more of, and a waste none of them takes in cannot be taken in more of.
 export interface AvailableResources {
   outputResourceNames: string[];
   inputResourceNames: string[];
@@ -19,11 +20,12 @@ export interface AvailableResources {
 
 // The changes which would raise the player's score, most points first. Each is one unit more or less
 // of one thing, the player's sektors taken together, while every other player's stay as they are:
-// sending out one unit more of what the planet brings in, or bringing in one unit less of it where the
-// player brings it in themselves; taking in one unit more of a waste the planet sends out, or sending
+// making one unit more of what the planet brings in, whether the player sends it out or brings in
+// that much less of it themselves; taking in one unit more of a waste the planet sends out, or sending
 // out one unit less of their own; or one unit more of what the habitats of the sektor
 // the player is building in go without, whichever of those would make the most Hapiness. A change
-// bringing no points is no direction to take.
+// bringing no points is no direction to take, and neither is making or taking in what no building the
+// player can put up makes or takes in. Sending out less is always possible, by tearing down.
 export function scoreDirections(
   playerName: string,
   sektors: ScoredSektor[],
@@ -43,14 +45,12 @@ export function scoreDirections(
 
   const positiveResourceDirections: RankedScoreDirection[] = tradableResources.positiveResourceNames
     .filter(resourceName => findThroughputValue(planet.imports, resourceName) > 0)
-    .flatMap((resourceName): RankedScoreDirection[] => {
-      const points = pointsOf({ exports: [{ name: resourceName, value: 1 }], tradableThroughput: 1 });
-      if (findThroughputValue(player.imports, resourceName) > 0) {
-        return [{ kind: "trade", change: "Decrease", flow: "import", resourceName, points }];
-      }
-      if (!availableResources.outputResourceNames.includes(resourceName)) return [];
-      return [{ kind: "trade", change: "Increase", flow: "export", resourceName, points }];
-    });
+    .filter(resourceName => availableResources.outputResourceNames.includes(resourceName))
+    .map((resourceName): RankedScoreDirection => ({
+      kind: "produce",
+      resourceName,
+      points: pointsOf({ exports: [{ name: resourceName, value: 1 }], tradableThroughput: 1 }),
+    }));
 
   const negativeResourceDirections: RankedScoreDirection[] = tradableResources.negativeResourceNames
     .flatMap((resourceName): RankedScoreDirection[] => {
@@ -66,7 +66,10 @@ export function scoreDirections(
   const rankedDirections: RankedScoreDirection[] = [
     ...positiveResourceDirections,
     ...negativeResourceDirections,
-    ...bestHapinessInputDirection(hapinessShortages, hapiness => pointsOf({ hapiness })),
+    ...bestHapinessInputDirection(
+      hapinessShortages.filter(hapinessShortage => availableResources.outputResourceNames.includes(hapinessShortage.resourceName)),
+      hapiness => pointsOf({ hapiness }),
+    ),
   ];
   return rankedDirections
     .filter(direction => direction.points > 0)
@@ -106,6 +109,8 @@ export function directionWording(direction: ScoreDirection): DirectionWording {
   switch (direction.kind) {
     case "claimSektor":
       return { advice: "Claim a sektor.", resourceName: null };
+    case "produce":
+      return { advice: "Produce more", resourceName: direction.resourceName };
     case "trade":
       return { advice: `${direction.change} ${direction.flow} of`, resourceName: direction.resourceName };
     case "hapinessInput":
