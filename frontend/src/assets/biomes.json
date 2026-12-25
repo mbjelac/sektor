@@ -8,13 +8,13 @@
   {
     "name": "Grassland",
     "icon": "🌾",
-    "levelNeeded": 2,
+    "levelNeeded": 1,
     "description": "Moderate sunlight & wind. Good soil quality. Not much forests."
   },
   {
     "name": "Taiga",
     "icon": "🌲",
-    "levelNeeded": 4,
+    "levelNeeded": 3,
     "description": "Low sunlight. Low soil quality. Windy. Lots of forests."
   },
   {

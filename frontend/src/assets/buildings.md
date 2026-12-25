@@ -204,6 +204,10 @@ Play 2 pollution
 Spirituality 1 pollution
 Togetherness 3 pollution
 
+## Properties
+
+levelNeeded=2
+
 ## Tags
 
 people
@@ -300,7 +304,7 @@ Togetherness 1
 ## Properties
 
 mandatesNeeded=2
-levelNeeded=3
+levelNeeded=2
 
 ## Tags
 
