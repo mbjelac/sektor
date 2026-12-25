@@ -360,6 +360,7 @@ energy
 
 ## Construction
 
+duration=2300
 size=2
 
 ## Function
