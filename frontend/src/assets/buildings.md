@@ -870,17 +870,17 @@ pollutionArea=1
 energy
 
 
-# MagmaTap
+# HeatWell
 
 ## Construction
 
-size=2
+size=1
 
 ## Function
 
-Water 4
-WorkTechnical 2
-WorkEngineering 2
+Water 2
+WorkTechnical 1
+WorkEngineering 1
 ->
 EnergyElectric geothermal
 

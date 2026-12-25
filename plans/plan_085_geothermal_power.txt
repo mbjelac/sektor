@@ -1,0 +1,47 @@
+Planet is geologically active.
+Powerplant running on geothermal power.
+
+Geothermal location property:
+- works like groundwater: heat gathers around a few vents in a sektor, hottest at a vent & cooler square by square away from it
+- the same everywhere: biome, climate zone & land/sea do not change it
+    - both land & sea squares hold heat, so a marine geothermal building is possible
+- goes up to 12, like every other property
+
+HeatWell:
+- small powerplant (size 1), gives as much EnergyElectric as there is geothermal on its square
+- a sektor with vents can have several HeatWells around them, each giving what its own square holds
+
+Generation:
+- number of vents in a sektor, randomly
+    - 0 vents: 20%
+    - 1 vent: 40%
+    - 2 vents: 30%
+    - 3 vents: 10%
+- no two vents on the same square
+- a vent's middle holds 8-12, randomly
+- every square away from the middle holds 4 less, measured as the straight distance, rounded
+    - so a vent warms the ground up to about 3 squares away
+- where vents reach the same square, it holds the most any of them gives it
+- sektors created before the property existed have no geothermal values, so nothing in them is geothermal
+
+#1 [done] Sektors have geothermal location property
+- [done] add geothermal to properties.md, color #ff6a00
+- [done] generate geothermal location property matrix from vents, the same in every sektor (replaced in #3)
+- [done] measure geothermal against 36 in location quality & map color
+
+#2 [done] HeatWell powerplant
+- [done] add HeatWell to buildings.md as described above
+- [done] draw HeatWell's 0.sgl
+
+#3 Geothermal goes up to 12 & HeatWell is small
+- [done] generate geothermal location property matrix as described in Generation
+- [done] measure geothermal against 12 in location quality & map color, like every other property
+    - remove the separate maximum for geothermal
+- [done] HeatWell is small
+    - size 1
+    - function
+        - Water 2
+        - WorkTechnical 1
+        - WorkEngineering 1
+        - ->
+        - EnergyElectric geothermal

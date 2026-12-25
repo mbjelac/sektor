@@ -257,12 +257,12 @@ function createSeawaterMatrix(randomNumber: RandomNumber, ground: SektorGround):
 
 // The planet is geologically active: its heat rises through vents, a few to a sektor, wherever the
 // crust happens to be thin, whatever the biome above it. Some sektors have none, most one or two,
-// few three. A vent is hottest at its middle, as hot as that vent happens to be — up to three times
-// what the richest ground holds of any other property — and the ground around it cooler square by
-// square, so a vent warms the ground a few squares out and no further.
+// few three. A vent is hottest at its middle, as hot as that vent happens to be, and the ground
+// around it cooler square by square, as groundwater dries up away from a pocket, so a vent warms
+// the ground a few squares out and no further.
 export const GEOTHERMAL_VENT_CHANCES = [0.2, 0.4, 0.3, 0.1];
-export const GEOTHERMAL_VENT_HEAT = { lowest: 24, highest: 36 };
-export const GEOTHERMAL_FALL_OFF_PER_SQUARE = 9;
+export const GEOTHERMAL_VENT_HEAT = { lowest: 8, highest: 12 };
+export const GEOTHERMAL_FALL_OFF_PER_SQUARE = 4;
 
 function createGeothermalMatrix(randomNumber: RandomNumber): number[][] {
   const ventCount = countDrawnByChances(GEOTHERMAL_VENT_CHANCES, randomNumber());

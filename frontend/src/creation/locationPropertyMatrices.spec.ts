@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { createLocationPropertyMatrix, ORE_RICH_MAX, WIND_FALL_OFF_PER_ROW } from "./locationPropertyMatrices";
 import { SektorGround } from "./terrainMatrix";
-import { MODIFIER_MAX, MODIFIER_MIN, propertyMaximum } from "../../../shared/modifierLimits";
+import { MODIFIER_MAX, MODIFIER_MIN } from "../../../shared/modifierLimits";
 import { SEKTOR_SIZE } from "../../../shared/sektorSize";
 
 const ORES = ["metals", "minerals", "uranium"];
@@ -66,7 +66,7 @@ describe("createLocationPropertyMatrix", () => {
       property: propertyName,
       valuesOutOfRange: runsOf(propertyName)
         .flatMap(matrix => matrix.flat())
-        .filter(value => value < MODIFIER_MIN || value > propertyMaximum(propertyName)),
+        .filter(value => value < MODIFIER_MIN || value > MODIFIER_MAX),
     }))).toEqual(ALL_PROPERTIES.map(propertyName => ({ property: propertyName, valuesOutOfRange: [] })));
   });
 
@@ -307,24 +307,24 @@ describe("createLocationPropertyMatrix", () => {
     expect(warmLocations).toEqual([]);
   });
 
-  // One vent in the corner, as hot as a vent ever is, and the ground cooler by 9 for every square away.
-  it("cools the ground by 9 for every square away from a vent", () => {
+  // One vent in the corner, as hot as a vent ever is, and the ground cooler by 4 for every square away.
+  it("cools the ground by 4 for every square away from a vent", () => {
     const draws = [0.3, 0, 0.99];
     const matrix = createLocationPropertyMatrix("geothermal", GRASSLAND, () => draws.shift() ?? 0);
 
     expect({ firstColumn: matrix[0], diagonal: matrix.map((row, x) => row[x]) }).toEqual({
-      firstColumn: [36, 27, 18, 9, 0, 0, 0, 0, 0, 0],
-      diagonal: [36, 23, 11, 0, 0, 0, 0, 0, 0, 0],
+      firstColumn: [12, 8, 4, 0, 0, 0, 0, 0, 0, 0],
+      diagonal: [12, 6, 1, 0, 0, 0, 0, 0, 0, 0],
     });
   });
 
-  // A vent is anywhere from 24 to 36 hot at its middle, so the hottest ground of a sektor is
+  // A vent is anywhere from 8 to 12 hot at its middle, so the hottest ground of a sektor is
   // either that or, without a vent, nothing at all.
-  it("heats the hottest ground of a sektor 24 to 36, or not at all", () => {
+  it("heats the hottest ground of a sektor 8 to 12, or not at all", () => {
     const hottestValues = [...new Set(Array.from({ length: 400 }, () => Math.max(...matrixOf("geothermal").flat())))]
       .sort((first, second) => first - second);
 
-    expect(hottestValues).toEqual([0, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36]);
+    expect(hottestValues).toEqual([0, 8, 9, 10, 11, 12]);
   });
 });
 
