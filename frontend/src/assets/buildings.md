@@ -879,6 +879,7 @@ energy
 
 ## Construction
 
+duration=1600
 size=1
 
 ## Function
@@ -892,7 +893,6 @@ EnergyElectric geothermal
 ## Properties
 
 levelNeeded=6
-pollutionArea=1
 
 ## Tags
 
