@@ -902,6 +902,7 @@ energy
 
 ## Construction
 
+duration=2200
 size=3
 
 ## Function
