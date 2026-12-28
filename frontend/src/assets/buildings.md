@@ -421,7 +421,7 @@ Water 10
 ## Properties
 
 mandatesNeeded=2
-levelNeeded=2
+levelNeeded=1
 
 ## Tags
 
